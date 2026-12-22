@@ -8,10 +8,11 @@
 # src/ios/sign-and-install.sh in a GUI session (SSH sessions cannot
 # reach the signing keychain on this machine).
 #
-# Content scope for the MVP: core data + the tutorial and the opening
-# campaign (Heir to the Throne), English only. Other campaigns are
-# excluded by not copying them; the engine enumerates campaigns from
-# data/campaigns at runtime, so nothing else needs adjusting.
+# Content scope (M1): core data + ALL official campaigns from the
+# pinned 1.18.8 tree, English only (no translation catalogues are
+# packaged, so the engine runs in English). The engine enumerates
+# campaigns from data/campaigns at runtime, so copying the whole
+# campaigns tree is sufficient. Test data and editor tools stay out.
 set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -36,8 +37,7 @@ for d in core ai gui lua multiplayer schema themes languages modifications hardw
 	cp -R "$SRC_ROOT/data/$d" "$OUT/data/$d"
 done
 cp "$SRC_ROOT"/data/*.cfg "$SRC_ROOT"/data/*.txt "$OUT/data/"
-cp -R "$SRC_ROOT/data/campaigns/tutorial" "$OUT/data/campaigns/tutorial"
-cp -R "$SRC_ROOT/data/campaigns/Heir_To_The_Throne" "$OUT/data/campaigns/Heir_To_The_Throne"
+cp -R "$SRC_ROOT/data/campaigns/." "$OUT/data/campaigns/"
 
 # Fonts live outside data/ in the source tree; the engine resolves
 # them relative to the game data root, which is the bundle root here.
