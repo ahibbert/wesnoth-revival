@@ -1,0 +1,52 @@
+/*
+   Copyright (C) 2026 by the Wesnoth Revival port contributors
+   Part of the Battle for Wesnoth Project https://www.wesnoth.org/
+
+   This program is free software; you can redistribute it and/or modify
+   it under the terms of the GNU General Public License as published by
+   the Free Software Foundation; either version 2 of the License, or
+   (at your option) any later version.
+   This program is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+   GNU General Public License for more details.
+
+   You should have received a copy of the GNU General Public License
+   along with this program; if not, write to the Free Software
+   Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
+*/
+
+#pragma once
+
+#include <atomic>
+#include <string>
+
+// Platform shims for the Revival iOS port: iCloud ubiquity container
+// access, the suspend/resume event flag, and impact haptics. On every
+// non-iOS platform each function here is an inert stub, so callers need
+// no platform guards of their own.
+namespace revival_ios
+{
+
+/** Set by the SDL event watch when iOS is about to background the app;
+ *  consumed by play_controller, which writes the suspend save. */
+extern std::atomic<bool> suspend_save_pending;
+
+/** Register an SDL event watch that flags suspend_save_pending on
+ *  SDL_APP_WILLENTERBACKGROUND. No-op off iOS. Call once at startup. */
+void install_suspend_watch();
+
+/** Absolute path of the app's iCloud ubiquity container "Documents"
+ *  directory, or "" when iCloud is unavailable (not signed in, no
+ *  container entitlement, non-iOS platform). */
+std::string icloud_documents_dir();
+
+/** Ask iCloud to download the ubiquitous item that belongs at the
+ *  given (real, non-placeholder) path. No-op for local files / off iOS. */
+void icloud_start_download(const std::string& path);
+
+/** Fire one light impact haptic. No-op off iOS. Callers gate this
+ *  behind the revival_combat_haptics preference (default off). */
+void trigger_impact_haptic();
+
+} // namespace revival_ios

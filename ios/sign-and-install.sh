@@ -39,6 +39,20 @@ ent = {
     "get-task-allow": True,
     "keychain-access-groups": ent_src.get("keychain-access-groups", []),
 }
+# Revival: pass the iCloud entitlements through from the profile
+# when present, so assigning a container in the portal only needs a
+# profile regeneration — no script change. Empty arrays (no
+# container assigned yet) are valid and keep the game's local-only
+# fallback in force.
+for key in (
+    "com.apple.developer.icloud-container-identifiers",
+    "com.apple.developer.icloud-container-development-container-identifiers",
+    "com.apple.developer.ubiquity-container-identifiers",
+    "com.apple.developer.icloud-services",
+    "com.apple.developer.ubiquity-kvstore-identifier",
+):
+    if key in ent_src:
+        ent[key] = ent_src[key]
 with open("/tmp/wesnoth-entitlements.plist", "wb") as f:
     plistlib.dump(ent, f)
 # Confirm the signing identity's certificate is in the profile.

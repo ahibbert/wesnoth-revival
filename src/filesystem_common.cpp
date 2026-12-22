@@ -12,6 +12,7 @@
 	See the COPYING file for more details.
 */
 #include <fstream>
+#include <mutex>
 
 #include "filesystem.hpp"
 #include "wesconfig.h"
@@ -150,7 +151,16 @@ std::string get_save_index_file()
 std::string get_saves_dir()
 {
 	const std::string dir_path = get_user_data_dir() + "/saves";
-	return get_dir(dir_path);
+	const std::string result = get_dir(dir_path);
+
+	// Revival (iOS): once per process, merge the saves directory with
+	// the app's iCloud ubiquity container before any save list is
+	// read. A no-op on other platforms and whenever iCloud is
+	// unavailable, in which case saves behave exactly as upstream.
+	static std::once_flag revival_icloud_sync_once;
+	std::call_once(revival_icloud_sync_once, [] { revival_icloud_sync_saves(); });
+
+	return result;
 }
 
 std::string get_addons_data_dir()

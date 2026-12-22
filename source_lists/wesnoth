@@ -326,6 +326,7 @@ replay_controller.cpp
 replay_helper.cpp
 replay_recorder_base.cpp
 resources.cpp
+revival_ios.cpp
 save_blocker.cpp
 save_index.cpp
 saved_game.cpp
