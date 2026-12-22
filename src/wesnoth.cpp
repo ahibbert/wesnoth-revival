@@ -739,6 +739,18 @@ static void check_fpu()
  */
 static int do_gameloop(const std::vector<std::string>& args)
 {
+#ifdef __IPHONEOS__
+	// Revival (iOS): platform manners, set before any SDL subsystem or
+	// window exists so the hints are in force from the first frame.
+	// - Landscape only: Wesnoth is a landscape game; this backs the
+	//   UISupportedInterfaceOrientations entries in Info.plist.
+	// - Audio session: "ambient" respects the silent switch and mixes
+	//   with other audio (podcasts/music keep playing) instead of the
+	//   default playback category, which ignores the switch.
+	SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
+	SDL_SetHint(SDL_HINT_AUDIO_CATEGORY, "ambient");
+#endif
+
 	srand(std::time(nullptr));
 
 	commandline_options cmdline_opts = commandline_options(args);
