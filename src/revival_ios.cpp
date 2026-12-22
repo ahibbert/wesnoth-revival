@@ -22,6 +22,7 @@ namespace revival_ios
 {
 std::atomic<bool> suspend_save_pending{false};
 std::atomic<bool> geometry_resync_pending{false};
+std::atomic<unsigned> foreground_count{0};
 } // namespace revival_ios
 
 #ifdef __IPHONEOS__
@@ -47,6 +48,9 @@ int SDLCALL suspend_event_watch(void*, SDL_Event* event)
 
 int SDLCALL geometry_event_watch(void*, SDL_Event* event)
 {
+	if(event->type == SDL_APP_DIDENTERFOREGROUND) {
+		foreground_count.fetch_add(1);
+	}
 	if(event->type == SDL_APP_DIDENTERFOREGROUND ||
 		(event->type == SDL_WINDOWEVENT &&
 		 (event->window.event == SDL_WINDOWEVENT_RESIZED || event->window.event == SDL_WINDOWEVENT_SIZE_CHANGED))) {

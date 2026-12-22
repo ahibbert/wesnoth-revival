@@ -32,6 +32,7 @@ namespace revival_ios
  *  consumed by play_controller, which writes the suspend save. */
 extern std::atomic<bool> suspend_save_pending;
 extern std::atomic<bool> geometry_resync_pending;
+extern std::atomic<unsigned> foreground_count;
 
 /** Register an SDL event watch that flags suspend_save_pending on
  *  SDL_APP_WILLENTERBACKGROUND. No-op off iOS. Call once at startup. */

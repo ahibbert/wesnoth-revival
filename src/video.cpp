@@ -15,6 +15,7 @@
 
 #include "video.hpp"
 
+#include "filesystem.hpp"
 #include "revival_ios.hpp"
 
 #include "display.hpp"
@@ -41,6 +42,8 @@
 #include <SDL2/SDL_syswm.h> // SDL_GetWindowWMInfo (Revival safe-area query)
 
 #include <cassert>
+#include <fstream>
+#include <sstream>
 #include <vector>
 
 static lg::log_domain log_display("display");
@@ -73,6 +76,19 @@ rect input_area_ = {};
 
 namespace video
 {
+
+#ifdef TARGET_OS_IPHONE
+namespace
+{
+void revival_diag(const std::string& line)
+{
+	std::ofstream log(filesystem::get_logs_dir() + "/revival-diag.log", std::ios::app);
+	if(log) {
+		log << "revival-diag t=" << SDL_GetTicks64() << ' ' << line << '\n';
+	}
+}
+} // namespace
+#endif
 
 // Non-public interface
 void render_screen(); // exposed and used only in draw_manager.cpp
@@ -612,23 +628,73 @@ void render_screen()
 	}
 
 #ifdef TARGET_OS_IPHONE
-	// Revival (iOS): repair a launch/resume drawable that settled in
-	// portrait after the landscape-only window was created.
-	if(revival_ios::geometry_resync_pending.exchange(false)) {
-		const point old_window(window->get_size());
-		const point old_output(window->get_output_size());
-		SDL_DisplayMode display_mode{};
-		if(old_window.y > old_window.x && old_output.y > old_output.x &&
-			SDL_GetCurrentDisplayMode(window->get_display_index(), &display_mode) == 0 &&
-			display_mode.w >= display_mode.h) {
+	static bool geo_verified = false;
+	static bool geo_rebuilt = false;
+	static unsigned last_fg = 0;
+	static uint64_t period_start = 0;
+	static bool first_frame = true;
+
+	const unsigned fg = revival_ios::foreground_count.load();
+	if(fg != last_fg) {
+		last_fg = fg;
+		geo_verified = false;
+		geo_rebuilt = false;
+		period_start = SDL_GetTicks64();
+	}
+	if(revival_ios::geometry_resync_pending.exchange(false) && geo_verified) {
+		geo_verified = false;
+		geo_rebuilt = false;
+		period_start = SDL_GetTicks64();
+	}
+	if(period_start == 0) {
+		period_start = SDL_GetTicks64();
+	}
+
+	const point window_size = window->get_size();
+	const point output_size = window->get_output_size();
+	SDL_DisplayMode display_mode{};
+	const bool have_display_mode = SDL_GetCurrentDisplayMode(window->get_display_index(), &display_mode) == 0;
+	if(first_frame) {
+		first_frame = false;
+		SDL_RendererInfo renderer_info{};
+		const char* renderer_name = SDL_GetRendererInfo(*window, &renderer_info) == 0 && renderer_info.name
+			? renderer_info.name : "unknown";
+		std::ostringstream line;
+		line << "first frame window=" << window_size << " output=" << output_size << " display=";
+		if(have_display_mode) line << display_mode.w << 'x' << display_mode.h;
+		else line << "unavailable";
+		line << " renderer=" << renderer_name;
+		revival_diag(line.str());
+	}
+	if(!geo_verified && have_display_mode) {
+		const bool mismatch = display_mode.w >= display_mode.h &&
+			(window_size.y > window_size.x || output_size.y > output_size.x);
+		if(mismatch) {
 			int scale = 1;
-			if(old_window.x > 0 && old_window.y > 0) {
-				scale = std::max(1, std::min(old_output.x / old_window.x, old_output.y / old_window.y));
+			if(window_size.x > 0 && window_size.y > 0) {
+				scale = std::max(1, std::min(output_size.x / window_size.x, output_size.y / window_size.y));
 			}
 			window->set_size(display_mode.w / scale, display_mode.h / scale);
 			update_framebuffer();
-			PLAIN_LOG << "revival: geometry resync: window " << old_window << " output " << old_output
-				<< " -> window " << window->get_size() << " output " << window->get_output_size();
+			std::ostringstream line;
+			line << "geometry resync before window=" << window_size << " output=" << output_size
+				<< " display=" << display_mode.w << 'x' << display_mode.h << " after window="
+				<< window->get_size() << " output=" << window->get_output_size();
+			revival_diag(line.str());
+		} else if(!geo_rebuilt && SDL_GetTicks64() - period_start >= 300) {
+			render_texture_.reset();
+			update_framebuffer();
+			geo_rebuilt = true;
+			std::ostringstream line;
+			line << "forced framebuffer rebuild window=" << window_size << " output=" << output_size
+				<< " display=" << display_mode.w << 'x' << display_mode.h;
+			revival_diag(line.str());
+		} else if(geo_rebuilt) {
+			geo_verified = true;
+			std::ostringstream line;
+			line << "verified window=" << window_size << " output=" << output_size
+				<< " display=" << display_mode.w << 'x' << display_mode.h;
+			revival_diag(line.str());
 		}
 	}
 #endif
