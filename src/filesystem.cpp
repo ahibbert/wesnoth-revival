@@ -36,11 +36,17 @@
 #include <boost/filesystem/fstream.hpp>
 #include <boost/iostreams/device/file_descriptor.hpp>
 #include <boost/iostreams/stream.hpp>
+#if defined(__APPLE__) && defined(__MACH__) && defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+// Revival (iOS): Boost.Process is not part of the iOS dependency set, and
+// PATH lookup is meaningless inside the app sandbox. get_exe_dir() below
+// uses SDL_GetBasePath() on iOS instead.
+#else
 #if BOOST_VERSION >= 108800 // v2 is now default
 #  define BOOST_PROCESS_VERSION 1
 #  include <boost/process/v1/search_path.hpp>
 #else
 #  include <boost/process.hpp>
+#endif
 #endif
 
 #ifdef _WIN32
@@ -75,7 +81,9 @@ static lg::log_domain log_filesystem("filesystem");
 #define WRN_FS LOG_STREAM(warn, log_filesystem)
 #define ERR_FS LOG_STREAM(err, log_filesystem)
 
+#ifndef WESNOTH_BOOST_OS_IOS
 namespace bp = boost::process;
+#endif
 namespace bfs = boost::filesystem;
 using boost::system::error_code;
 
@@ -1030,6 +1038,21 @@ std::string get_exe_dir()
 		}
 	}
 
+#ifdef WESNOTH_BOOST_OS_IOS
+	// Revival (iOS): the executable lives inside the app bundle and
+	// there is no PATH to search. SDL_GetBasePath returns the bundle's
+	// application directory.
+	{
+		char* sdl_base_path = SDL_GetBasePath();
+		if(sdl_base_path) {
+			std::string result(sdl_base_path);
+			SDL_free(sdl_base_path);
+			return result;
+		}
+	}
+
+	return get_cwd();
+#else
 	// check the PATH for wesnoth's location
 	// with version
 	std::string version = std::to_string(game_config::wesnoth_version.major_version()) + "." + std::to_string(game_config::wesnoth_version.minor_version());
@@ -1048,6 +1071,7 @@ std::string get_exe_dir()
 
 	// return the current working directory
 	return get_cwd();
+#endif
 #endif
 }
 
