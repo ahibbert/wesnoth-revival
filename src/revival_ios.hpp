@@ -49,4 +49,11 @@ void icloud_start_download(const std::string& path);
  *  behind the revival_combat_haptics preference (default off). */
 void trigger_impact_haptic();
 
+/** Left safe-area inset, in points, of the given UIKit window (pass
+ *  the SDL_SysWMinfo uikit window pointer). Zero when the window is
+ *  null, the inset cannot be read, or off iOS. In landscape on a
+ *  phone with a Dynamic Island / sensor housing, this is the width
+ *  of the strip at the left edge that content should avoid. */
+double safe_area_left_points(const void* ui_window);
+
 } // namespace revival_ios

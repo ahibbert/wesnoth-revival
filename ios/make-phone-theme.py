@@ -20,6 +20,27 @@ Round 3 (22 Dec 2026), from hands-on feedback on round 2:
   unchanged box/value widths (upkeep "0 (0)" ran into income). Upkeep
   and income boxes and values are widened; the status row is dropped
   20 px so it centres against the taller buttons.
+
+Round 4 (22 Dec 2026), from hands-on feedback on round 3:
+- The buttons still rendered small: gui::button::calculate_size()
+  resets every button to its artwork's natural size, discarding the
+  theme rect. Fixed in code (display.cpp re-applies the theme
+  location on phone-sized screens), not here.
+- The top-left buttons sat under the Dynamic Island / in the screen
+  corner. Fixed in code (theme.cpp shifts top-bar objects right by
+  the safe-area inset on phone-sized screens), not here.
+- The six minimap toggle buttons (25 px checkboxes: zoom reset,
+  terrain / units / villages layers, unit and terrain colour
+  coding) are unusable on a phone, so they are REMOVED from this
+  theme entirely (Aydin's ruling): the base resolution inlines the
+  MINIMAP_THEME macro body from _initial.cfg with the [action]
+  blocks stripped, and the 1024x600 partial [remove]s them and
+  widens the minimap into their column. The minimap itself is
+  unchanged.
+- The sidebar "def" label (25 px) was narrower than the word at the
+  phone font size and the defense value box (30 px) could not hold
+  "100%" on one line; both are widened in the base resolution and
+  in the partial's [change]s.
 """
 import re
 import sys
@@ -91,6 +112,16 @@ sub(r'rect="\+4,=-2,\+60,\+16"', 'rect="+4,=-2,+68,+16"', count=1)  # income
 # keep its corner anchor.
 sub(r'rect="-173,-50,\+168,\+44"', 'rect="-198,-68,+192,+62"', count=1)
 
+# Unit panel "def" pair (base resolution): the label box (25 px) is
+# narrower than the word at the phone TINY size, and the value box
+# (30 px) cannot hold "100%" on one line - the value wrapped and
+# crowded the level text beside it. Widen both; the pair stacks
+# downward from the HP/XP/MP rows, so nothing else moves.
+sub(r'text= _ "def"\n            rect="\+1,=,\+25,\+14"',
+    'text= _ "def"\n            rect="+1,=,+32,+14"', count=1)
+sub(r'id=unit-defense\n                font_size=\{DEFAULT_FONT_TINY\}\n                rect="=-5,\+0,\+30,\+14"',
+    'id=unit-defense\n                font_size={DEFAULT_FONT_TINY}\n                rect="=-5,+0,+48,+14"', count=1)
+
 # --- The 1024x600 partial resolution -----------------------------------
 # This is the resolution every landscape iPhone actually selects
 # (logical height ~660 < 768), and its [change]s override the base
@@ -126,7 +157,49 @@ block = block.replace("{DEFAULT_FONT_REALLYTINY}", "{DEFAULT_FONT_TINY}")
 bsub("id=unit-description\n            font_size={DEFAULT_FONT_SMALL}",
      "id=unit-description\n            font_size={DEFAULT_FONT_NORMAL}")
 
+# Unit panel "def" pair (partial [change]s): same widening as the base
+# resolution above. (At this point in the script the partial's font
+# renames have already run, so the rows read {DEFAULT_FONT_TINY}.)
+bsub('id=label-def\n            font_size={DEFAULT_FONT_TINY}\n            rect="+1,=,+25,+14"',
+     'id=label-def\n            font_size={DEFAULT_FONT_TINY}\n            rect="+1,=,+32,+14"')
+bsub('id=unit-defense\n            font_size={DEFAULT_FONT_TINY}\n            rect="=-5,+0,+30,+14"',
+     'id=unit-defense\n            font_size={DEFAULT_FONT_TINY}\n            rect="=-5,+0,+48,+14"')
+
+# Minimap toggles (partial): [remove] the six buttons and give their
+# column to the minimap - its left edge moves from +43 (past the
+# button column) to +13, the margin the stock base layout uses, and
+# the width formula (=-8) extends it automatically. [remove]s are
+# processed before [change]s when a partial resolution expands, and
+# this [change] lands after MINIMAP_THEME_600's own mini-map change,
+# so it wins.
+assert block.count("[/partialresolution]") == 1
+removes = "".join(
+    "        [remove]\n            id=minimap-button-%d\n        [/remove]\n" % n
+    for n in range(1, 7))
+block = block.replace(
+    "    [/partialresolution]",
+    removes
+    + "        [change]\n            id=mini-map\n"
+    + '            rect="=+13,=+4,=-8,+158"\n        [/change]\n'
+    + "    [/partialresolution]")
+
 text = text[:start] + block + text[end:]
+
+# Minimap toggles (base resolution): inline the MINIMAP_THEME macro
+# body from _initial.cfg with the [action] blocks stripped. This is
+# done last, after every other substitution, so the body lands
+# verbatim - exactly as the parse-time macro expansion would have
+# produced it, minus the buttons. (In the base layout the buttons
+# floated over the minimap's left edge, so no rect needs reclaiming
+# here; the minimap itself is unchanged.)
+INITIAL_SRC = "/Volumes/Mac-Development/MacMini/wesnoth-revival/src/data/themes/_initial.cfg"
+initial_text = open(INITIAL_SRC).read()
+mstart = initial_text.index("#define MINIMAP_THEME\n") + len("#define MINIMAP_THEME\n")
+mend = initial_text.index("#enddef", mstart)
+minimap_body = initial_text[mstart:mend]
+minimap_body = re.sub(r"[ \t]*\[action\]\n.*?\[/action\]\n", "", minimap_body, flags=re.S)
+assert "minimap-button" not in minimap_body
+sub(r"\{MINIMAP_THEME\}", lambda m: minimap_body.rstrip("\n"), count=1)
 
 header = (
     "# Revival (iOS): phone variant of the Default theme, generated from\n"
@@ -134,7 +207,9 @@ header = (
     "# art; larger fonts, wider sidebar, taller top bar with finger-sized\n"
     "# Menu/Actions buttons, bigger End Turn (base and 1024x600 partial\n"
     "# resolutions). Only selected on phone-sized iOS screens; never\n"
-    "# used elsewhere.\n\n"
+    "# used elsewhere. Round 4: minimap toggle buttons removed (the\n"
+    "# minimap itself is unchanged and reclaims their column in the\n"
+    "# partial); def label/value boxes widened.\n\n"
 )
 open(DST, "w").write(header + text)
 print("wrote", DST)

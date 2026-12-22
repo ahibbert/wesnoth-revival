@@ -160,6 +160,24 @@ void trigger_impact_haptic()
 	reinterpret_cast<IdSel>(objc_msgSend)(generator, sel_registerName("impactOccurred"));
 }
 
+double safe_area_left_points(const void* ui_window)
+{
+	if(!ui_window) {
+		return 0.0;
+	}
+
+	// -[UIWindow safeAreaInsets] returns a UIEdgeInsets: four
+	// doubles, a homogeneous floating-point aggregate, so the value
+	// comes back in registers through plain objc_msgSend on arm64.
+	struct EdgeInsets {
+		double top, left, bottom, right;
+	};
+	using InsetsMethod = EdgeInsets (*)(id, SEL);
+	const EdgeInsets insets = reinterpret_cast<InsetsMethod>(objc_msgSend)(
+		reinterpret_cast<id>(const_cast<void*>(ui_window)), sel_registerName("safeAreaInsets"));
+	return insets.left;
+}
+
 } // namespace revival_ios
 
 #else // __IPHONEOS__
@@ -182,6 +200,11 @@ void icloud_start_download(const std::string&)
 
 void trigger_impact_haptic()
 {
+}
+
+double safe_area_left_points(const void*)
+{
+	return 0.0;
 }
 
 } // namespace revival_ios

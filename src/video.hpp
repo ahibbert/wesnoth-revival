@@ -234,6 +234,15 @@ rect input_area();
 int get_pixel_scale();
 
 /**
+ * Left safe-area inset of the display, in game-canvas (logical)
+ * pixels: the width of the strip at the left edge that device
+ * hardware (a phone's Dynamic Island / sensor housing in landscape)
+ * intrudes into. Zero on hardware without such an intrusion and on
+ * non-iOS platforms.
+ */
+int safe_area_left();
+
+/**
  * Convert coordinates in draw space to coordinates in render space.
  */
 rect to_output(const rect& draw_space_rect);

@@ -15,6 +15,8 @@
 
 #include "video.hpp"
 
+#include "revival_ios.hpp"
+
 #include "display.hpp"
 #include "draw_manager.hpp"
 #include "font/sdl_ttf_compat.hpp"
@@ -36,6 +38,7 @@
 #endif
 
 #include <SDL2/SDL_render.h> // SDL_Texture
+#include <SDL2/SDL_syswm.h> // SDL_GetWindowWMInfo (Revival safe-area query)
 
 #include <cassert>
 #include <vector>
@@ -63,6 +66,7 @@ point test_resolution_ = {1024, 768}; /**< resolution for unit tests */
 int refresh_rate_ = 0;
 point game_canvas_size_ = {0, 0};
 int pixel_scale_ = 1;
+int safe_area_left_ = 0; /**< Revival (iOS): left safe-area inset, logical px */
 rect input_area_ = {};
 
 } // anon namespace
@@ -512,6 +516,30 @@ rect input_area()
 int get_pixel_scale()
 {
 	return pixel_scale_;
+}
+
+int safe_area_left()
+{
+#ifdef TARGET_OS_IPHONE
+	// Revival (iOS): query the UIKit window's left safe-area inset
+	// (the Dynamic Island / sensor housing in landscape) and convert
+	// it from points to game-canvas (logical) pixels. Queried live
+	// so it follows rotation; the result is cached for other
+	// readers. Off iOS the value simply stays zero.
+	if(window) {
+		SDL_SysWMinfo wm_info;
+		SDL_VERSION(&wm_info.version);
+		if(SDL_GetWindowWMInfo(*window, &wm_info) && wm_info.subsystem == SDL_SYSWM_UIKIT) {
+			const point lsize = window->get_logical_size();
+			const point wsize = window->get_size();
+			if(wsize.x > 0 && lsize.x > 0) {
+				const double left_pt = revival_ios::safe_area_left_points(wm_info.info.uikit.window);
+				safe_area_left_ = static_cast<int>(left_pt * lsize.x / wsize.x + 0.5);
+			}
+		}
+	}
+#endif
+	return safe_area_left_;
 }
 
 int current_refresh_rate()

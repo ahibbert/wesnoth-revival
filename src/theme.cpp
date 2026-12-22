@@ -25,6 +25,8 @@
 #include "serialization/string_utils.hpp"
 #include "wml_exception.hpp"
 #include "game_config_view.hpp"
+#include "video.hpp"
+#include <algorithm>
 #include <sstream>
 #include <utility>
 
@@ -659,6 +661,91 @@ bool theme::set_resolution(const SDL_Rect& screen)
 	sliders_.clear();
 
 	add_object(cur_spec_width_, cur_spec_height_, *current);
+
+#ifdef TARGET_OS_IPHONE
+	// Revival (iOS, round 4): on phone-sized screens the Dynamic
+	// Island / sensor housing intrudes into the left edge in
+	// landscape, and the top bar's menus and status items sit at
+	// x=0 underneath it and hard in the rounded screen corner,
+	// which made them hard to press. Shift every top-bar object
+	// right by the left safe-area inset. Only objects that behave
+	// as FIXED at this screen size (their on-screen rect equals
+	// their spec rect), lie wholly inside the top panel's band and
+	// end left of the map area are moved - that selects exactly the
+	// top-panel menus, status boxes, values and icons. The top
+	// panel background itself is not shifted (its artwork spans
+	// the full width; the controls now sit inset on it), and the
+	// map and sidebar are untouched. Devices without an inset
+	// (iPads) see no change.
+	{
+		const int inset = video::safe_area_left();
+		const point out_size = video::output_size();
+		if(inset > 0 && out_size.x > 0 && std::min(out_size.x, out_size.y) <= 1400) {
+			int top_band = 0;
+			int right_limit = screen_dimensions_.w;
+			for(const auto& p : panels_) {
+				const rect& loc = p.location(screen_dimensions_);
+				if(p.get_id() == "top-panel") {
+					top_band = loc.y + loc.h;
+				} else if(p.get_id() == "map-area") {
+					right_limit = loc.x + loc.w;
+				}
+			}
+			if(top_band > 0) {
+				auto shift_object = [inset, top_band, right_limit, this](object& o) {
+					const rect& spec = o.get_location();
+					const rect& loc = o.location(screen_dimensions_);
+					if(loc.x != spec.x || loc.y != spec.y || loc.w != spec.w || loc.h != spec.h) {
+						return; // not fixed at this screen size
+					}
+					if(loc.y + loc.h > top_band || loc.x + loc.w > right_limit) {
+						return;
+					}
+					o.modify_location(_rect{
+						static_cast<std::size_t>(spec.x + inset),
+						static_cast<std::size_t>(spec.y),
+						static_cast<std::size_t>(spec.x + spec.w + inset),
+						static_cast<std::size_t>(spec.y + spec.h)});
+				};
+				for(auto& o : panels_) {
+					if(o.get_id() != "top-panel") {
+						shift_object(o);
+					}
+				}
+				for(auto& o : labels_) {
+					shift_object(o);
+				}
+				for(auto& o : menus_) {
+					shift_object(o);
+				}
+				for(auto& o : actions_) {
+					shift_object(o);
+				}
+				for(auto& item : status_) {
+					if(item.second) {
+						shift_object(*item.second);
+					}
+				}
+			}
+		}
+
+		// Revival diagnostic: record the theme and resolution that
+		// are actually in force, and the inset applied, whenever
+		// they change.
+		static std::string last_theme;
+		static int last_spec_w = -1, last_spec_h = -1, last_inset = -1;
+		if(cur_theme != last_theme || static_cast<int>(cur_spec_width_) != last_spec_w
+			|| static_cast<int>(cur_spec_height_) != last_spec_h || inset != last_inset) {
+			last_theme = cur_theme;
+			last_spec_w = static_cast<int>(cur_spec_width_);
+			last_spec_h = static_cast<int>(cur_spec_height_);
+			last_inset = inset;
+			PLAIN_LOG << "revival: theme " << cur_theme << " resolution " << cur_spec_width_ << "x" << cur_spec_height_
+				<< " on screen " << screen_dimensions_.w << "x" << screen_dimensions_.h
+				<< ", safe-area left inset " << inset;
+		}
+	}
+#endif
 
 	for(m = menus_.begin(); m != menus_.end(); ++m) {
 		if(title_stash_menus.find(m->get_id()) != title_stash_menus.end())

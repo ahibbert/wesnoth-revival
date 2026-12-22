@@ -902,6 +902,21 @@ void display::layout_buttons()
 			b->set_measurements(0,0);
 			b->set_label(menu.title());
 			b->set_image(menu.image());
+#ifdef TARGET_OS_IPHONE
+			// Revival (iOS, round 4): gui::button::calculate_size()
+			// (reached via set_label/set_image above) resets the
+			// button to its artwork's natural size, discarding the
+			// theme rect - that silently defeated the phone theme's
+			// finger-sized button rects in rounds 2-3. On
+			// phone-sized screens, re-apply the theme location last
+			// so phone buttons keep the size (and hit area) the
+			// theme specifies. Desktop and iPad are unchanged.
+			if(phone_sized_screen()) {
+				b->set_location(loc);
+				PLAIN_LOG << "revival: menu button " << menu.get_id() << " at "
+					<< loc.x << "," << loc.y << " size " << loc.w << "x" << loc.h;
+			}
+#endif
 		}
 	}
 
@@ -913,6 +928,16 @@ void display::layout_buttons()
 			b->set_measurements(0,0);
 			b->set_label(action.title());
 			b->set_image(action.image());
+#ifdef TARGET_OS_IPHONE
+			// Revival (iOS, round 4): see the menus loop above -
+			// re-apply the theme location after calculate_size() so
+			// phone action buttons keep their theme-specified size.
+			if(phone_sized_screen()) {
+				b->set_location(loc);
+				PLAIN_LOG << "revival: action button " << action.get_id() << " at "
+					<< loc.x << "," << loc.y << " size " << loc.w << "x" << loc.h;
+			}
+#endif
 		}
 	}
 }
