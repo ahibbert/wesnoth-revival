@@ -753,6 +753,7 @@ static int do_gameloop(const std::vector<std::string>& args)
 	// Suspend/resume: flag backgrounding so play_controller can write
 	// a suspend save before iOS freezes the process.
 	revival_ios::install_suspend_watch();
+	revival_ios::install_geometry_watch();
 #endif
 
 	srand(std::time(nullptr));

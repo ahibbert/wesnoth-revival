@@ -31,10 +31,13 @@ namespace revival_ios
 /** Set by the SDL event watch when iOS is about to background the app;
  *  consumed by play_controller, which writes the suspend save. */
 extern std::atomic<bool> suspend_save_pending;
+extern std::atomic<bool> geometry_resync_pending;
 
 /** Register an SDL event watch that flags suspend_save_pending on
  *  SDL_APP_WILLENTERBACKGROUND. No-op off iOS. Call once at startup. */
 void install_suspend_watch();
+/** Register an SDL event watch that flags iOS window geometry changes. */
+void install_geometry_watch();
 
 /** Absolute path of the app's iCloud ubiquity container "Documents"
  *  directory, or "" when iCloud is unavailable (not signed in, no

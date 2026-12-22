@@ -21,6 +21,7 @@
 namespace revival_ios
 {
 std::atomic<bool> suspend_save_pending{false};
+std::atomic<bool> geometry_resync_pending{false};
 } // namespace revival_ios
 
 #ifdef __IPHONEOS__
@@ -40,6 +41,16 @@ int SDLCALL suspend_event_watch(void*, SDL_Event* event)
 {
 	if(event->type == SDL_APP_WILLENTERBACKGROUND) {
 		suspend_save_pending.store(true);
+	}
+	return 1;
+}
+
+int SDLCALL geometry_event_watch(void*, SDL_Event* event)
+{
+	if(event->type == SDL_APP_DIDENTERFOREGROUND ||
+		(event->type == SDL_WINDOWEVENT &&
+		 (event->window.event == SDL_WINDOWEVENT_RESIZED || event->window.event == SDL_WINDOWEVENT_SIZE_CHANGED))) {
+		geometry_resync_pending.store(true);
 	}
 	return 1;
 }
@@ -83,6 +94,11 @@ id file_manager()
 void install_suspend_watch()
 {
 	SDL_AddEventWatch(suspend_event_watch, nullptr);
+}
+
+void install_geometry_watch()
+{
+	SDL_AddEventWatch(geometry_event_watch, nullptr);
 }
 
 std::string icloud_documents_dir()
@@ -186,6 +202,10 @@ namespace revival_ios
 {
 
 void install_suspend_watch()
+{
+}
+
+void install_geometry_watch()
 {
 }
 

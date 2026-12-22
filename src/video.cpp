@@ -611,6 +611,28 @@ void render_screen()
 		return;
 	}
 
+#ifdef TARGET_OS_IPHONE
+	// Revival (iOS): repair a launch/resume drawable that settled in
+	// portrait after the landscape-only window was created.
+	if(revival_ios::geometry_resync_pending.exchange(false)) {
+		const point old_window(window->get_size());
+		const point old_output(window->get_output_size());
+		SDL_DisplayMode display_mode{};
+		if(old_window.y > old_window.x && old_output.y > old_output.x &&
+			SDL_GetCurrentDisplayMode(window->get_display_index(), &display_mode) == 0 &&
+			display_mode.w >= display_mode.h) {
+			int scale = 1;
+			if(old_window.x > 0 && old_window.y > 0) {
+				scale = std::max(1, std::min(old_output.x / old_window.x, old_output.y / old_window.y));
+			}
+			window->set_size(display_mode.w / scale, display_mode.h / scale);
+			update_framebuffer();
+			PLAIN_LOG << "revival: geometry resync: window " << old_window << " output " << old_output
+				<< " -> window " << window->get_size() << " output " << window->get_output_size();
+		}
+	}
+#endif
+
 	// This should only ever be called when the main render texture is the
 	// current render target. It could be adapted otherwise... but let's not.
 	if(SDL_GetRenderTarget(*window) != render_texture_) {
