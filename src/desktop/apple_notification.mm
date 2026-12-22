@@ -43,6 +43,11 @@ void send_notification(const std::string& owner, const std::string& message, con
 }
 #pragma clang diagnostic pop
 
+#ifndef __ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__
+// Revival (iOS): NSUserNotification does not exist on iOS. The
+// NSClassFromString checks in available()/send_notification already
+// make notifications a no-op there; this body is macOS-only. (A real
+// iOS implementation would use UNUserNotificationCenter.)
 void send_cocoa_notification(const std::string& owner, const std::string& message) {
     NSString *title = [NSString stringWithCString:owner.c_str() encoding:NSUTF8StringEncoding];
     NSString *description = [NSString stringWithCString:message.c_str() encoding:NSUTF8StringEncoding];
@@ -53,6 +58,7 @@ void send_cocoa_notification(const std::string& owner, const std::string& messag
 
     [[NSUserNotificationCenter defaultUserNotificationCenter] scheduleNotification:notification];
 }
+#endif
 
 }
 #endif //end __APPLE__

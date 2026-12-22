@@ -15,7 +15,7 @@
 
 #ifdef __APPLE__
 #include <TargetConditionals.h>
-#ifdef TARGET_OS_OSX
+#if TARGET_OS_OSX && !TARGET_OS_IPHONE
 
 #include "apple_video.hpp"
 
@@ -38,5 +38,27 @@ namespace apple {
 } // end namespace apple
 } // end namespace desktop
 
-#endif //end TARGET_OS_OSX
+#elif TARGET_OS_IPHONE
+
+// Revival (iOS): no NSScreen/AppKit on iOS; the scale factor of a
+// display is its UIScreen scale. video.cpp calls this under
+// TARGET_OS_OSX, which is also defined for iOS, so the symbol must
+// exist here.
+#include "apple_video.hpp"
+
+#import <UIKit/UIKit.h>
+
+namespace desktop {
+namespace apple {
+	CGFloat get_scale_factor(int display_index) {
+		NSArray *screens = [UIScreen screens];
+		if (display_index >= 0 && display_index < static_cast<int>([screens count])) {
+			return [screens[display_index] scale];
+		}
+		return [[UIScreen mainScreen] scale];
+	}
+} // end namespace apple
+} // end namespace desktop
+
+#endif //end TARGET_OS_OSX / TARGET_OS_IPHONE
 #endif //end __APPLE__
