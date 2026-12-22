@@ -43,6 +43,14 @@ cp -R "$SRC_ROOT/data/campaigns/Heir_To_The_Throne" "$OUT/data/campaigns/Heir_To
 # them relative to the game data root, which is the bundle root here.
 cp -R "$SRC_ROOT/fonts" "$OUT/fonts"
 
+# Images and sounds also live outside data/ in the source tree; the
+# engine resolves them relative to the game data root (the bundle root
+# here). Without images/ the title screen cannot load its logo or
+# cursors, and the missing-image fallback (misc/blank.png) recurses
+# until the stack overflows.
+cp -R "$SRC_ROOT/images" "$OUT/images"
+cp -R "$SRC_ROOT/sounds" "$OUT/sounds"
+
 # App icons, generated from the upstream 512x512 icon.
 ICON_SRC="$SRC_ROOT/packaging/icons/hicolor/512x512/apps/wesnoth-icon.png"
 sips -z 120 120 "$ICON_SRC" --out "$OUT/AppIcon60x60@2x.png" >/dev/null
