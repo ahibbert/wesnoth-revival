@@ -447,6 +447,8 @@ private:
 	 */
 	virtual void handle_key_clear_line(SDL_Keymod modifier, bool& handled) = 0;
 protected:
+	bool revival_keyboard_shown_ = false;
+
 	/**
 	 * Left arrow key pressed.
 	 *

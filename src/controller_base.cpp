@@ -246,6 +246,7 @@ void controller_base::handle_event(const SDL_Event& event)
 			int x = static_cast<int>(reinterpret_cast<std::intptr_t>(event.user.data1));
 			int y = static_cast<int>(reinterpret_cast<std::intptr_t>(event.user.data2));
 			if(event.user.code == static_cast<int>(SDL_TOUCH_MOUSEID)
+			   && !get_mouse_handler_base().double_click_was_touch_confirm(x, y)
 			   // TODO: Move to right_click_show_menu?
 			   && get_display().map_area().contains(x, y)
 			   // TODO: This chain repeats in several places, move to a method.

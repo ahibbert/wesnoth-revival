@@ -133,6 +133,13 @@ public:
 
 	virtual void touch_action(const map_location hex, bool browse);
 
+	/**
+	 * A synthesized double-click belonging to a tap that just confirmed a
+	 * touch move preview is that confirmation, not a context-menu request;
+	 * return true (once) to consume it.
+	 */
+	virtual bool double_click_was_touch_confirm(int /*x*/, int /*y*/) { return false; }
+
 	/** Called whenever the left mouse drag has "ended". */
 	virtual void left_drag_end(int /*x*/, int /*y*/, const bool /*browse*/);
 

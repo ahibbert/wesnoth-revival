@@ -24,6 +24,8 @@
 #include "gui/core/timer.hpp"
 #include "serialization/unicode.hpp"
 
+#include <SDL_hints.h>
+
 #include <functional>
 
 #include <limits>
@@ -78,6 +80,13 @@ text_box_base::text_box_base(const implementation::builder_styled_widget& builde
 
 text_box_base::~text_box_base()
 {
+#ifdef TARGET_OS_IPHONE
+	if(revival_keyboard_shown_) {
+		SDL_StopTextInput();
+		SDL_SetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD, "0");
+		revival_keyboard_shown_ = false;
+	}
+#endif
 	toggle_cursor_timer(false);
 	update_mouse_cursor(false);
 }
@@ -702,6 +711,13 @@ void text_box_base::signal_handler_lose_keyboard_focus(const event::ui_event eve
 	DBG_GUI_E << LOG_HEADER << ' ' << event << ".";
 
 	set_state(ENABLED);
+#ifdef TARGET_OS_IPHONE
+	if(revival_keyboard_shown_) {
+		SDL_StopTextInput();
+		SDL_SetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD, "0");
+		revival_keyboard_shown_ = false;
+	}
+#endif
 }
 
 void text_box_base::signal_handler_mouse_enter(const event::ui_event event,

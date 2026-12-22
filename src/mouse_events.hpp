@@ -87,6 +87,8 @@ public:
 
 	void touch_action(const map_location hex, bool browse) override;
 
+	bool double_click_was_touch_confirm(int x, int y) override;
+
 	void select_or_action(bool browse);
 
 	/**

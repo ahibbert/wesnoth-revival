@@ -23,6 +23,8 @@
 #include "preferences/game.hpp"
 #include "log.hpp"
 
+#include <SDL_hints.h>
+
 #include <ctime>
 
 static lg::log_domain log_display("display");
@@ -52,6 +54,11 @@ namespace gui{
 		check_.reset(nullptr);
 		font::remove_floating_label(label_);
 		mode_ = TEXTBOX_NONE;
+#ifdef TARGET_OS_IPHONE
+		// Revival (iOS): closing the chat box ends deliberate text entry and hides the keyboard.
+		SDL_StopTextInput();
+		SDL_SetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD, "0");
+#endif
 	}
 
 	void floating_textbox::update_location(game_display& gui)
@@ -107,6 +114,11 @@ namespace gui{
 		const std::string& check_label, bool checked, game_display& gui)
 	{
 		close();
+#ifdef TARGET_OS_IPHONE
+		// Revival (iOS): opening the chat box is deliberate text entry.
+		SDL_SetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD, "1");
+		SDL_StartTextInput();
+#endif
 
 		label_string_ = label;
 		mode_ = mode;

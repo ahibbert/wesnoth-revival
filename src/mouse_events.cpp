@@ -73,6 +73,8 @@ namespace events
 // Both locations are invalid when no preview is pending.
 static map_location revival_touch_preview_hex_;
 static map_location revival_touch_preview_unit_;
+static map_location revival_touch_confirm_hex_;
+static Uint32 revival_touch_confirm_ticks_ = 0;
 
 static void revival_clear_touch_preview()
 {
@@ -1118,6 +1120,8 @@ void mouse_handler::touch_action(const map_location touched_hex, bool browse)
 						&& revival_touch_preview_unit_ == selected_hex_) {
 					revival_clear_touch_preview();
 					PLAIN_LOG << "revival: touch move confirmed to " << touched_hex;
+					revival_touch_confirm_hex_ = touched_hex;
+					revival_touch_confirm_ticks_ = SDL_GetTicks();
 					select_or_action(browse);
 				} else {
 					revival_touch_preview_hex_ = touched_hex;
@@ -1148,6 +1152,28 @@ void mouse_handler::touch_action(const map_location touched_hex, bool browse)
 #endif
 		deselect_hex();
 	}
+}
+
+bool mouse_handler::double_click_was_touch_confirm(int x, int y)
+{
+#ifdef TARGET_OS_IPHONE
+	const map_location confirmed_hex = revival_touch_confirm_hex_;
+	const Uint32 confirmed_ticks = revival_touch_confirm_ticks_;
+	revival_touch_confirm_hex_ = map_location();
+	revival_touch_confirm_ticks_ = 0;
+	if(!confirmed_hex.valid()) {
+		return false;
+	}
+	const map_location hex = gui().hex_clicked_on(x, y);
+	const bool fresh = (SDL_GetTicks() - confirmed_ticks) <= 750;
+	const bool matched = fresh && hex == confirmed_hex;
+	if(matched) {
+		PLAIN_LOG << "revival: touch double-click after confirm ignored (no context menu)";
+	}
+	return matched;
+#else
+	return false;
+#endif
 }
 
 void mouse_handler::select_hex(const map_location& hex, const bool browse, const bool highlight, const bool fire_event)
