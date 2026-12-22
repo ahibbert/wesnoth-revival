@@ -37,7 +37,9 @@ void send_notification(const std::string& owner, const std::string& message, con
     @autoreleasepool {
         Class appleNotificationClass = NSClassFromString(@"NSUserNotificationCenter");
         if (appleNotificationClass) {
+#ifndef __ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__
             send_cocoa_notification(owner, message);
+#endif
         }
     }
 }
