@@ -41,6 +41,16 @@ Round 4 (22 Dec 2026), from hands-on feedback on round 3:
   phone font size and the defense value box (30 px) could not hold
   "100%" on one line; both are widened in the base resolution and
   in the partial's [change]s.
+
+Round 5 (23 Dec 2026), Aydin's request:
+- A "Next Unit" button (theme action running the stock "cycle"
+  hotkey command) is stacked directly above End Turn in the sidebar.
+  On a phone the map shows far less than on desktop, so jumping to
+  the next unit with moves left earns a permanent button instead of
+  a menu trip. It is defined once, in the base resolution; the
+  1024x600 partial inherits it (a partial only overrides what it
+  lists, and its End Turn [change] uses the same rect and anchors,
+  so the stack lands identically there).
 """
 import re
 import sys
@@ -111,6 +121,26 @@ sub(r'rect="\+4,=-2,\+60,\+16"', 'rect="+4,=-2,+68,+16"', count=1)  # income
 # End Turn (base resolution): 168x44 -> 192x62 reference px, nudged to
 # keep its corner anchor.
 sub(r'rect="-173,-50,\+168,\+44"', 'rect="-198,-68,+192,+62"', count=1)
+
+# Next Unit (round 5): a second sidebar action stacked directly above
+# End Turn - same art, width and anchors, its rect shifted up by the
+# End Turn height plus a 6 px gap (68 + 62 + 6 = 136). Defined only
+# here, in the base resolution; the partials inherit it (see the
+# docstring). "cycle" is the stock Next Unit hotkey command, so the
+# button does exactly what pressing 'n' does.
+sub(r'items=endturn\n            ref=sidebar-panel\n            rect="-198,-68,\+192,\+62"\n            xanchor=right\n            yanchor=bottom\n        \[/action\]',
+    'items=endturn\n            ref=sidebar-panel\n            rect="-198,-68,+192,+62"\n            xanchor=right\n            yanchor=bottom\n        [/action]\n'
+    '        [action]\n'
+    '            id=button-nextunit\n'
+    '            image=large-button\n'
+    '            title= _ "Next Unit"\n'
+    '            items=cycle\n'
+    '            ref=sidebar-panel\n'
+    '            rect="-198,-136,+192,+62"\n'
+    '            xanchor=right\n'
+    '            yanchor=bottom\n'
+    '        [/action]',
+    count=1)
 
 # Unit panel "def" pair (base resolution): the label box (25 px) is
 # narrower than the word at the phone TINY size, and the value box
@@ -207,7 +237,8 @@ header = (
     "# art; larger fonts, wider sidebar, taller top bar with finger-sized\n"
     "# Menu/Actions buttons, bigger End Turn (base and 1024x600 partial\n"
     "# resolutions). Only selected on phone-sized iOS screens; never\n"
-    "# used elsewhere. Round 4: minimap toggle buttons removed (the\n"
+    "# used elsewhere. Round 5: Next Unit button stacked above End\n"
+    "# Turn. Round 4: minimap toggle buttons removed (the\n"
     "# minimap itself is unchanged and reclaims their column in the\n"
     "# partial); def label/value boxes widened.\n\n"
 )

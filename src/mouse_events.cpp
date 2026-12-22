@@ -32,6 +32,7 @@
 #include "map/map.hpp"                       // for gamemap
 #include "pathfind/teleport.hpp"             // for get_teleport_locations, etc
 #include "play_controller.hpp"               // for playing_side, set_button_state
+#include "preferences/general.hpp" // for get
 #include "replay_helper.hpp"
 #include "scripting/game_lua_kernel.hpp"
 #include "sound.hpp"
@@ -59,6 +60,27 @@ static lg::log_domain log_wml("wml");
 
 namespace events
 {
+#ifdef TARGET_OS_IPHONE
+// Revival (iOS): pending tap-to-preview move state, used by
+// mouse_handler::touch_action(). Touch has no hover, so with the
+// touch_preview_confirm preference on (the default), a tap on a
+// reachable empty hex does not move at once: the first tap only
+// previews the move (route, destination defence, movement left -
+// the same information desktop hover shows), and a second tap on
+// the same hex confirms it. The state lives in file statics rather
+// than mouse_handler members so the class layout - and every other
+// platform - is untouched; the mouse handler is a singleton anyway.
+// Both locations are invalid when no preview is pending.
+static map_location revival_touch_preview_hex_;
+static map_location revival_touch_preview_unit_;
+
+static void revival_clear_touch_preview()
+{
+	revival_touch_preview_hex_ = map_location();
+	revival_touch_preview_unit_ = map_location();
+}
+#endif
+
 mouse_handler::mouse_handler(game_display* gui, play_controller& pc)
 	: mouse_handler_base()
 	, gui_(gui)
@@ -88,6 +110,11 @@ mouse_handler::~mouse_handler()
 
 void mouse_handler::set_side(int side_number)
 {
+#ifdef TARGET_OS_IPHONE
+	// Revival (iOS): a side change (new turn, new controller) ends
+	// any pending move preview.
+	revival_clear_touch_preview();
+#endif
 	side_num_ = side_number;
 }
 
@@ -1046,6 +1073,11 @@ void mouse_handler::touch_action(const map_location touched_hex, bool browse)
 	unit_map::iterator unit = find_unit(touched_hex);
 
 	if (touched_hex.valid() && unit.valid() && !unit->get_hidden()) {
+#ifdef TARGET_OS_IPHONE
+		// Revival (iOS): tapping a unit - selecting it, or attacking it
+		// with the selected unit - ends any pending move preview.
+		revival_clear_touch_preview();
+#endif
 		select_or_action(browse);
 	}
 #ifdef TARGET_OS_IPHONE
@@ -1060,16 +1092,75 @@ void mouse_handler::touch_action(const map_location touched_hex, bool browse)
 		// tap unit -> tap destination -> unit moves (and tap enemy ->
 		// attack dialog). With nothing selected the tap still deselects,
 		// exactly as upstream. The mouse path is untouched.
-		select_or_action(browse);
+		//
+		// On top of that sits tap-to-preview (the touch_preview_confirm
+		// preference, on by default): the first tap on a hex our selected
+		// unit can actually reach only previews the move. mouse_press()
+		// has already run mouse_motion() for this press, so the route to
+		// the tapped hex is drawn, the hex is highlighted and the sidebar
+		// shows the terrain defence for the unit there - the same
+		// information a desktop hover gives. A second tap on the same hex
+		// confirms and moves; a tap on a different reachable hex moves
+		// the preview there; a tap that is neither dismisses the preview
+		// without moving.
+		bool consumed = false;
+		if(!browse && touched_hex != selected_hex_
+				&& !pc_.get_whiteboard()->is_active()
+				&& preferences::get("touch_preview_confirm", true)) {
+			const unit_map::iterator sel = find_unit(selected_hex_);
+			const bool ours_to_command = sel.valid() && sel->side() == side_num_
+				&& !sel->incapacitated() && !commands_disabled;
+			const bool route_to_hex = current_route_.steps.size() > 1
+				&& current_route_.steps.front() == selected_hex_
+				&& current_route_.steps.back() == touched_hex;
+			if(ours_to_command && route_to_hex) {
+				if(revival_touch_preview_hex_ == touched_hex
+						&& revival_touch_preview_unit_ == selected_hex_) {
+					revival_clear_touch_preview();
+					PLAIN_LOG << "revival: touch move confirmed to " << touched_hex;
+					select_or_action(browse);
+				} else {
+					revival_touch_preview_hex_ = touched_hex;
+					revival_touch_preview_unit_ = selected_hex_;
+					PLAIN_LOG << "revival: touch move preview to " << touched_hex
+						<< " for unit at " << selected_hex_;
+				}
+				consumed = true;
+			} else if(revival_touch_preview_hex_.valid()
+					&& revival_touch_preview_unit_ == selected_hex_) {
+				// A preview is pending and this tap is neither a
+				// confirmation nor a new destination: dismiss the
+				// preview without moving.
+				revival_clear_touch_preview();
+				PLAIN_LOG << "revival: touch move preview dismissed by tap on " << touched_hex;
+				consumed = true;
+			}
+		}
+		if(!consumed) {
+			revival_clear_touch_preview();
+			select_or_action(browse);
+		}
 	}
 #endif
 	else {
+#ifdef TARGET_OS_IPHONE
+		revival_clear_touch_preview();
+#endif
 		deselect_hex();
 	}
 }
 
 void mouse_handler::select_hex(const map_location& hex, const bool browse, const bool highlight, const bool fire_event)
 {
+#ifdef TARGET_OS_IPHONE
+	// Revival (iOS): a pending move preview belongs to the unit that
+	// was selected when it was created; selecting anything else (a
+	// different unit, an empty hex, nothing) ends it. Reselecting
+	// the same unit keeps it.
+	if(hex != revival_touch_preview_unit_) {
+		revival_clear_touch_preview();
+	}
+#endif
 	selected_hex_ = hex;
 
 	gui().select_hex(selected_hex_);
@@ -1503,6 +1594,11 @@ bool mouse_handler::unit_in_cycle(unit_map::const_iterator it)
 
 void mouse_handler::cycle_units(const bool browse, const bool reverse)
 {
+#ifdef TARGET_OS_IPHONE
+	// Revival (iOS): cycling to another unit (the 'n' hotkey or the
+	// phone theme's Next Unit button) ends any pending move preview.
+	revival_clear_touch_preview();
+#endif
 	unit_map& units = pc_.get_units();
 
 	if(units.begin() == units.end()) {
