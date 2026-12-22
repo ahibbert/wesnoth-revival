@@ -57,11 +57,17 @@
 #include "wesnothd_connection_error.hpp"
 #include "wml_exception.hpp" // for wml_exception
 
+#if defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+// Revival (iOS): Boost.Process is not part of the iOS dependency set;
+// its only use in this file is spawning the wesnothd server process,
+// which iOS apps cannot do. See start_wesnothd() below.
+#else
 #if BOOST_VERSION >= 108800 // v2 is now default
 #  define BOOST_PROCESS_VERSION 1
 #  include <boost/process/v1/child.hpp>
 #else
 #  include <boost/process.hpp>
+#endif
 #endif
 
 #ifdef _WIN32
@@ -106,7 +112,9 @@ static lg::log_domain log_network("network");
 static lg::log_domain log_enginerefac("enginerefac");
 #define LOG_RG LOG_STREAM(info, log_enginerefac)
 
+#if !defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
 namespace bp = boost::process;
+#endif
 
 game_launcher::game_launcher(const commandline_options& cmdline_opts)
 	: cmdline_opts_(cmdline_opts)
@@ -838,6 +846,13 @@ bool game_launcher::goto_editor()
 
 void game_launcher::start_wesnothd()
 {
+#if defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+	// Revival (iOS): iOS apps cannot spawn subprocesses, and hosting a
+	// local multiplayer server is out of scope for this port. Fail with
+	// the same error a failed spawn produces so callers (which already
+	// catch mp_server_error) handle it unchanged.
+	throw game::mp_server_error("Hosting a local server is not supported on iOS.");
+#else
 	std::string wesnothd_program = preferences::get_mp_server_program_name().empty()
 		? filesystem::get_exe_dir() + "/" + filesystem::get_program_invocation("wesnothd")
 		: preferences::get_mp_server_program_name();
@@ -869,6 +884,7 @@ void game_launcher::start_wesnothd()
 		WRN_GENERAL << "Failed to start server " << wesnothd_program << ":\n" << e.what();
 		throw game::mp_server_error("Starting MP server failed!");
 	}
+#endif
 }
 
 bool game_launcher::play_multiplayer(mp_mode mode)
