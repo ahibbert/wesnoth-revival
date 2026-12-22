@@ -74,3 +74,49 @@ Runtime notes:
 - **Combat haptics (iOS):** light impact haptic on a landed hit,
   behind the advanced preference `revival_combat_haptics`,
   default **off**.
+
+## Signing paths: DEV vs STORE (keep them separate)
+
+Two signing paths exist and they are NOT interchangeable:
+
+- **DEV — `ios/sign-and-install.sh`:** development profile
+  (`ios/make-profile.py` / `ios/enable-icloud.py` regenerate it).
+  Entitlements pass through from the profile *including* the iCloud
+  keys, so iCloud save sync works on the test devices.
+- **STORE — `ios/package-store-ipa.sh`:** App Store profile
+  (`ios/make-appstore-profile.py` regenerates it) → TestFlight IPA in
+  `~/wesnoth-tf-out/`. The App Store profile's wildcard iCloud
+  entitlements are **sanitised out** before signing: App Store
+  validation rejected them on 22 Dec 2026 (errors 90045/90046/90211 —
+  the API-created profile carries `icloud-services=*` and wildcard
+  container arrays). Store builds therefore ship without iCloud
+  entitlements until the container-assignment story changes; the game
+  falls back to local saves, by design. Do not copy the dev
+  entitlements into the store path.
+
+Both scripts must run in the GUI session (LaunchAgent) — SSH cannot
+reach the signing keychain.
+
+## What Apple's validator demanded (TestFlight, 22 Dec 2026)
+
+Six upload attempts; the fixes are now permanent repo state, not
+one-off patches:
+
+- `Info.plist` carries `CFBundleSupportedPlatforms=[iPhoneOS]`,
+  `UIRequiredDeviceCapabilities=[arm64]`,
+  `NSBluetoothAlwaysUsageDescription` (SDL's Bluetooth use) and
+  `UIDeviceFamily=[1,2]`, so every bundle `package-app.sh` assembles
+  has them.
+- DT toolchain stamps (`DTSDKName`, `DTSDKBuild`, `DTPlatformVersion`,
+  `DTXcode`, `DTXcodeBuild`, `DTCompiler`) are stamped by
+  `package-store-ipa.sh`, derived live from the installed Xcode/SDK —
+  never hardcode them.
+- Icons: App Store rejects alpha channels. `package-app.sh` still
+  emits the upstream (transparent) icons; `package-store-ipa.sh`
+  flattens the loose bundle icons onto the opaque near-black navy
+  (8, 11, 20) with `ios/flatten-icons.py` and compiles a real
+  `Assets.car` with actool from `ios/Assets.xcassets` (the flattened
+  shield-and-swords set). actool's partial plist supplies the
+  canonical `CFBundleIcons` keys via `ios/merge-icon-keys.py`.
+- `package-store-ipa.sh` ends with a local audit re-checking every
+  item above inside the finished IPA.
