@@ -116,6 +116,12 @@ if(APPLE)
 	endif()
 endif()
 
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+	# Revival (iOS): the bundled Lua's loslib.c stubs out system()
+	# when LUA_USE_IOS is defined; system() does not exist on iOS.
+	add_compile_definitions(LUA_USE_IOS)
+endif()
+
 find_package(ICU REQUIRED COMPONENTS data i18n uc)
 
 # no, gettext executables are not required when NLS is deactivated
