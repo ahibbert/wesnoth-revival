@@ -1025,7 +1025,7 @@ static std::string autodetect_game_data_dir(std::string exe_dir)
 #define error_exit(res) return res
 #endif
 
-#ifdef __APPLE__
+#if defined(__APPLE__) && !defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
 extern "C" int wesnoth_main(int argc, char** argv);
 int wesnoth_main(int argc, char** argv)
 #else
