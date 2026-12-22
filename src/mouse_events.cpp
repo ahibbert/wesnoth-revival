@@ -1047,7 +1047,23 @@ void mouse_handler::touch_action(const map_location touched_hex, bool browse)
 
 	if (touched_hex.valid() && unit.valid() && !unit->get_hidden()) {
 		select_or_action(browse);
-	} else {
+	}
+#ifdef TARGET_OS_IPHONE
+	else if(touched_hex.valid() && selected_hex_.valid() && find_unit(selected_hex_).valid()) {
+		// Revival (iOS): touch has no hover and no right button, so the
+		// tap is the only way to say "go there". Upstream's touch handler
+		// deselects when the tapped hex holds no unit, which makes the
+		// natural tap-to-move flow impossible: tap a unit, tap its
+		// destination, and the unit simply deselects. When a unit is
+		// already selected, route the tap through the same
+		// select/move/attack logic a mouse click uses, so the flow is
+		// tap unit -> tap destination -> unit moves (and tap enemy ->
+		// attack dialog). With nothing selected the tap still deselects,
+		// exactly as upstream. The mouse path is untouched.
+		select_or_action(browse);
+	}
+#endif
+	else {
 		deselect_hex();
 	}
 }
