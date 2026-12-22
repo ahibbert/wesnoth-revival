@@ -175,6 +175,9 @@ protected:
 
 	void long_touch_callback(int x, int y);
 
+	/** Handles two-finger pinch gestures on the map by stepping the map zoom. */
+	void handle_pinch_gesture(const SDL_MultiGestureEvent& gesture);
+
 	const game_config_view& game_config_;
 
 	CKey key_;
@@ -216,4 +219,6 @@ private:
 	bool last_mouse_is_touch_;
 	/** Context menu timer */
 	size_t long_touch_timer_;
+	/** Accumulated pinch distance not yet converted into a zoom step. */
+	double pinch_zoom_remainder_;
 };

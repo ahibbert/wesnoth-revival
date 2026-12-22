@@ -37,6 +37,10 @@ static lg::log_domain log_display("display");
 
 static const int long_touch_duration_ms = 800;
 
+// Normalized finger-distance change (SDL_MultiGestureEvent::dDist units)
+// that must accumulate before the pinch gesture steps the map zoom once.
+static const double pinch_zoom_step_distance = 0.03;
+
 controller_base::controller_base()
 	: game_config_(game_config_manager::get()->game_config())
 	, key_()
@@ -51,6 +55,7 @@ controller_base::controller_base()
 	, key_release_listener_(*this)
 	, last_mouse_is_touch_(false)
 	, long_touch_timer_(0)
+	, pinch_zoom_remainder_(0.0)
 {
 }
 
@@ -94,6 +99,33 @@ void controller_base::long_touch_callback(int x, int y)
 	}
 
 	long_touch_timer_ = 0;
+}
+
+void controller_base::handle_pinch_gesture(const SDL_MultiGestureEvent& gesture)
+{
+	if(gesture.numFingers != 2) {
+		pinch_zoom_remainder_ = 0.0;
+		return;
+	}
+
+	// Gesture coordinates are normalized to the window. Only zoom when
+	// the pinch is centred on the map itself, not on the sidebar.
+	const point win = video::window_size();
+	const int gx = static_cast<int>(gesture.x * win.x);
+	const int gy = static_cast<int>(gesture.y * win.y);
+	if(!get_display().map_area().contains(gx, gy)) {
+		return;
+	}
+
+	pinch_zoom_remainder_ += gesture.dDist;
+	while(pinch_zoom_remainder_ >= pinch_zoom_step_distance) {
+		pinch_zoom_remainder_ -= pinch_zoom_step_distance;
+		get_display().set_zoom(true);
+	}
+	while(pinch_zoom_remainder_ <= -pinch_zoom_step_distance) {
+		pinch_zoom_remainder_ += pinch_zoom_step_distance;
+		get_display().set_zoom(false);
+	}
 }
 
 void controller_base::handle_event(const SDL_Event& event)
@@ -268,8 +300,10 @@ void controller_base::handle_event(const SDL_Event& event)
 		gui2::execute_timer(reinterpret_cast<size_t>(event.user.data1));
 		break;
 
-	// TODO: Support finger specifically, like pan the map. For now, SDL's "shadow mouse" events will do.
 	case SDL_MULTIGESTURE:
+		handle_pinch_gesture(event.mgesture);
+		break;
+
 	default:
 		break;
 	}
