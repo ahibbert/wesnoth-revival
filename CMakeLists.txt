@@ -101,10 +101,19 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(OpenSSL 1.0 REQUIRED)
 
 if(APPLE)
-	find_library(APPKIT_LIBRARY AppKit REQUIRED)
-	find_library(FOUNDATION_LIBRARY Foundation REQUIRED)
-	find_library(IOKIT_LIBRARY IOKit REQUIRED)
-	find_library(SECURITY_LIBRARY Security REQUIRED)
+	if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+		# Revival (iOS): AppKit and IOKit do not exist as linkable
+		# frameworks in the iPhoneOS SDK; Foundation and Security do.
+		# The variables left unset expand to nothing in
+		# src/CMakeLists.txt's common-external-libs.
+		find_library(FOUNDATION_LIBRARY Foundation REQUIRED)
+		find_library(SECURITY_LIBRARY Security REQUIRED)
+	else()
+		find_library(APPKIT_LIBRARY AppKit REQUIRED)
+		find_library(FOUNDATION_LIBRARY Foundation REQUIRED)
+		find_library(IOKIT_LIBRARY IOKit REQUIRED)
+		find_library(SECURITY_LIBRARY Security REQUIRED)
+	endif()
 endif()
 
 find_package(ICU REQUIRED COMPONENTS data i18n uc)
