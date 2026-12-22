@@ -14,6 +14,7 @@
 */
 
 #include "game_launcher.hpp"
+#include <fstream>
 #include "game_errors.hpp"
 
 #include "ai/manager.hpp"          // for manager
@@ -1115,4 +1116,72 @@ game_launcher::~game_launcher()
 	} catch(...) {
 		ERR_GENERAL << "Suppressing exception " << utils::get_unknown_exception_type() << " thrown during ~game_launcher";
 	}
+}
+
+// ---------------------------------------------------------------------
+// Revival additions: one-tap Continue (all iOS devices) and the
+// suspended-session restore used by the iOS lifecycle support.
+// ---------------------------------------------------------------------
+
+std::string game_launcher::latest_save_name()
+{
+	auto index = savegame::save_index_class::default_saves_dir();
+	std::string best;
+	std::time_t best_time = 0;
+	for(const savegame::save_info& si : index->get_saves_list()) {
+		// Same predicate as savegame::load_game_metadata::is_replay_save.
+		const config& summary = si.summary();
+		if(summary["replay"].to_bool() && !summary["snapshot"].to_bool(true)) {
+			continue;
+		}
+		if(best.empty() || si.modified() > best_time) {
+			best = si.name();
+			best_time = si.modified();
+		}
+	}
+	return best;
+}
+
+bool game_launcher::load_latest_save()
+{
+	const std::string name = latest_save_name();
+	if(name.empty()) {
+		return false;
+	}
+	load_data_ = savegame::load_game_metadata{savegame::save_index_class::default_saves_dir(), name};
+	return load_game();
+}
+
+void game_launcher::revival_restore_suspended_session()
+{
+#ifdef __IPHONEOS__
+	if(load_data_) {
+		return;
+	}
+
+	const std::string marker_path = filesystem::get_user_data_dir() + "/revival_suspend.pending";
+	std::string suspend_name;
+	try {
+		std::ifstream marker(marker_path);
+		std::getline(marker, suspend_name);
+	} catch(...) {
+	}
+	// Consume the marker either way: it describes the last
+	// backgrounding, and a stale one must never resurrect an old
+	// session after the player has played on.
+	std::remove(marker_path.c_str());
+	if(suspend_name.empty()) {
+		return;
+	}
+
+	// Only restore when the suspended session is still the newest
+	// save; if the player played on and saved afterwards, that newer
+	// progress wins (and remains available via Continue).
+	if(latest_save_name() != suspend_name) {
+		return;
+	}
+
+	load_data_ = savegame::load_game_metadata{savegame::save_index_class::default_saves_dir(), suspend_name};
+	PLAIN_LOG << "revival: restoring suspended session " << suspend_name;
+#endif
 }

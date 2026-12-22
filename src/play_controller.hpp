@@ -230,6 +230,8 @@ public:
 	bool is_skipping_replay() const { return skip_replay_; }
 	void toggle_skipping_replay();
 	void do_autosave();
+	/** Revival (iOS): write the suspend save + marker on backgrounding. */
+	void revival_suspend_save();
 
 	bool is_skipping_story() const { return skip_story_; }
 

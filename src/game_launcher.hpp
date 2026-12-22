@@ -92,6 +92,14 @@ public:
 
 	bool has_load_data() const;
 	bool load_game();
+
+	/** Revival: name of the most recently modified non-replay save, or "". */
+	std::string latest_save_name();
+	/** Revival: load the most recent save directly (one-tap Continue). */
+	bool load_latest_save();
+	/** Revival (iOS): if a suspended-session marker exists and its save
+	 *  is still the newest, queue it for the normal load path. */
+	void revival_restore_suspended_session();
 	void set_test(const std::string& id);
 
 	/** Return the ID of the campaign to jump to (skipping the main menu). */

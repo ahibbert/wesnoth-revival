@@ -372,6 +372,27 @@ void title_screen::init_callbacks()
 	}
 
 	//
+	// Revival (iOS): one-tap Continue — first menu entry, loads the
+	// most recent save directly. Visible only on iOS when a
+	// continuable save exists; desktop builds never show it.
+	//
+	register_button(*this, "continue", hotkey::HOTKEY_NULL, [this]() {
+		if(game_.load_latest_save()) {
+			hide();
+			set_retval(LAUNCH_GAME);
+		}
+	});
+
+	auto cont = find_widget<button>(this, "continue", false, false);
+	if(cont) {
+		bool show_continue = false;
+#ifdef __IPHONEOS__
+		show_continue = !game_.latest_save_name().empty();
+#endif
+		cont->set_visible(show_continue ? widget::visibility::visible : widget::visibility::invisible);
+	}
+
+	//
 	// Static labels (version and language)
 	//
 	update_static_labels();

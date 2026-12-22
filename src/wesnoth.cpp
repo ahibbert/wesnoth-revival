@@ -27,7 +27,8 @@
 #include "game_config.hpp"         // for path, debug, debug_lua, etc
 #include "game_config_manager.hpp" // for game_config_manager, etc
 #include "game_end_exceptions.hpp"
-#include "game_launcher.hpp" // for game_launcher, etc
+#include "game_launcher.hpp"
+#include "revival_ios.hpp" // for game_launcher, etc
 #include "gettext.hpp"
 #include "gui/core/event/handler.hpp" // for tmanager
 #include "gui/dialogs/end_credits.hpp"
@@ -749,6 +750,9 @@ static int do_gameloop(const std::vector<std::string>& args)
 	//   default playback category, which ignores the switch.
 	SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
 	SDL_SetHint(SDL_HINT_AUDIO_CATEGORY, "ambient");
+	// Suspend/resume: flag backgrounding so play_controller can write
+	// a suspend save before iOS freezes the process.
+	revival_ios::install_suspend_watch();
 #endif
 
 	srand(std::time(nullptr));
@@ -935,6 +939,13 @@ static int do_gameloop(const std::vector<std::string>& args)
 		const font::floating_label_context label_manager;
 
 		cursor::set(cursor::NORMAL);
+
+#ifdef __IPHONEOS__
+		// Revival: if the previous session was suspended mid-game by
+		// iOS, queue its save so the normal load path below restores
+		// it silently, with no title screen.
+		game->revival_restore_suspended_session();
+#endif
 
 		// If loading a game, skip the titlescreen entirely
 		if(game->has_load_data() && game->load_game()) {

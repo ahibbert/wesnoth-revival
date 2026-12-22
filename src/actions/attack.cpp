@@ -19,6 +19,8 @@
  */
 
 #include "actions/attack.hpp"
+#include "preferences/general.hpp"
+#include "revival_ios.hpp"
 
 #include "actions/advancement.hpp"
 #include "actions/vision.hpp"
@@ -1066,6 +1068,14 @@ bool attack::perform_hit(bool attacker_turn, statistics_attack_context& stats)
 				extra_hit_sounds.push_back(game_config::sounds::status::petrified);
 			}
 		}
+
+#ifdef __IPHONEOS__
+		if(hits && preferences::get("revival_combat_haptics", false)) {
+			// Revival: light impact haptic on a landed hit. Behind a
+			// preference, default off (see advanced_preferences.cfg).
+			revival_ios::trigger_impact_haptic();
+		}
+#endif
 
 		unit_display::unit_attack(
 			game_display::get_singleton(),

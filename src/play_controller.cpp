@@ -20,6 +20,8 @@
  */
 
 #include "play_controller.hpp"
+#include <fstream>
+#include "revival_ios.hpp"
 
 #include "actions/advancement.hpp"
 #include "actions/create.hpp"
@@ -1077,6 +1079,29 @@ void play_controller::do_consolesave(const std::string& filename)
 	save.save_game_automatic(true, filename);
 }
 
+void play_controller::revival_suspend_save()
+{
+	// Revival (iOS): dedicated suspend save, written when iOS
+	// backgrounds the app mid-game. Never prompts (ask_for_overwrite
+	// is false) and never touches the player's manual saves; the
+	// fixed name means each backgrounding replaces the previous
+	// suspend save. The marker is a plain file written synchronously
+	// — preferences are only flushed at exit, which a jetsam kill
+	// would pre-empt.
+	scoped_savegame_snapshot snapshot(*this);
+	savegame::ingame_savegame save(saved_game_, preferences::save_compression_format());
+	save.save_game_automatic(false, "RevivalSuspendedSession");
+
+	try {
+		std::ofstream marker(filesystem::get_user_data_dir() + "/revival_suspend.pending", std::ios::trunc);
+		marker << "RevivalSuspendedSession\n";
+	} catch(...) {
+	}
+
+	// Push the new save towards iCloud promptly (no-op if absent).
+	filesystem::revival_icloud_sync_saves();
+}
+
 void play_controller::update_savegame_snapshot() const
 {
 	// note: this writes to level_ if this is not a replay.
@@ -1120,6 +1145,14 @@ bool play_controller::is_browsing() const
 
 void play_controller::play_slice_catch()
 {
+#ifdef __IPHONEOS__
+	// Revival: iOS is backgrounding the app — write the suspend save
+	// now, while the process is still running.
+	if(revival_ios::suspend_save_pending.exchange(false)) {
+		revival_suspend_save();
+	}
+#endif
+
 	if(should_return_to_play_side()) {
 		return;
 	}
