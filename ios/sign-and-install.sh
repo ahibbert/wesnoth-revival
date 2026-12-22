@@ -16,6 +16,16 @@ IPHONE=00008140-000C31683A01801C
 
 echo "=== SIGN+INSTALL START $(date) ==="
 
+# Stage the app onto the internal disk: processes in this GUI agent
+# cannot write to the external work volume (TCC), and codesign must
+# write into the bundle.
+STAGE=$HOME/wesnoth-stage
+rm -rf "$STAGE"
+mkdir -p "$STAGE"
+cp -R "$APP" "$STAGE/Wesnoth.app"
+APP=$STAGE/Wesnoth.app
+echo "staged at $APP"
+
 # Entitlements derived from the provisioning profile.
 security cms -D -i "$PROFILE" > /tmp/wesnoth-profile.plist 2>/dev/null
 python3 - <<'PYEOF'
