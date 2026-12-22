@@ -87,7 +87,7 @@ XCODE_VER=$(xcodebuild -version | sed -n '1s/^Xcode //p')            # e.g. 27.3
 XCODE_BUILD=$(xcodebuild -version | sed -n '2s/^Build version //p')  # e.g. 27C47
 SDK_VER=$(xcrun --sdk iphoneos --show-sdk-version)                    # e.g. 27.3
 SDK_BUILD=$(xcrun --sdk iphoneos --show-sdk-build-version)            # e.g. 24C60
-DTXCODE=$(echo "$XCODE_VER" | awk -F. '{printf "%d%02d0", $1, $2}')   # 27.3 -> 2730
+DTXCODE=$(echo "$XCODE_VER" | awk -F. '{printf "%d%d0", $1, $2}')     # 27.3 -> 2730
 echo "toolchain: Xcode $XCODE_VER ($XCODE_BUILD), SDK $SDK_VER ($SDK_BUILD), DTXcode $DTXCODE"
 for kv in "DTSDKName string iphoneos$SDK_VER" "DTSDKBuild string $SDK_BUILD" \
           "DTPlatformVersion string $SDK_VER" "DTXcode string $DTXCODE" \
