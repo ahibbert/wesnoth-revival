@@ -117,6 +117,40 @@ static int get_zoom_levels_index(unsigned int zoom_level)
 	return std::distance(zoom_levels.begin(), iter);
 }
 
+// Revival (iOS): phone-sized screens need bigger hexes than the desktop
+// defaults give them. A phone is identified by the short side of the
+// physical drawable: every current iPhone is <= 1320 px there, while the
+// smallest iPad is 1488 px, so 1400 separates the two families cleanly.
+// Tablets and desktops keep upstream zoom behaviour exactly.
+static bool phone_sized_screen()
+{
+	if(!video::has_window()) {
+		return false;
+	}
+	const point out = video::output_size();
+	const int short_side = std::min(out.x, out.y);
+	return short_side > 0 && short_side <= 1400;
+}
+
+// Adds the phone-only zoom levels (a mid step at 176 and a new maximum at
+// 360) to the shared level list, keeping it sorted. Runs once per process.
+static void apply_phone_zoom_levels()
+{
+	static bool done = false;
+	if(done || !phone_sized_screen()) {
+		return;
+	}
+	done = true;
+
+	for(const unsigned int extra : {176u, 360u}) {
+		if(std::find(zoom_levels.begin(), zoom_levels.end(), extra) == zoom_levels.end()) {
+			zoom_levels.insert(std::lower_bound(zoom_levels.begin(), zoom_levels.end(), extra), extra);
+		}
+	}
+
+	LOG_DP << "phone-sized display detected: zoom levels extended, maximum zoom is now " << MaxZoom;
+}
+
 void display::add_overlay(const map_location& loc, const std::string& img, const std::string& halo, const std::string& team_name, const std::string& item_id, bool visible_under_fog, float submerge, float z_order)
 {
 	halo::handle halo_handle;
@@ -221,6 +255,8 @@ display::display(const display_context* dc,
 	fill_images_list(game_config::fog_prefix, fog_images_);
 	fill_images_list(game_config::shroud_prefix, shroud_images_);
 
+	apply_phone_zoom_levels();
+
 	unsigned int tile_size = preferences::tile_size();
 	if(tile_size < MinZoom || tile_size > MaxZoom)
 		tile_size = DefaultZoom;
@@ -228,6 +264,16 @@ display::display(const display_context* dc,
 	zoom_ = zoom_levels[zoom_index_];
 	if(zoom_ != preferences::tile_size())	// correct saved tile_size if necessary
 		preferences::set_tile_size(zoom_);
+
+	// Revival (iOS): on phones, start one zoom step above the desktop
+	// default (72 -> 100) so the battlefield reads bigger. Only applies
+	// while the saved zoom is still the default; a zoom the player has
+	// chosen themselves is left alone.
+	if(phone_sized_screen() && zoom_ == DefaultZoom && zoom_index_ < final_zoom_index) {
+		++zoom_index_;
+		zoom_ = zoom_levels[zoom_index_];
+		preferences::set_tile_size(zoom_);
+	}
 
 	init_flags();
 
