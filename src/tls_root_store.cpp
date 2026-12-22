@@ -53,6 +53,15 @@ void load_tls_root_certs(boost::asio::ssl::context &ctx)
 	CertCloseStore(hStore, 0);
 
 	SSL_CTX_set_cert_store(ctx.native_handle(), store);
+#elif defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+	// Revival (iOS): SecTrustCopyAnchorCertificates is macOS-only; iOS
+	// provides no API to enumerate the system anchor store into
+	// OpenSSL. Fall back to OpenSSL's default verify paths. TLS is
+	// only used by optional network features (multiplayer, add-ons),
+	// which are out of scope for this port's MVP; if the default paths
+	// are empty, verification fails closed rather than succeeding
+	// silently.
+	ctx.set_default_verify_paths();
 #elif defined(__APPLE__)
 	X509_STORE *store = X509_STORE_new();
 	CFArrayRef certs = NULL;
