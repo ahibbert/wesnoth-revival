@@ -151,6 +151,24 @@ static void apply_phone_zoom_levels()
 	LOG_DP << "phone-sized display detected: zoom levels extended, maximum zoom is now " << MaxZoom;
 }
 
+// Revival (iOS): on phone-sized screens, swap the stock Default theme
+// for the phone variant (wider sidebar, larger fonts, taller top bar,
+// bigger End Turn) when that is the theme in use. Any other theme the
+// player picked is respected, and get_theme_config falls back to the
+// Default theme if the phone theme is somehow absent, so this can
+// never break theme loading. Desktop and iPad builds are unaffected:
+// the branch needs both the iOS build flag and a phone-sized screen.
+static std::string revival_effective_theme_id(const std::string& requested)
+{
+#ifdef TARGET_OS_IPHONE
+	if(requested == "Default" && phone_sized_screen()) {
+		LOG_DP << "phone-sized display detected: using the DefaultPhone theme";
+		return "DefaultPhone";
+	}
+#endif
+	return requested;
+}
+
 void display::add_overlay(const map_location& loc, const std::string& img, const std::string& halo, const std::string& team_name, const std::string& item_id, bool visible_under_fog, float submerge, float z_order)
 {
 	halo::handle halo_handle;
@@ -195,7 +213,7 @@ display::display(const display_context* dc,
 	, xpos_(0)
 	, ypos_(0)
 	, view_locked_(false)
-	, theme_(theme::get_theme_config(theme_id.empty() ? preferences::theme() : theme_id), video::game_canvas())
+	, theme_(theme::get_theme_config(revival_effective_theme_id(theme_id.empty() ? preferences::theme() : theme_id)), video::game_canvas())
 	, zoom_index_(0)
 	, fake_unit_man_(new fake_unit_manager(*this))
 	, builder_(new terrain_builder(level, (dc_ ? &dc_->map() : nullptr), theme_.border().tile_image, theme_.border().show_border))
@@ -299,7 +317,7 @@ display::~display()
 
 void display::set_theme(const std::string& new_theme)
 {
-	theme_ = theme{theme::get_theme_config(new_theme), video::game_canvas()};
+	theme_ = theme{theme::get_theme_config(revival_effective_theme_id(new_theme)), video::game_canvas()};
 	builder_->set_draw_border(theme_.border().show_border);
 	menu_buttons_.clear();
 	action_buttons_.clear();

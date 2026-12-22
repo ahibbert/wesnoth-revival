@@ -253,6 +253,18 @@ bool update_framebuffer()
 	} else {
 		scale = std::min(max_scale, preferences::pixel_scale());
 	}
+
+#ifdef TARGET_OS_IPHONE
+	// Revival (iOS): on phone-sized screens (short side of the drawable
+	// <= 1400 px, the same test the zoom levels use), guarantee a pixel
+	// scale of at least 2 whenever the window can bear it, so the UI
+	// renders at hand-held legibility instead of desktop density. The
+	// floor only ever raises the scale: a deliberate choice of 2 or
+	// more stands, and iPads keep the upstream calculation exactly.
+	if(std::min(osize.x, osize.y) <= 1400) {
+		scale = std::max(scale, std::min(2, max_scale));
+	}
+#endif
 	// Cache it for easy access.
 	if (pixel_scale_ != scale) {
 		pixel_scale_ = scale;
@@ -286,6 +298,19 @@ bool update_framebuffer()
 	}
 	// Cache it for easy access
 	game_canvas_size_ = lsize;
+
+#ifdef TARGET_OS_IPHONE
+	// Revival (iOS): one-line evidence of the effective render scale, so
+	// device logs show exactly what the UI scaling situation is.
+	static bool revival_scale_logged = false;
+	if(!revival_scale_logged) {
+		revival_scale_logged = true;
+		PLAIN_LOG << "revival: output size " << osize << ", pixel scale " << pixel_scale_
+			<< ", logical size " << lsize
+			<< ", auto pixel scale " << (preferences::auto_pixel_scale() ? "on" : "off")
+			<< ", preference pixel scale " << preferences::pixel_scale();
+	}
+#endif
 
 	// Build or update the current render texture.
 	if (render_texture_) {
