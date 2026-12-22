@@ -15,7 +15,7 @@
 set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-SRC_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/../.." && pwd)
+SRC_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
 BUILD_DIR=${1:-"$SRC_ROOT/build-ios"}
 OUT=${2:-"$SRC_ROOT/dist/Wesnoth.app"}
 BIN="$BUILD_DIR/wesnoth.app/wesnoth"
