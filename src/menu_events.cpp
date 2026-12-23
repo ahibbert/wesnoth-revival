@@ -333,7 +333,6 @@ t_string menu_handler::can_recruit(const std::string& name, int side_num, map_lo
 			return _("You do not have enough gold to recruit this unit.");
 	}
 
-	current_team.last_recruit(name);
 	const events::command_disabler disable_commands;
 
 	{
@@ -352,6 +351,7 @@ bool menu_handler::do_recruit(const std::string& name, int side_num, map_locatio
 	map_location recruited_from = map_location::null_location();
 	const std::string res = can_recruit(name, side_num, loc, recruited_from);
 	team& current_team = board().get_team(side_num);
+	const std::string recruited_type = name;
 
 	if(res.empty() && (!pc_.get_whiteboard() || !pc_.get_whiteboard()->save_recruit(name, side_num, loc))) {
 		// MP_COUNTDOWN grant time bonus for recruiting
@@ -359,9 +359,14 @@ bool menu_handler::do_recruit(const std::string& name, int side_num, map_locatio
 
 		// Do the recruiting.
 
-		synced_context::run_and_throw("recruit", replay_helper::get_recruit(name, loc, recruited_from));
-		return true;
+		const bool recruited = synced_context::run_and_throw(
+			"recruit", replay_helper::get_recruit(recruited_type, loc, recruited_from));
+		if(recruited) {
+			board().get_team(side_num).last_recruit(recruited_type);
+		}
+		return recruited;
 	} else if(res.empty()) {
+		board().get_team(side_num).last_recruit(recruited_type);
 		return false;
 	} else {
 		gui2::show_transient_message("", res);
