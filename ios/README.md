@@ -65,9 +65,13 @@ The original caller PATH and ACLOCAL_PATH remain in effect.
 
 Compilation is Release/game-only with servers, MySQL, tests, translations and
 system Lua disabled, matching the recovered M0 helper. Packaging includes the
-existing English-only content scope. `package-app.sh` replaces the supplied
-output app directory: pass a fresh owned output beneath the work root, never a
-source/build root or the only usable bundle. It produces an **unsigned** app.
+existing English-only content scope. Use a fresh absolute output path in an
+owned directory outside the source and build trees. The script stages a new
+unsigned bundle beside the destination, checks inputs and publishes only if the
+destination remains absent. It leaves an existing bundle untouched. Keep each
+result under a distinct work root and verify its executable and content hashes
+before any later distribution step. The store and device helpers use their
+own default paths, so a successful isolated package does not update those paths.
 
 The offline check `python3 ios/tests/check_compile_route.py` (use `--bash` when
 needed) exercises fake tools from a spaced checkout. It establishes wrapper
@@ -112,39 +116,24 @@ Runtime notes:
   not the output) swapped in by `display.cpp` when the requested theme
   is "Default". GUI2 dialogs keep upstream sizing but inherit the
   pixel-scale floor.
-- **iCloud save sync (`filesystem.cpp: revival_icloud_sync_saves`):**
-  on launch (once, from `get_saves_dir()`) the local saves directory
-  is merged two-way with `Documents/saves` in the app's ubiquity
-  container — per-file newest-wins, nothing ever deleted, evicted
-  files requested for download. Preferences are not synced. When the
-  container is unavailable the game behaves exactly as upstream.
-  Platform access lives in `src/revival_ios.{hpp,cpp}` (plain C++
-  with Objective-C runtime bridges; inert stubs off iOS).
-  **Portal gate:** the App Store Connect API enables the iCloud
-  capability (`ios/enable-icloud.py` does this and regenerates the
-  profile) but cannot assign an iCloud container — that step is
-  portal/Xcode-only. Until container
-  `iCloud.com.pebblerocket.wesnothrevival` is assigned to the App ID,
-  profiles carry empty container arrays, the sync logs "iCloud
-  container unavailable", and saves stay local. After assigning the
-  container: re-run `ios/enable-icloud.py`, rebuild/reinstall —
-  `sign-and-install.sh` already passes the iCloud entitlements
-  through from the profile.
-- **Suspend/resume:** an SDL event watch (`revival_ios`) flags
-  `SDL_APP_WILLENTERBACKGROUND`; `play_controller` then writes a
-  dedicated suspend save (`RevivalSuspendedSession`, never prompts,
-  never touches manual saves) plus a plain-file marker
-  (`revival_suspend.pending`). On the next launch, if the marker
-  exists and its save is still the newest, `wesnoth.cpp` queues it
-  into the normal load path — silent restore, no title screen. The
-  marker is consumed either way, so a stale one can't resurrect an
-  old session.
-- **One-tap Continue (iOS, phone + iPad):** first title-menu entry,
-  visible only when a non-replay save exists; loads the newest save
-  via `game_launcher::load_latest_save()`. Desktop never shows it.
-- **Combat haptics (iOS):** light impact haptic on a landed hit,
-  behind the advanced preference `revival_combat_haptics`,
-  default **off**.
+- **Local saves.** The device builds inspected on 24 December use the local
+  save directory. The platform bridge for iCloud is inactive in this build
+  configuration. A profile change alone does not enable tested synchronization.
+  Keep cloud scope and conflict handling under separate owner review.
+- **Suspend and resume.** The watch registers after SDL video startup. A fresh
+  background transition can request one local recovery save at the next
+  eligible gameplay boundary. Returning to foreground or starting another
+  game invalidates stale requests. Recovery uses private generations and the
+  exact compression suffix in the revival-recovery directory under user data.
+  Existing player saves remain in the regular save directory. An incomplete
+  write must never replace the last usable generation. Modal, story and AI
+  interruptions still require separate runtime validation.
+- **Continue.** The title menu uses a recent-save hint. Activation rechecks
+  eligible saves, skips damaged data and respects newer manual progress.
+  A cold launch can consume an automatic resume request once. The private
+  snapshot remains available through Continue after the request is consumed.
+- **Combat haptics.** The preference defaults to off. The device bridge was
+  inactive in the inspected build. Test opt-in feedback before advertising it.
 
 ## Signing paths: DEV vs STORE (keep them separate)
 
