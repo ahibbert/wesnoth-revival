@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// iOS adapter for device-local recovery and the title screen's Continue action.
+#pragma once
+#include "revival_recovery.hpp"
+#include "game_version.hpp"
+#include "game_errors.hpp"
+#include "savegame.hpp"
+#include <ctime>
+#include <memory>
+#include <optional>
+#include <string>
+
+// BEGIN RECOVERY ADAPTER
+namespace revival_saves
+{
+inline std::string directory()
+{
+	return filesystem::get_user_data_dir() + "/revival-recovery";
+}
+
+inline revival_recovery::store storage()
+{
+	return revival_recovery::store(directory(), [](const std::string& path) {
+		// The engine selects the decompressor by extension. Open the exact
+		// committed basename, never a synthetic suffix or the global index.
+		const std::filesystem::path file(path);
+		config saved;
+		std::string errors;
+		savegame::read_save_file(file.parent_path().string(), file.filename().string(), saved, &errors);
+		return errors.empty() && saved.child_or_empty("snapshot").has_child("side")
+			&& !saved["version"].empty()
+			&& savegame::loadgame::is_version_supported(saved["version"].str());
+	});
+}
+
+enum class intent { title, continue_game, automatic };
+
+inline bool playable_file(const std::string& dir, const std::string& name)
+{
+	// A cached summary can survive a same-second replacement. Check the
+	// actual candidate before it can veto recovery or trap Continue.
+	try {
+		config saved;
+		std::string errors;
+		savegame::read_save_file(dir, name, saved, &errors);
+		if(!errors.empty() || saved["version"].empty()
+			|| !savegame::loadgame::is_version_supported(saved["version"].str())) {
+			return false;
+		}
+		// Mid-scenario saves contain a side in their snapshot. A scenario
+		// boundary instead has carryover data naming the next scenario.
+		return saved.child_or_empty("snapshot").has_child("side")
+			|| (!saved.has_child("replay") && !saved.child_or_empty("carryover_sides_start")["next_scenario"].empty());
+	} catch(const game::load_game_failed&) {
+		return false;
+	}
+}
+
+inline std::optional<savegame::load_game_metadata> choose(intent mode)
+{
+	auto local = storage();
+	auto recovery = mode == intent::automatic ? local.claim_auto()
+		: mode == intent::title ? local.peek() : local.select();
+	if(mode == intent::automatic && !recovery) {
+		return std::nullopt;
+	}
+
+	// The index already sorts newest first, with deterministic tie breaks.
+	// Player files win ties because their timestamps have second precision.
+	auto index = savegame::save_index_class::default_saves_dir();
+	for(const auto& entry : index->get_saves_list()) {
+		if(recovery && entry.modified() < recovery->saved_at) {
+			break;
+		}
+		const auto& name = entry.name();
+		static const std::string stage = ".revival-tmp";
+		if(name.size() >= stage.size() && name.compare(name.size() - stage.size(), stage.size(), stage) == 0) {
+			continue;
+		}
+		const auto& summary = entry.summary();
+		if(summary["corrupt"].to_bool() || savegame::loadgame::is_replay_save(summary)
+			|| summary["version"].empty()
+			|| !savegame::loadgame::is_version_supported(summary["version"].str())) {
+			continue;
+		}
+		if(mode != intent::title && !playable_file(index->dir(), name)) {
+			continue;
+		}
+		if(mode == intent::automatic) {
+			return std::nullopt;
+		}
+		savegame::load_game_metadata choice{index, name};
+		choice.check_version_on_load = true;
+		return choice;
+	}
+
+	if(!recovery) {
+		return std::nullopt;
+	}
+	savegame::load_game_metadata choice{
+		std::make_shared<savegame::save_index_class>(directory()), recovery->filename};
+	choice.check_version_on_load = true;
+	return choice;
+}
+} // namespace revival_saves

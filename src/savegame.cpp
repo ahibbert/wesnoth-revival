@@ -48,6 +48,11 @@
 
 #include <algorithm>
 #include <iomanip>
+#include <sstream>
+
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+#include "revival_saves.hpp"
+#endif
 
 static lg::log_domain log_engine("engine");
 #define LOG_SAVE LOG_STREAM(info, log_engine)
@@ -163,7 +168,7 @@ bool loadgame::load_game_ingame()
 
 bool loadgame::load_game()
 {
-	bool skip_version_check = true;
+	bool skip_version_check = !load_data_.check_version_on_load;
 
 	if(load_data_.filename.empty()) {
 		if(!gui2::dialogs::game_load::execute(game_config_, load_data_)) {
@@ -226,6 +231,16 @@ bool loadgame::check_version_compatibility()
 	return loadgame::check_version_compatibility(gamestate_.classification().version);
 }
 
+bool loadgame::is_version_supported(const version_info& save_version)
+{
+	const auto& current = game_config::wesnoth_version;
+	return save_version == current
+		|| (current.minor_version() % 2 == 0 && current.major_version() == save_version.major_version()
+			&& current.minor_version() == save_version.minor_version())
+		|| !(save_version < game_config::min_savegame_version)
+		|| save_version == game_config::test_version || current == game_config::test_version;
+}
+
 bool loadgame::check_version_compatibility(const version_info& save_version)
 {
 	if(save_version == game_config::wesnoth_version) {
@@ -244,8 +259,7 @@ bool loadgame::check_version_compatibility(const version_info& save_version)
 	// Do not load if too old. If either the savegame or the current
 	// game has the version 'test', load. This 'test' version is never
 	// supposed to occur, except when Soliton is testing MP servers.
-	if(save_version < game_config::min_savegame_version && save_version != game_config::test_version
-		&& wesnoth_version != game_config::test_version) {
+	if(!is_version_supported(save_version)) {
 		const std::string message
 			= _("This save is from an old, unsupported version ($version_number|) and cannot be loaded.");
 		utils::string_map symbols;
@@ -507,6 +521,17 @@ void savegame::write_game_to_disk(const std::string& filename)
 	filename_ = filename;
 	filename_ += compression::format_extension(compress_saves_);
 
+	const auto bytes = serialized_game();
+	filesystem::scoped_ostream os(open_save_game(filename_));
+	(*os) << bytes;
+
+	if(!os->good()) {
+		throw game::save_game_failed(_("Could not write to file"));
+	}
+}
+
+std::string savegame::serialized_game()
+{
 	std::stringstream ss;
 	{
 		config_writer out(ss, compress_saves_);
@@ -514,12 +539,10 @@ void savegame::write_game_to_disk(const std::string& filename)
 		finish_save_game(out);
 	}
 
-	filesystem::scoped_ostream os(open_save_game(filename_));
-	(*os) << ss.str();
-
-	if(!os->good()) {
+	if(!ss.good()) {
 		throw game::save_game_failed(_("Could not write to file"));
 	}
+	return ss.str();
 }
 
 void savegame::write_game(config_writer& out)
@@ -652,6 +675,21 @@ ingame_savegame::ingame_savegame(saved_game& gamestate, const compression::forma
 	: savegame(gamestate, compress_saves, _("Save Game"))
 {
 }
+
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+bool ingame_savegame::save_recovery()
+{
+	before_save();
+	const auto captured = std::time(nullptr);
+	const auto saved = revival_saves::storage().publish(
+		serialized_game(), compression::format_extension(compression_format()), captured);
+	if(!saved.committed || !saved.auto_ready) {
+		ERR_SAVE << "Suspended session " << (saved.committed ? "available via Continue only" : "not saved")
+			<< ": " << saved.error;
+	}
+	return saved.committed;
+}
+#endif
 
 std::string ingame_savegame::create_initial_filename(unsigned int turn_number) const
 {

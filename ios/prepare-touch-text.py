@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Adapt English hints only in the assembled iOS bundle, before signing.
+
+Source hashes pin the numbered WML lines. An upstream text or rule change
+requires an explicit rebase instead of a silent partial rewrite.
+"""
+import hashlib
+from pathlib import Path
+import sys
+
+UNDO = "Open <b>Actions</b> and tap <b>Undo</b> to take back your last move."
+SPEED = "For faster movement and combat, open <b>Menu</b>, then <b>Preferences</b>. In <b>General</b>, turn on accelerated speed and adjust the acceleration factor."
+ROUTE = "To plan a journey over several turns, select a unit and tap a distant hex. The number on the route shows how many turns it will take. If move previews are on, tap the destination again to set off."
+MOVE = ("The highlighted hexes show where {name} can move. A step on flat ground usually costs one <i>movement point</i>. "
+        "Tap a highlighted hex to preview the route. Tap another to change it, or tap the same hex again to move. "
+        "With move previews turned off, the first tap moves you. Use <b>Actions</b> then <b>Undo</b> to take back a move when allowed.")
+
+PATCHES = {
+    "tips.cfg": ("443962716bb49d9d014a0bbd198f7718e2c16e0dd04eac2777bee9b26e6981c7", {
+        32: "Touch and hold a castle hex to choose <b>Recruit</b> or <b>Recall</b>. A unit placed closer to a village may reach it a turn earlier.",
+        68: "Attacks deal <i>pierce</i>, <i>blade</i>, <i>impact</i>, <i>fire</i>, <i>cold</i> or <i>arcane</i> damage. Touch and hold a unit, then choose <b>Unit Description</b> to see its resistances and weaknesses.",
+        160: "If you haven’t attacked or revealed new information, open <b>Actions</b> and tap <b>Undo</b> to reverse a move.",
+        164: "Open <b>Actions</b> and choose <b>Show Enemy Moves</b> to see which hexes the enemy can reach.",
+        265: SPEED,
+    }),
+    "campaigns/tutorial/utils/utils.cfg": ("f2c26a1d055b3731819f949554f54e14c62361780fc04403dfeede54985e5bfe", {
+        65: UNDO,
+        128: "<big>Tap to continue.</big>",
+    }),
+    "campaigns/tutorial/scenarios/01_Tutorial_part_1.cfg": ("c4a1ee7b95b56d63507bb249b7455ca656dc4e4a84f26cfabfc953bbd83d0f41", {
+        161: "You’re playing as Konrad. Your mentor Delfador is across the river. Tap Konrad on the keep to see his abilities and stats on the right. To look around, drag the map or pinch to zoom.",
+        169: "You’re playing as Li’sar. Your mentor Delfador is across the river. Tap Li’sar on the keep to see her abilities and stats on the right. To look around, drag the map or pinch to zoom.",
+        175: "Tap Konrad",
+        177: "Tap Li’sar",
+        319: UNDO,
+        360: MOVE.format(name="Konrad"),
+        365: MOVE.format(name="Li’sar"),
+        493: "Tap Konrad, then the quintain. Review the weapons and expected damage. Tap <b>Attack</b> when you’re ready, or cancel to reconsider.",
+        498: "Tap Li’sar, then the quintain. Review the weapons and expected damage. Tap <b>Attack</b> when you’re ready, or cancel to reconsider.",
+        581: "Each side gets a turn. When you’ve finished, tap <b>End Turn</b> at the bottom right. The other sides will take their turns. Check the flag at the top of the screen for the current turn and any turn limit.",
+        740: "With your leader on a <i>keep</i>, touch and hold an empty castle hex, then choose <b>Recruit</b>. Recruit an Elvish Fighter. New recruits can act on your next turn.",
+        989: "Touch and hold a unit, then choose <b>Unit Description</b> for its full details.",
+        1040: "With move previews on, tap a reachable hex to check <i>defense</i> before moving. A higher percentage makes a unit harder to hit. Most units defend well in castles and villages but poorly in rivers. These quintains have a <i>magical</i> attack with a 70% chance to hit regardless of terrain.",
+        1195: "After victory, the map turns gray. In <i>linger mode</i> you can inspect surviving units and their final positions. Tap <b>End Scenario</b> to continue the campaign.",
+    }),
+    "campaigns/tutorial/scenarios/02_Tutorial_part_2.cfg": ("f73cea99c31804530357ddf06c8c8661c8ab931b175b2639405cb3174a68d9e8", {
+        292: "With your leader on the keep, touch and hold an empty castle hex and choose <b>Recall</b>. A veteran costs 20 gold. Look for experienced units with useful traits and abilities, and recruit fresh troops too.",
+        324: "For details on healing, open <b>Menu</b>, choose <b>Help</b> and look under <i>Gameplay</i>.",
+        333: "For abilities, weapon specials and traits, open <b>Menu</b> and choose <b>Help</b>.",
+        477: "You forgot to recruit troops! " + UNDO,
+        544: "You forgot to recruit troops! " + UNDO,
+        557: "You forgot to capture a village! " + UNDO,
+        611: ROUTE,
+        713: "Open <b>Actions</b> and choose <b>Show Enemy Moves</b> to see where enemy units could reach. Check whether your wounded units are safe.",
+        948: "Watch the sky image in the sidebar as turns pass. Time of day affects <i>Lawful</i>, <i>Neutral</i>, <i>Chaotic</i> and <i>Liminal</i> units differently. Check a unit’s alignment before deciding when to fight.",
+        999: ROUTE,
+        1008: "Open <b>Actions</b> and tap <b>Next Unit</b> to cycle through units that can still act. On phones, you can also tap <b>Next Unit</b> above <b>End Turn</b>. Check your plans before ending the turn.",
+        1026: SPEED,
+    }),
+}
+
+def prepare(app):
+    if app.suffix != ".app" or app.is_symlink() or not app.is_dir():
+        raise SystemExit("Expected an assembled iOS .app directory")
+    changes = {}
+    for rel, (digest, replacements) in PATCHES.items():
+        path = app / "data" / rel
+        if app.resolve() not in path.resolve().parents:
+            raise SystemExit(f"Bundle path escapes app: {rel}")
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != digest:
+            raise SystemExit(f"Review touch text against changed source: {rel}")
+        lines = raw.decode("utf8").splitlines(keepends=True)
+        for n, replacement in replacements.items():
+            line = lines[n-1]
+            # These help/continue paragraphs begin inside an existing multiline string.
+            start = line.index('"') + 1 if line.count('"') == 2 else 0
+            end = line.rindex('"')
+            if start >= end or '"' in replacement or "\n" in replacement:
+                raise SystemExit(f"Unexpected text boundary: {rel}:{n}")
+            lines[n-1] = line[:start] + replacement + line[end:]
+        changes[path] = "".join(lines).encode("utf8")
+    for path, data in changes.items():
+        path.write_bytes(data)
+    print("Prepared touch instructions in", len(changes), "bundled files")
+
+if __name__ == "__main__":
+    prepare(Path(sys.argv[1]))

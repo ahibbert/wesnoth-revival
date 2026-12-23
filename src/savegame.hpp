@@ -74,6 +74,9 @@ struct load_game_metadata
 
 	/** Config information of the savefile to be loaded. */
 	config load_config {};
+
+	/** Continue and cold recovery must apply the interactive Load version policy. */
+	bool check_version_on_load = false;
 };
 
 /**
@@ -123,6 +126,8 @@ public:
 
 	/** GUI Dialog sequence which confirms attempts to load saves from previous game versions. */
 	static bool check_version_compatibility(const version_info & version);
+	/** Non-interactive hard minimum for filtering the Continue list. */
+	static bool is_version_supported(const version_info& version);
 
 	static bool is_replay_save(const config& cfg)
 	{
@@ -208,6 +213,10 @@ protected:
 	/** Writing the savegame config to a file. */
 	virtual void write_game(config_writer &out);
 
+	/** Complete the writer and its compression filters before returning any bytes. */
+	std::string serialized_game();
+	compression::format compression_format() const { return compress_saves_; }
+
 	/** Filename of the savegame file on disk */
 	std::string filename_;
 
@@ -254,6 +263,8 @@ class ingame_savegame : public savegame
 {
 public:
 	ingame_savegame(saved_game& gamestate, const compression::format compress_saves);
+	/** Quiet, device-local iOS snapshot. Never write to the manual save directory. */
+	bool save_recovery();
 
 private:
 	/** Create a filename for automatic saves */

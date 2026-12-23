@@ -160,4 +160,6 @@ private:
 
 	bool jump_to_editor_;
 	std::optional<savegame::load_game_metadata> load_data_;
+	/** Only the first trip through the title loop is a cold launch. */
+	bool revival_startup_ = true;
 };

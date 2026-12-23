@@ -48,6 +48,7 @@ for d in core ai gui lua multiplayer schema themes languages modifications hardw
 done
 cp "$SRC_ROOT"/data/*.cfg "$SRC_ROOT"/data/*.txt "$OUT/data/"
 cp -R "$SRC_ROOT/data/campaigns/." "$OUT/data/campaigns/"
+python3 "$SCRIPT_DIR/prepare-touch-text.py" "$OUT"
 
 # Fonts live outside data/ in the source tree; the engine resolves
 # them relative to the game data root, which is the bundle root here.

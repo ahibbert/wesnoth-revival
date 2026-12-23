@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Generate data/themes/default_phone.cfg from data/themes/default.cfg.
 
-The phone theme is the stock Default theme with legibility changes only:
+The phone theme derives from the stock Default theme with legibility changes:
 bigger font macros, a wider sidebar, a much taller top bar with
 finger-sized Menu/Actions buttons, wider top-bar status boxes where the
 bigger numbers need them, a big End Turn button, and the 1024x600
 partial resolution's overrides brought up to the same sizes. Same
-layout, same art. It is only ever selected on phone-sized iOS screens
+art. A compact 540-high partial reflows the minimap/action cluster and
+wraps top values into two rows. It is selected only on phone-sized iOS screens
 (see display.cpp), so the stock theme file is left untouched.
 
 Round 3 (22 Dec 2026), from hands-on feedback on round 2:
@@ -73,11 +74,17 @@ in spec space against the game's own font:
 """
 import re
 import sys
+from pathlib import Path
+import argparse
 
-SRC = "/Volumes/Mac-Development/MacMini/wesnoth-revival/src/data/themes/default.cfg"
-DST = "/Volumes/Mac-Development/MacMini/wesnoth-revival/src/data/themes/default_phone.cfg"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--source-root", type=Path, default=Path(__file__).resolve().parents[1])
+parser.add_argument("--output", type=Path)
+args = parser.parse_args()
+SRC = args.source_root / "data/themes/default.cfg"
+DST = args.output or args.source_root / "data/themes/default_phone.cfg"
 
-text = open(SRC).read()
+text = SRC.read_text(encoding="utf-8")
 
 def sub(pattern, repl, count=0, required=True):
     global text
@@ -283,14 +290,53 @@ text = text[:start] + block + text[end:]
 # produced it, minus the buttons. (In the base layout the buttons
 # floated over the minimap's left edge, so no rect needs reclaiming
 # here; the minimap itself is unchanged.)
-INITIAL_SRC = "/Volumes/Mac-Development/MacMini/wesnoth-revival/src/data/themes/_initial.cfg"
-initial_text = open(INITIAL_SRC).read()
+INITIAL_SRC = args.source_root / "data/themes/_initial.cfg"
+initial_text = INITIAL_SRC.read_text(encoding="utf-8")
 mstart = initial_text.index("#define MINIMAP_THEME\n") + len("#define MINIMAP_THEME\n")
 mend = initial_text.index("#enddef", mstart)
 minimap_body = initial_text[mstart:mend]
 minimap_body = re.sub(r"[ \t]*\[action\]\n.*?\[/action\]\n", "", minimap_body, flags=re.S)
 assert "minimap-button" not in minimap_body
 sub(r"\{MINIMAP_THEME\}", lambda m: minimap_body.rstrip("\n"), count=1)
+
+# Compact phone only: keep the existing >=600 layouts verbatim. Place the
+# square minimap beside the action stack to reclaim its former upper band
+# for full-width reports. The compact action width is 112 logical pixels;
+# actual point-size targets and report overflow still need native review.
+compact = """
+    [partialresolution]
+        id=1024x540-phone
+        inherits=1024x600
+        width=1024
+        height=540
+"""
+def compact_change(nid, rect, **attrs):
+    global compact
+    compact += "        [change]\n            id=" + nid + "\n"
+    compact += '            rect="' + rect + '"\n'
+    for key, value in attrs.items():
+        compact += "            " + key + "=" + value + "\n"
+    compact += "        [/change]\n"
+
+compact_change("screen", "0,0,1024,540")
+compact_change("sidebar-panel", "+0,0,1024,540")
+compact_change("map-area", "=,+0,+782,540")
+compact_change("minimap-panel", "=+8,-130,+110,+110",
+               ref="sidebar-panel", yanchor="bottom")
+compact_change("mini-map", "=+2,=+2,+106,+106", yanchor="bottom")
+# STATUS_BOX's first panel establishes all subsequent border/centre refs.
+compact_change("terrain-info-box-topleft", "=+7,=+6,+3,+3",
+               ref="sidebar-panel")
+# Two status rows keep clock/battery/countdown variants away from the
+# reclaimed sidebar band, including after the native left-inset shift.
+compact_change("turn-box-topleft", "+5,=,+3,+3", ref="actions-menu")
+compact_change("upkeep-box-topleft", "+5,=+30,+3,+3", ref="actions-menu")
+compact_change("button-nextunit", "-118,-136,+112,+62")
+compact_change("button-endturn", "-118,-68,+112,+62")
+# The last eight pixels above the bottom cluster are deliberately clear.
+compact_change("unit-weapons", "=,+0,=,396")
+compact += "    [/partialresolution]\n"
+text = text.replace("[/theme]", compact + "[/theme]", 1)
 
 header = (
     "# Revival (iOS): phone variant of the Default theme, generated from\n"
@@ -304,7 +350,8 @@ header = (
     "# partial); def label/value boxes widened. Round 9: top-bar\n"
     "# status boxes/values widened so worst-case values fit the\n"
     "# phone font without ellipsizing; def pair inset from the\n"
-    "# sidebar art frame line.\n\n"
+    "# sidebar art frame line. Compact 540-high phones use a two-column\n"
+    "# minimap/action cluster and two top status rows.\n\n"
 )
-open(DST, "w").write(header + text)
+DST.write_bytes((header + text).encode("utf-8"))
 print("wrote", DST)

@@ -14,7 +14,6 @@
 */
 
 #include "game_launcher.hpp"
-#include <fstream>
 #include "game_errors.hpp"
 
 #include "ai/manager.hpp"          // for manager
@@ -85,6 +84,9 @@
 #include <utility> // for pair
 
 #include <SDL2/SDL.h> // for SDL_INIT_JOYSTICK, etc
+#ifdef __IPHONEOS__
+#include "revival_saves.hpp"
+#endif
 
 #ifdef DEBUG_WINDOW_LAYOUT_GRAPHS
 #include "gui/widgets/debug.hpp"
@@ -731,6 +733,9 @@ bool game_launcher::load_game()
 		try {
 			game_config_manager::get()->load_game_config_for_game(state_.classification(), state_.get_scenario_id());
 		} catch(const config::error&) {
+			if(load.data().check_version_on_load) {
+				gui2::show_error_message(_("This game could not be opened. Check the required campaign and add-ons, or choose another save in Load Game."));
+			}
 			return false;
 		}
 
@@ -1125,63 +1130,35 @@ game_launcher::~game_launcher()
 
 std::string game_launcher::latest_save_name()
 {
-	auto index = savegame::save_index_class::default_saves_dir();
-	std::string best;
-	std::time_t best_time = 0;
-	for(const savegame::save_info& si : index->get_saves_list()) {
-		// Same predicate as savegame::load_game_metadata::is_replay_save.
-		const config& summary = si.summary();
-		if(summary["replay"].to_bool() && !summary["snapshot"].to_bool(true)) {
-			continue;
-		}
-		if(best.empty() || si.modified() > best_time) {
-			best = si.name();
-			best_time = si.modified();
-		}
-	}
-	return best;
+#ifdef __IPHONEOS__
+	const auto choice = revival_saves::choose(revival_saves::intent::title);
+	return choice ? choice->filename : std::string();
+#else
+	return {};
+#endif
 }
 
 bool game_launcher::load_latest_save()
 {
-	const std::string name = latest_save_name();
-	if(name.empty()) {
-		return false;
+#ifdef __IPHONEOS__
+	load_data_ = revival_saves::choose(revival_saves::intent::continue_game);
+	if(load_data_) {
+		return load_game();
 	}
-	load_data_ = savegame::load_game_metadata{savegame::save_index_class::default_saves_dir(), name};
-	return load_game();
+	gui2::show_error_message(_("No usable recent save was found. Choose Load Game to select another save."));
+#endif
+	return false;
 }
 
 void game_launcher::revival_restore_suspended_session()
 {
 #ifdef __IPHONEOS__
-	if(load_data_) {
-		return;
+	// The title loop also runs after Quit to Title, victory and an explicit
+	// load. Never restart the game the player just chose to leave.
+	if(std::exchange(revival_startup_, false) && !load_data_) {
+		load_data_ = revival_saves::choose(revival_saves::intent::automatic);
+	} else if(!revival_saves::storage().disarm_auto()) {
+		ERR_GENERAL << "Could not retire the pending resume request";
 	}
-
-	const std::string marker_path = filesystem::get_user_data_dir() + "/revival_suspend.pending";
-	std::string suspend_name;
-	try {
-		std::ifstream marker(marker_path);
-		std::getline(marker, suspend_name);
-	} catch(...) {
-	}
-	// Consume the marker either way: it describes the last
-	// backgrounding, and a stale one must never resurrect an old
-	// session after the player has played on.
-	std::remove(marker_path.c_str());
-	if(suspend_name.empty()) {
-		return;
-	}
-
-	// Only restore when the suspended session is still the newest
-	// save; if the player played on and saved afterwards, that newer
-	// progress wins (and remains available via Continue).
-	if(latest_save_name() != suspend_name) {
-		return;
-	}
-
-	load_data_ = savegame::load_game_metadata{savegame::save_index_class::default_saves_dir(), suspend_name};
-	PLAIN_LOG << "revival: restoring suspended session " << suspend_name;
 #endif
 }
