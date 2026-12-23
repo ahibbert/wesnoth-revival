@@ -23,6 +23,7 @@
 #include "serialization/compression.hpp"
 
 #include <exception>
+#include <ctime>
 #include <optional>
 
 class config_writer;
@@ -31,6 +32,13 @@ class version_info;
 
 namespace savegame
 {
+struct recovery_payload
+{
+	std::string bytes;
+	std::string suffix;
+	std::time_t captured;
+};
+
 /** converts saves from older versions of wesnoth*/
 void convert_old_saves(config& cfg);
 
@@ -266,6 +274,10 @@ public:
 	ingame_savegame(saved_game& gamestate, const compression::format compress_saves);
 	/** Quiet, device-local iOS snapshot. Never write to the manual save directory. */
 	bool save_recovery(config snapshot);
+	/** Serialize an owned recovery payload without publishing it. */
+	recovery_payload prepare_recovery(config snapshot);
+	/** Publish previously captured bytes without accessing live game state. */
+	static bool publish_recovery(const recovery_payload& payload);
 
 private:
 	/** Create a filename for automatic saves */

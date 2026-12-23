@@ -679,11 +679,20 @@ ingame_savegame::ingame_savegame(saved_game& gamestate, const compression::forma
 #if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
 bool ingame_savegame::save_recovery(config snapshot)
 {
+	return publish_recovery(prepare_recovery(std::move(snapshot)));
+}
+
+recovery_payload ingame_savegame::prepare_recovery(config snapshot)
+{
 	recovery_snapshot_ = std::move(snapshot);
 	before_save();
 	const auto captured = std::time(nullptr);
-	const auto saved = revival_saves::storage().publish(
-		serialized_game(), compression::format_extension(compression_format()), captured);
+	return {serialized_game(), compression::format_extension(compression_format()), captured};
+}
+
+bool ingame_savegame::publish_recovery(const recovery_payload& payload)
+{
+	const auto saved = revival_saves::storage().publish(payload.bytes, payload.suffix, payload.captured);
 	if(!saved.committed || !saved.auto_ready) {
 		ERR_SAVE << "Suspended session " << (saved.committed ? "available via Continue only" : "not saved")
 			<< ": " << saved.error;
