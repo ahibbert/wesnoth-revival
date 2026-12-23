@@ -26,9 +26,12 @@
 #include "revival_lifecycle.hpp"
 #include "tod_manager.hpp"
 #include "game_state.hpp"
+#include <memory>
 #include <optional>
 
 #include <set>
+
+namespace events { class pump_monitor; }
 
 class game_display;
 class game_data;
@@ -233,6 +236,8 @@ public:
 	void do_autosave();
 	/** Revival (iOS): write the suspend save + marker on backgrounding. */
 	void revival_suspend_save();
+	/** Prepare a scoped pre-modal recovery checkpoint on eligible iOS sessions. */
+	std::unique_ptr<events::pump_monitor> revival_checkpoint();
 
 	bool is_skipping_story() const { return skip_story_; }
 

@@ -20,6 +20,7 @@
  */
 
 #include "play_controller.hpp"
+#include "events.hpp"
 #include "revival_ios.hpp"
 
 #include "actions/advancement.hpp"
@@ -80,6 +81,55 @@ static lg::log_domain log_engine("engine");
 #define LOG_NG LOG_STREAM(info, log_engine)
 #define DBG_NG LOG_STREAM(debug, log_engine)
 #define ERR_NG LOG_STREAM(err, log_engine)
+
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+namespace {
+class scoped_recovery_monitor final : public events::pump_monitor
+{
+public:
+	static bool available() { return !occupied_; }
+	static void claim() { occupied_ = true; }
+	static void release_claim() { occupied_ = false; }
+
+	~scoped_recovery_monitor() override
+	{
+		occupied_ = false;
+	}
+
+	void process(events::pump_info&) override
+	{
+		if(!payload_) return;
+		const auto request = revival_ios::lifecycle.get();
+		if(cursor_.observe(request, true) && revival_ios::lifecycle.is_current_background(request)) {
+			try {
+				if(!savegame::ingame_savegame::publish_recovery(*payload_)) {
+					ERR_NG << "Failed to publish recovery checkpoint";
+				}
+			} catch(...) {
+				ERR_NG << "Failed to publish recovery checkpoint";
+			}
+		}
+	}
+
+	void arm(revival_lifecycle::snapshot request)
+	{
+		cursor_.observe(request, true);
+	}
+
+	void prepare_payload(config snapshot, saved_game& game)
+	{
+		savegame::ingame_savegame writer(game, preferences::save_compression_format());
+		payload_ = writer.prepare_recovery(std::move(snapshot));
+	}
+
+private:
+	inline static thread_local bool occupied_ = false;
+	// The monitor owns only bytes and a lifecycle cursor; callbacks never inspect live game state.
+	revival_lifecycle::session_cursor cursor_;
+	std::optional<savegame::recovery_payload> payload_;
+};
+}
+#endif
 
 static lg::log_domain log_display("display");
 #define ERR_DP LOG_STREAM(err, log_display)
@@ -1078,6 +1128,34 @@ void play_controller::do_consolesave(const std::string& filename)
 	scoped_savegame_snapshot snapshot(*this);
 	savegame::ingame_savegame save(saved_game_, preferences::save_compression_format());
 	save.save_game_automatic(true, filename);
+}
+
+std::unique_ptr<events::pump_monitor> play_controller::revival_checkpoint()
+{
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+	const auto request = revival_ios::lifecycle.get();
+	if(!is_during_turn() || is_networked_mp() || is_replay() || is_observer() || is_linger_mode()
+		|| saved_game_.classification().is_multiplayer() || saved_game_.classification().is_test()
+		|| request.background || !scoped_recovery_monitor::available()) {
+		return {};
+	}
+
+	scoped_recovery_monitor::claim();
+	try {
+		auto monitor = std::make_unique<scoped_recovery_monitor>();
+		monitor->arm(request);
+		config snapshot = to_config(true);
+		monitor->prepare_payload(std::move(snapshot), saved_game_);
+		return monitor;
+	} catch(...) {
+		scoped_recovery_monitor::release_claim();
+		// A failed optional checkpoint must never interrupt the user's action.
+		ERR_NG << "Failed to prepare recovery checkpoint";
+		return {};
+	}
+#else
+	return {};
+#endif
 }
 
 void play_controller::revival_suspend_save()

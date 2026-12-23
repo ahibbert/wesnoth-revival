@@ -11,16 +11,18 @@ def read(name):return (src/name).read_text(encoding='utf8')
 def section(text,token,end="\n}"):
     i=text.index(token)
     return text[i:text.index(end,i)+len(end)]+"\n"
-play=read("playsingle_controller.cpp")
+single=read("playsingle_controller.cpp")
+play=read("play_controller.cpp")
 events=read("events.cpp")
 save=read("savegame.cpp")
-monitor="class scoped_ai_pump_monitor" in play
+monitor="class scoped_recovery_monitor" in play
 cxx=r'''
 #include <algorithm>
 #include <cassert>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <memory>
 #include <optional>
 #include <string>
 #include <stdexcept>
@@ -106,14 +108,16 @@ struct team{
     bool is_local_ai()const{return c.mode!="droid" && c.mode!="remote";}
     bool is_droid()const{return c.mode=="droid";}
     bool is_local_human()const{return is_droid();}
+    bool is_proxy_human()const{return false;}
 };
 struct game_state{bool in_phase(game_data::phase)const{return c.mode!="wrong_phase";}};
 struct play_controller {
     saved_game saved_game_;
     saved_game& get_saved_game(){return saved_game_;}
     game_state gamestate()const{return {};}
-    bool is_during_turn()const;
+    bool is_during_turn() const;
     team& current_team(){static team t;return t;}
+    std::unique_ptr<events::pump_monitor> revival_checkpoint();
     bool is_observer()const{return c.mode=="observer";}
     bool is_networked_mp()const{return c.mode=="network";}
     bool is_replay()const{return c.mode=="replay";}
@@ -165,10 +169,11 @@ void ai::manager::play_turn(int side){
     if(c.mode=="exception")throw std::runtime_error("unwind");
 }
 '''
-cxx+=section(read("play_controller.cpp"),"bool play_controller::is_during_turn() const")
-if monitor:cxx+=section(play,"class scoped_ai_pump_monitor","\n};")
-cxx+=section(play,"void playsingle_controller::play_ai_turn()")
-cxx+=section(play,"void playsingle_controller::handle_generic_event(")
+cxx+=section(play,"bool play_controller::is_during_turn() const")
+if monitor:cxx+=section(play,"class scoped_recovery_monitor","\n};")
+cxx+=section(play,"std::unique_ptr<events::pump_monitor> play_controller::revival_checkpoint(")
+cxx+=section(single,"void playsingle_controller::play_ai_turn()")
+cxx+=section(single,"void playsingle_controller::handle_generic_event(")
 cxx+=r'''
 int main(){
     int n=0;

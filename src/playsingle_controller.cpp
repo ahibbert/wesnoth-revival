@@ -70,60 +70,6 @@ static lg::log_domain log_engine("engine");
 #define LOG_NG LOG_STREAM(info, log_engine)
 #define DBG_NG LOG_STREAM(debug, log_engine)
 
-#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
-namespace {
-class scoped_ai_pump_monitor final : public events::pump_monitor
-{
-public:
-	explicit scoped_ai_pump_monitor(play_controller& controller)
-	{
-		auto& game = controller.get_saved_game();
-		const bool eligible = controller.is_during_turn()
-			&& controller.current_team().is_local_ai()
-			&& !controller.is_networked_mp()
-			&& !controller.is_replay()
-			&& !controller.is_observer()
-			&& !controller.is_linger_mode()
-			&& !game.classification().is_multiplayer()
-			&& !game.classification().is_test();
-		const auto request = revival_ios::lifecycle.get();
-		if(!eligible || request.background) {
-			return;
-		}
-		cursor_.observe(request, true);
-		try {
-			// Capture before AI entry: repeated AI events can otherwise be replayed by a mid-action snapshot.
-			savegame::ingame_savegame writer(game, preferences::save_compression_format());
-			payload_ = writer.prepare_recovery(controller.to_config(true));
-		} catch(...) {
-			ERR_NG << "Failed to prepare AI recovery snapshot";
-		}
-	}
-
-	void process(events::pump_info&) override
-	{
-		if(!payload_) {
-			return;
-		}
-		const auto request = revival_ios::lifecycle.get();
-		if(cursor_.observe(request, true) && revival_ios::lifecycle.is_current_background(request)) {
-			try {
-				// Publish the owned bytes only; never inspect live controller or game state in the pump callback.
-				if(!savegame::ingame_savegame::publish_recovery(*payload_)) {
-					ERR_NG << "Failed to publish AI recovery snapshot";
-				}
-			} catch(...) {
-				ERR_NG << "Failed to publish AI recovery snapshot";
-			}
-		}
-	}
-
-private:
-	revival_lifecycle::session_cursor cursor_;
-	std::optional<savegame::recovery_payload> payload_;
-};
-}
-#endif
 static lg::log_domain log_enginerefac("enginerefac");
 #define LOG_RG LOG_STREAM(info, log_enginerefac)
 
@@ -717,11 +663,9 @@ void playsingle_controller::play_ai_turn()
 		try {
 			if(!should_return_to_play_side()) {
 #if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
-				std::optional<scoped_ai_pump_monitor> recovery_monitor;
-				try {
-					recovery_monitor.emplace(*this);
-				} catch(...) {
-					ERR_NG << "Failed to register AI recovery monitor";
+				std::unique_ptr<events::pump_monitor> recovery_monitor;
+				if(current_team().is_local_ai()) {
+					recovery_monitor = revival_checkpoint();
 				}
 #endif
 				ai::manager::get_singleton().play_turn(current_side());

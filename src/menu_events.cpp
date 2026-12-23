@@ -243,6 +243,19 @@ bool menu_handler::has_friends() const
 
 void menu_handler::recruit(int side_num, const map_location& last_hex)
 {
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+	std::unique_ptr<events::pump_monitor> checkpoint;
+	auto whiteboard = pc_.get_whiteboard();
+	auto& events_manager = pc_.gamestate().events_manager_;
+	if(side_num == pc_.current_side() && !pc_.is_browsing()
+		&& pc_.current_team().is_local_human() && !pc_.current_team().is_droid()
+		&& !events::commands_disabled && synced_context::is_unsynced()
+		&& events_manager && !events_manager->is_event_running()
+		&& whiteboard && !whiteboard->is_active() && !whiteboard->is_executing_actions()
+		&& !whiteboard->has_planned_unit_map() && !whiteboard->has_actions()) {
+		checkpoint = pc_.revival_checkpoint();
+	}
+#endif
 	std::map<const unit_type*, t_string> sample_units;
 
 	std::set<std::string> recruits = actions::get_recruits(side_num, last_hex);
@@ -279,7 +292,11 @@ void menu_handler::recruit(int side_num, const map_location& last_hex)
 
 	gui2::dialogs::unit_recruit dlg(sample_units, board().get_team(side_num));
 
-	if(dlg.show()) {
+	const bool accepted = dlg.show();
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+	checkpoint.reset();
+#endif
+	if(accepted) {
 		map_location recruit_hex = last_hex;
 		const unit_type *type = dlg.get_selected_unit_type();
 		if (!type) {
