@@ -51,6 +51,25 @@ Round 5 (23 Dec 2026), Aydin's request:
   1024x600 partial inherits it (a partial only overrides what it
   lists, and its End Turn [change] uses the same rect and anchors,
   so the stack lands identically there).
+
+Round 9 (23 Dec 2026), from hands-on play on round 8 ("buttons are
+bigger but info is still looking weird"), with the geometry measured
+in spec space against the game's own font:
+- Top bar: round 3 widened only upkeep/income, but at the phone
+  font size (19) the remaining value boxes are sized for the
+  desktop font (15). Measured with Lato at 19 px: turn "100/100"
+  is 74.7 px in a 65 px value box and upkeep "-12 (34)" is 70.1 px
+  in a 66 px box - draw_report ellipsizes both, so real mid-game
+  values truncate. The income value box (68) also overshoots its
+  own status box by 19 px. All six boxes and value rects are now
+  widened so the worst-case strings fit with slack (the chain has
+  ~500 px of empty bar to grow into; it still ends ~150 px clear
+  of the minimap).
+- Sidebar "def" pair: nothing was actually screen-clipped - the
+  pair's right edge lands exactly on the sidebar art's inner frame
+  line (the 181 px art stretched over the 242 px sidebar), which
+  reads as clipping. The pair is inset 20 px left, which also
+  aligns its right edge with the HP/XP value column's right edge.
 """
 import re
 import sys
@@ -107,16 +126,38 @@ print("status box height replacements:", n)
 sub(r"(\{STATUS_BOX_BORDERLESS \+5 )=\+0 (\+95 \+24 turn)",
     r"\g<1>=+20 \g<2>", count=1)
 
-# Widen the two boxes whose values overflowed at the bigger font size:
-# upkeep ("0 (0)") ran into the income icon. The chain already extends
-# past the top panel's right edge onto the sidebar background upstream;
-# a few px more is harmless there.
-sub(r"(\+3 =\+0 )\+85 (\+24 upkeep)", r"\g<1>+102 \g<2>", count=1)
-sub(r"(\+3 =\+0 )\+60 (\+24 income)", r"\g<1>+76 \g<2>", count=1)
+# Widen the status boxes whose values overflow at the bigger font
+# size (round 3 did upkeep/income only; round 9 does all six, sized
+# from measured Lato 19 px string widths so worst cases fit with
+# slack, and each value box ends inside its own status box):
+#   turn "100/100" 74.7 px, gold "10000" 55.1 px,
+#   villages "99/99" 52.7 px, units "9999" 44.1 px,
+#   upkeep "-99 (99)" 70.1 px, income "+9999" 55.1 px.
+# The chain already extends past the top panel's right edge onto the
+# sidebar background upstream; ~100 px more still leaves it ~150 px
+# clear of the minimap at phone landscape size.
+sub(r"(\{STATUS_BOX_BORDERLESS \+5 =\+20 )\+95 (\+24 turn)",
+    r"\g<1>+110 \g<2>", count=1)
+sub(r"(\+3 =\+0 )\+75 (\+24 gold)", r"\g<1>+88 \g<2>", count=1)
+sub(r"(\+3 =\+0 )\+70 (\+24 villages)", r"\g<1>+85 \g<2>", count=1)
+sub(r"(\+3 =\+0 )\+65 (\+24 units)", r"\g<1>+82 \g<2>", count=1)
+sub(r"(\+3 =\+0 )\+85 (\+24 upkeep)", r"\g<1>+110 \g<2>", count=1)
+sub(r"(\+3 =\+0 )\+60 (\+24 income)", r"\g<1>+106 \g<2>", count=1)
 
 # And the matching value rects inside [status].
-sub(r'rect="\+4,=-2,\+50,\+16"', 'rect="+4,=-2,+66,+16"', count=1)  # upkeep
-sub(r'rect="\+4,=-2,\+60,\+16"', 'rect="+4,=-2,+68,+16"', count=1)  # income
+sub(r'rect="\+4,=-2,\+65,\+16"', 'rect="+4,=-2,+80,+16"', count=1)  # turn
+sub(r'ref=gold-icon\n                rect="\+4,=-2,\+55,\+16"',
+    'ref=gold-icon\n                rect="+4,=-2,+65,+16"', count=1)
+sub(r'ref=villages-icon\n                rect="\+4,=-2,\+55,\+16"',
+    'ref=villages-icon\n                rect="+4,=-2,+62,+16"', count=1)
+sub(r'ref=units-icon\n                rect="\+4,=-2,\+55,\+16"',
+    'ref=units-icon\n                rect="+4,=-2,+60,+16"', count=1)
+sub(r'rect="\+4,=-2,\+50,\+16"', 'rect="+4,=-2,+78,+16"', count=1)  # upkeep
+# NOTE: the income pattern needs its ref context - the units sub
+# above has just rewritten the units rect to +60, and a bare +60
+# pattern would match that first.
+sub(r'ref=income-icon\n                rect="\+4,=-2,\+60,\+16"',
+    'ref=income-icon\n                rect="+4,=-2,+74,+16"', count=1)
 
 # End Turn (base resolution): 168x44 -> 192x62 reference px, nudged to
 # keep its corner anchor.
@@ -147,8 +188,12 @@ sub(r'items=endturn\n            ref=sidebar-panel\n            rect="-198,-68,\
 # (30 px) cannot hold "100%" on one line - the value wrapped and
 # crowded the level text beside it. Widen both; the pair stacks
 # downward from the HP/XP/MP rows, so nothing else moves.
+# Round 9: the pair is also inset 20 px left (x1 +1 -> -19 relative
+# to the MP label): its right edge otherwise lands exactly on the
+# sidebar art's inner frame line, which reads as clipping. The
+# defense value hangs off the label, so it follows automatically.
 sub(r'text= _ "def"\n            rect="\+1,=,\+25,\+14"',
-    'text= _ "def"\n            rect="+1,=,+32,+14"', count=1)
+    'text= _ "def"\n            rect="-19,=,+32,+14"', count=1)
 sub(r'id=unit-defense\n                font_size=\{DEFAULT_FONT_TINY\}\n                rect="=-5,\+0,\+30,\+14"',
     'id=unit-defense\n                font_size={DEFAULT_FONT_TINY}\n                rect="=-5,+0,+48,+14"', count=1)
 
@@ -187,11 +232,12 @@ block = block.replace("{DEFAULT_FONT_REALLYTINY}", "{DEFAULT_FONT_TINY}")
 bsub("id=unit-description\n            font_size={DEFAULT_FONT_SMALL}",
      "id=unit-description\n            font_size={DEFAULT_FONT_NORMAL}")
 
-# Unit panel "def" pair (partial [change]s): same widening as the base
-# resolution above. (At this point in the script the partial's font
-# renames have already run, so the rows read {DEFAULT_FONT_TINY}.)
+# Unit panel "def" pair (partial [change]s): same widening and
+# round-9 inset as the base resolution above. (At this point in the
+# script the partial's font renames have already run, so the rows
+# read {DEFAULT_FONT_TINY}.)
 bsub('id=label-def\n            font_size={DEFAULT_FONT_TINY}\n            rect="+1,=,+25,+14"',
-     'id=label-def\n            font_size={DEFAULT_FONT_TINY}\n            rect="+1,=,+32,+14"')
+     'id=label-def\n            font_size={DEFAULT_FONT_TINY}\n            rect="-19,=,+32,+14"')
 bsub('id=unit-defense\n            font_size={DEFAULT_FONT_TINY}\n            rect="=-5,+0,+30,+14"',
      'id=unit-defense\n            font_size={DEFAULT_FONT_TINY}\n            rect="=-5,+0,+48,+14"')
 
@@ -240,7 +286,10 @@ header = (
     "# used elsewhere. Round 5: Next Unit button stacked above End\n"
     "# Turn. Round 4: minimap toggle buttons removed (the\n"
     "# minimap itself is unchanged and reclaims their column in the\n"
-    "# partial); def label/value boxes widened.\n\n"
+    "# partial); def label/value boxes widened. Round 9: top-bar\n"
+    "# status boxes/values widened so worst-case values fit the\n"
+    "# phone font without ellipsizing; def pair inset from the\n"
+    "# sidebar art frame line.\n\n"
 )
 open(DST, "w").write(header + text)
 print("wrote", DST)
