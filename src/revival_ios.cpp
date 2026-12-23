@@ -18,33 +18,69 @@
 
 #include "revival_ios.hpp"
 
+#if defined(__IPHONEOS__)
+#define REVIVAL_LEGACY_IPHONEOS 1
+#endif
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+#include <SDL2/SDL.h>
+#include <objc/message.h>
+#include <objc/runtime.h>
+#endif
+
 namespace revival_ios
 {
-std::atomic<bool> suspend_save_pending{false};
+revival_lifecycle::state lifecycle;
 std::atomic<bool> geometry_resync_pending{false};
 std::atomic<unsigned> foreground_count{0};
 } // namespace revival_ios
 
-#ifdef __IPHONEOS__
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+
+namespace revival_ios { namespace {
+std::atomic<bool> suspend_watch_registered{false};
+int SDLCALL suspend_event_watch(void*, SDL_Event* event)
+{
+	if(event->type == SDL_APP_WILLENTERBACKGROUND) lifecycle.will_background();
+	if(event->type == SDL_APP_WILLENTERFOREGROUND || event->type == SDL_APP_DIDENTERFOREGROUND) lifecycle.foreground();
+	return 1;
+}
+} }
+
+namespace revival_ios {
+void install_suspend_watch() {
+	bool expected = false;
+	if(suspend_watch_registered.compare_exchange_strong(expected, true)) SDL_AddEventWatch(suspend_event_watch, nullptr);
+}
+void uninstall_suspend_watch() {
+	if(suspend_watch_registered.exchange(false)) SDL_DelEventWatch(suspend_event_watch, nullptr);
+}
+double safe_area_left_points(const void* ui_window) {
+	if(!ui_window) return 0.0;
+	struct EdgeInsets { double top, left, bottom, right; };
+	using InsetsMethod = EdgeInsets (*)(id, SEL);
+	return reinterpret_cast<InsetsMethod>(objc_msgSend)(reinterpret_cast<id>(const_cast<void*>(ui_window)), sel_registerName("safeAreaInsets")).left;
+}
+}
+#else
+namespace revival_ios {
+void install_suspend_watch() {}
+void uninstall_suspend_watch() {}
+double safe_area_left_points(const void*) { return 0.0; }
+}
+#endif
+
+#ifdef REVIVAL_LEGACY_IPHONEOS
 
 #include <SDL2/SDL.h>
-
-#include <objc/message.h>
-#include <objc/runtime.h>
 
 namespace revival_ios
 {
 
 namespace
 {
-
-int SDLCALL suspend_event_watch(void*, SDL_Event* event)
-{
-	if(event->type == SDL_APP_WILLENTERBACKGROUND) {
-		suspend_save_pending.store(true);
-	}
-	return 1;
-}
 
 int SDLCALL geometry_event_watch(void*, SDL_Event* event)
 {
@@ -94,11 +130,6 @@ id file_manager()
 }
 
 } // namespace
-
-void install_suspend_watch()
-{
-	SDL_AddEventWatch(suspend_event_watch, nullptr);
-}
 
 void install_geometry_watch()
 {
@@ -180,34 +211,12 @@ void trigger_impact_haptic()
 	reinterpret_cast<IdSel>(objc_msgSend)(generator, sel_registerName("impactOccurred"));
 }
 
-double safe_area_left_points(const void* ui_window)
-{
-	if(!ui_window) {
-		return 0.0;
-	}
-
-	// -[UIWindow safeAreaInsets] returns a UIEdgeInsets: four
-	// doubles, a homogeneous floating-point aggregate, so the value
-	// comes back in registers through plain objc_msgSend on arm64.
-	struct EdgeInsets {
-		double top, left, bottom, right;
-	};
-	using InsetsMethod = EdgeInsets (*)(id, SEL);
-	const EdgeInsets insets = reinterpret_cast<InsetsMethod>(objc_msgSend)(
-		reinterpret_cast<id>(const_cast<void*>(ui_window)), sel_registerName("safeAreaInsets"));
-	return insets.left;
-}
-
 } // namespace revival_ios
 
 #else // __IPHONEOS__
 
 namespace revival_ios
 {
-
-void install_suspend_watch()
-{
-}
 
 void install_geometry_watch()
 {
@@ -224,11 +233,6 @@ void icloud_start_download(const std::string&)
 
 void trigger_impact_haptic()
 {
-}
-
-double safe_area_left_points(const void*)
-{
-	return 0.0;
 }
 
 } // namespace revival_ios

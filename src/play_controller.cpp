@@ -299,6 +299,7 @@ void play_controller::init(const config& level)
 
 void play_controller::reset_gamestate(const config& level, int replay_pos)
 {
+	revival_suspend_cursor_.reset();
 	// TODO: should we update we update this->level_ with level ?
 
 	resources::gameboard = nullptr;
@@ -1141,9 +1142,9 @@ void play_controller::play_slice_catch()
 #ifdef __IPHONEOS__
 	// Revival: iOS is backgrounding the app — write the suspend save
 	// now, while the process is still running.
-	if(revival_ios::suspend_save_pending.exchange(false)) {
-		revival_suspend_save();
-	}
+	const bool eligible = !is_replay() && !is_observer() && !is_linger_mode() && !is_browsing()
+		&& !saved_game_.classification().is_multiplayer();
+	if(revival_suspend_cursor_.observe(revival_ios::lifecycle.get(), eligible)) revival_suspend_save();
 #endif
 
 	if(should_return_to_play_side()) {

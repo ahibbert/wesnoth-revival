@@ -23,6 +23,7 @@
 #include "menu_events.hpp"
 #include "mouse_events.hpp"
 #include "persist_manager.hpp"
+#include "revival_lifecycle.hpp"
 #include "tod_manager.hpp"
 #include "game_state.hpp"
 #include <optional>
@@ -391,6 +392,7 @@ protected:
 	actions::undo_list& undo_stack() { return *gamestate().undo_stack_; }
 	const actions::undo_list& undo_stack() const { return *gamestate().undo_stack_; }
 	std::unique_ptr<replay> replay_;
+	revival_lifecycle::session_cursor revival_suspend_cursor_;
 
 	bool skip_replay_;
 	bool skip_story_;

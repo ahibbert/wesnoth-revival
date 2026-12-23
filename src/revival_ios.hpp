@@ -20,6 +20,7 @@
 
 #include <atomic>
 #include <string>
+#include "revival_lifecycle.hpp"
 
 // Platform shims for the Revival iOS port: iCloud ubiquity container
 // access, the suspend/resume event flag, and impact haptics. On every
@@ -30,13 +31,14 @@ namespace revival_ios
 
 /** Set by the SDL event watch when iOS is about to background the app;
  *  consumed by play_controller, which writes the suspend save. */
-extern std::atomic<bool> suspend_save_pending;
+extern revival_lifecycle::state lifecycle;
 extern std::atomic<bool> geometry_resync_pending;
 extern std::atomic<unsigned> foreground_count;
 
 /** Register an SDL event watch that flags suspend_save_pending on
  *  SDL_APP_WILLENTERBACKGROUND. No-op off iOS. Call once at startup. */
 void install_suspend_watch();
+void uninstall_suspend_watch();
 /** Register an SDL event watch that flags iOS window geometry changes. */
 void install_geometry_watch();
 

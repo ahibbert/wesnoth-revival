@@ -113,6 +113,7 @@ void init(fake type)
 		ERR_DP << "Could not initialize SDL_video: " << SDL_GetError();
 		throw error("Video initialization failed");
 	}
+	revival_ios::install_suspend_watch();
 
 	switch(type) {
 	case fake::none:
@@ -150,6 +151,7 @@ void deinit()
 
 	// Destroy the window, and thus also the renderer.
 	window.reset();
+	revival_ios::uninstall_suspend_watch();
 
 	// Close the video subsystem.
 	if(SDL_WasInit(SDL_INIT_VIDEO)) {

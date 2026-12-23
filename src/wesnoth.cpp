@@ -750,9 +750,6 @@ static int do_gameloop(const std::vector<std::string>& args)
 	//   default playback category, which ignores the switch.
 	SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
 	SDL_SetHint(SDL_HINT_AUDIO_CATEGORY, "ambient");
-	// Suspend/resume: flag backgrounding so play_controller can write
-	// a suspend save before iOS freezes the process.
-	revival_ios::install_suspend_watch();
 	revival_ios::install_geometry_watch();
 #endif
 
