@@ -147,6 +147,7 @@ protected:
 	 * behavior of derived classes.
 	 */
 	void handle_event(const SDL_Event& event) override;
+	void handle_window_event(const SDL_Event& event) override;
 
 	/** Process keydown (only when the general map display does not have focus). */
 	virtual void process_focus_keydown_event(const SDL_Event& /*event*/)

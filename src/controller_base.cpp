@@ -32,6 +32,8 @@
 #include "sdl/input.hpp" // get_mouse_state
 #include "video.hpp"
 
+#include <cmath>
+
 static lg::log_domain log_display("display");
 #define ERR_DP LOG_STREAM(err, log_display)
 
@@ -108,12 +110,29 @@ void controller_base::handle_pinch_gesture(const SDL_MultiGestureEvent& gesture)
 		return;
 	}
 
-	// Gesture coordinates are normalized to the window. Only zoom when
-	// the pinch is centred on the map itself, not on the sidebar.
+	// Gesture coordinates are window-normalized; map_area is in logical
+	// canvas coordinates. Keep subpixel precision until after bounds checks.
 	const point win = video::window_size();
-	const int gx = static_cast<int>(gesture.x * win.x);
-	const int gy = static_cast<int>(gesture.y * win.y);
-	if(!get_display().map_area().contains(gx, gy)) {
+	const point canvas = video::game_canvas_size();
+	const rect input = video::input_area();
+	const rect map = get_display().map_area();
+	if(win.x <= 0 || win.y <= 0 || canvas.x <= 0 || canvas.y <= 0 || input.w <= 0 || input.h <= 0 || map.w <= 0 || map.h <= 0
+		|| !std::isfinite(gesture.x) || !std::isfinite(gesture.y) || !std::isfinite(gesture.dDist)) {
+		pinch_zoom_remainder_ = 0.0;
+		return;
+	}
+	const double window_x = static_cast<double>(gesture.x) * win.x;
+	const double window_y = static_cast<double>(gesture.y) * win.y;
+	if(window_x < input.x || window_x >= static_cast<double>(input.x) + input.w
+		|| window_y < input.y || window_y >= static_cast<double>(input.y) + input.h) {
+		pinch_zoom_remainder_ = 0.0;
+		return;
+	}
+	const double logical_x = (window_x - input.x) * canvas.x / input.w;
+	const double logical_y = (window_y - input.y) * canvas.y / input.h;
+	if(logical_x < map.x || logical_x >= static_cast<double>(map.x) + map.w
+		|| logical_y < map.y || logical_y >= static_cast<double>(map.y) + map.h) {
+		pinch_zoom_remainder_ = 0.0;
 		return;
 	}
 
@@ -128,9 +147,27 @@ void controller_base::handle_pinch_gesture(const SDL_MultiGestureEvent& gesture)
 	}
 }
 
+void controller_base::handle_window_event(const SDL_Event& event)
+{
+	if(event.type == SDL_WINDOWEVENT) {
+		switch(event.window.event) {
+		case SDL_WINDOWEVENT_FOCUS_LOST:
+		case SDL_WINDOWEVENT_FOCUS_GAINED:
+		case SDL_WINDOWEVENT_RESIZED:
+		case SDL_WINDOWEVENT_SIZE_CHANGED:
+			pinch_zoom_remainder_ = 0.0;
+			break;
+		default:
+			break;
+		}
+	}
+	events::sdl_handler::handle_window_event(event);
+}
+
 void controller_base::handle_event(const SDL_Event& event)
 {
 	if(gui::in_dialog()) {
+		pinch_zoom_remainder_ = 0.0;
 		return;
 	}
 
@@ -225,6 +262,7 @@ void controller_base::handle_event(const SDL_Event& event)
 
 	case SDL_FINGERDOWN:
 		// handled by mouse case
+		pinch_zoom_remainder_ = 0.0;
 		break;
 
 	case SDL_MOUSEBUTTONUP:
@@ -262,6 +300,7 @@ void controller_base::handle_event(const SDL_Event& event)
 
 	case SDL_FINGERUP:
 		// handled by mouse case
+		pinch_zoom_remainder_ = 0.0;
 		break;
 
 	case SDL_MOUSEWHEEL:
@@ -313,6 +352,7 @@ void controller_base::handle_event(const SDL_Event& event)
 void controller_base::process(events::pump_info&)
 {
 	if(gui2::is_in_dialog()) {
+		pinch_zoom_remainder_ = 0.0;
 		return;
 	}
 
