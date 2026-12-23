@@ -108,7 +108,7 @@ struct Server { string address; };
 namespace gui2 {
 static std::vector<string> info;
 inline void show_transient_message(const string& title, const string& message) { info.push_back(title+" "+message); }
-enum class retval { OK, CANCEL };
+enum class retval { NONE, OK, CANCEL };
 namespace dialogs {
 struct mp_method_selection {
  enum class choice { JOIN=0, CONNECT, HOST, LOCAL };
@@ -132,7 +132,7 @@ inline void set_network_host(const string&) {}
 }
 struct FakeWindow { int result=0; void set_retval(int r) { result=r; } };
 struct FakeGame { string server; void select_mp_server(const string& s) { server=s; } };
-struct button { string label, tooltip; void set_label(const string& s) { label=s; } void set_tooltip(const string& s) { tooltip=s; } };
+struct button { string label, tooltip; gui2::retval result=gui2::retval::CANCEL; void set_label(const string& s) { label=s; } void set_tooltip(const string& s) { tooltip=s; } void set_retval(gui2::retval r) { result=r; } };
 static button quit_widget;
 template<class W, class T> static W* find_widget(T*, const char*, bool, bool) { return &quit_widget; }
 inline string _(const char* s) { return s; }

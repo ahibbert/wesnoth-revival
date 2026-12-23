@@ -369,6 +369,7 @@ void title_screen::init_callbacks()
 	auto* quit_button = find_widget<button>(this, "quit", false, true);
 	quit_button->set_label(_("How to Exit"));
 	quit_button->set_tooltip(_("To leave Wesnoth, swipe up from the bottom of the screen or press the Home button."));
+	quit_button->set_retval(gui2::retval::NONE);
 #else
 	find_widget<button>(this, "quit", false, true);
 #endif
@@ -428,6 +429,10 @@ void title_screen::update_static_labels()
 	// Language menu label
 	//
 	if(auto* lang_button = find_widget<button>(this, "language", false, false); lang_button) {
+#if defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+		lang_button->set_label(_("Language"));
+		lang_button->set_tooltip(_("Choose a language for translated content. The main game in this build is in English."));
+#else
 		const auto& locale = translation::get_effective_locale_info();
 		// Just assume everything is UTF-8 (it should be as long as we're called Wesnoth)
 		// and strip the charset from the Boost locale identifier.
@@ -450,6 +455,7 @@ void title_screen::update_static_labels()
 			// locale identifier as a last resort
 			lang_button->set_label(boost_name);
 		}
+#endif
 	}
 }
 
