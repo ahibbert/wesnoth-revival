@@ -677,8 +677,9 @@ ingame_savegame::ingame_savegame(saved_game& gamestate, const compression::forma
 }
 
 #if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
-bool ingame_savegame::save_recovery()
+bool ingame_savegame::save_recovery(config snapshot)
 {
+	recovery_snapshot_ = std::move(snapshot);
 	before_save();
 	const auto captured = std::time(nullptr);
 	const auto saved = revival_saves::storage().publish(
@@ -700,14 +701,15 @@ void ingame_savegame::write_game(config_writer& out)
 {
 	log_scope("write_game");
 
-	if(!gamestate().get_starting_point().validate_wml()) {
+	const config& snapshot = recovery_snapshot_ ? *recovery_snapshot_ : gamestate().get_starting_point();
+	if(!snapshot.validate_wml()) {
 		throw game::save_game_failed(_("Game state is corrupted"));
 	}
 
 	savegame::write_game(out);
 
 	gamestate().write_carryover(out);
-	out.write_child("snapshot", gamestate().get_starting_point());
+	out.write_child("snapshot", snapshot);
 	out.write_child("replay_start", gamestate().replay_start());
 	out.open_child("replay");
 	gamestate().get_replay().write(out);

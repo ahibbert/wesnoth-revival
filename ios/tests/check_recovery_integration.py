@@ -50,6 +50,7 @@ struct config {
     std::map<std::string,value> fields;
     value operator[](const std::string& k)const{auto it=fields.find(k);return it==fields.end()?value{}:it->second;}
     bool has_child(const std::string& k)const{return k=="snapshot"||k=="side";}
+    bool validate_wml()const{return fields.count("invalid")==0;}
     const config& child_or_empty(const std::string&)const{return *this;}
 };
 struct version_info {
@@ -67,6 +68,8 @@ const version_info wesnoth_version(std::string("1.18.8")), min_savegame_version(
 namespace preferences { std::string ext; std::string save_compression_format(){return ext;} }
 namespace compression { std::string format_extension(std::string ext){return ext;} }
 namespace savegame {
+inline int recovery_attempts=0, recovery_publishes=0;
+inline bool fail_recovery=false;
 struct save_info {
     std::string n; std::time_t t; config data;
     const std::string& name()const{return n;}
@@ -104,10 +107,22 @@ struct ingame_savegame {
         save_index_class::default_saves_dir()->list={{base+ext,std::time(nullptr),{}}};
         return true;
     }
-    bool save_recovery();
+    bool save_recovery(config snapshot);
 };
 }
-struct play_controller{int saved_game_=0;void revival_suspend_save();};
+struct play_controller{
+    int saved_game_=0;
+    bool invalid_snapshot=false;
+    config to_config(bool quiet=false){
+        config c;
+        if(invalid_snapshot){
+            if(quiet) throw std::runtime_error("invalid replay/team");
+            gui2::show_error_message("ordinary corrupt snapshot dialog");
+        }
+        return c;
+    }
+    void revival_suspend_save();
+};
 struct scoped_savegame_snapshot{explicit scoped_savegame_snapshot(play_controller&){}};
 struct game_launcher{
     std::optional<savegame::load_game_metadata> load_data_;
@@ -124,7 +139,11 @@ if patched:
     fixture += (src/"revival_saves.hpp").read_text(encoding="utf8").split("// BEGIN RECOVERY ADAPTER\n",1)[1]
     fixture += 'namespace savegame {\n'+definition('bool loadgame::is_version_supported(', 'savegame.cpp')+'}\n'
     fixture += r'''
-bool savegame::ingame_savegame::save_recovery(){
+bool savegame::ingame_savegame::save_recovery(config snapshot){
+    ++recovery_attempts;
+    if(fail_recovery) return false;
+    if(!snapshot.validate_wml()) return false;
+    ++recovery_publishes;
     return revival_saves::storage().publish("valid snapshot"+ext,ext,std::time(nullptr)).committed;
 }
 '''
@@ -141,10 +160,23 @@ int main(int argc,char** argv){
     auto index=savegame::save_index_class::default_saves_dir();
     const std::string manual="saves/RevivalSuspendedSession"+preferences::ext;
     std::ofstream(manual)<<"player file";
-    pc.revival_suspend_save();
-    launcher.revival_restore_suspended_session();
     int failed=0;
     auto check=[&](bool ok,const char* test){if(!ok){++failed;std::cerr<<"FAIL "<<test<<"\n";}};
+    pc.invalid_snapshot=true;
+    pc.revival_suspend_save();
+    check(gui2::errors==0,"invalid recovery capture is quiet");
+    check(savegame::recovery_attempts==0&&savegame::recovery_publishes==0,"invalid recovery never reaches writer");
+    {std::ifstream in(manual);std::string slot;std::getline(in,slot);check(slot=="player file","invalid capture preserves seeded slot");}
+    pc.to_config(false);
+    check(gui2::errors==1,"ordinary snapshot keeps corrupt-file dialog");
+    pc.invalid_snapshot=false;
+    savegame::fail_recovery=true;
+    pc.revival_suspend_save();
+    {std::ifstream in(manual);std::string slot;std::getline(in,slot);check(slot=="player file","failed recovery preserves seeded slot");}
+    savegame::fail_recovery=false;
+    pc.revival_suspend_save();
+    {std::ifstream in(manual);std::string slot;std::getline(in,slot);check(slot=="player file","successful recovery preserves seeded slot");}
+    launcher.revival_restore_suspended_session();
     check(bool(launcher.load_data_),"cold restoration");
     if(launcher.load_data_) {
         auto& request=*launcher.load_data_;

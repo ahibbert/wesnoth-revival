@@ -549,7 +549,7 @@ void play_controller::init_side_end()
 	whiteboard_manager_->on_init_side();
 }
 
-config play_controller::to_config() const
+config play_controller::to_config(bool quiet) const
 {
 	config cfg = level_;
 
@@ -565,6 +565,7 @@ config play_controller::to_config() const
 	sound::write_music_play_list(cfg);
 
 	if(cfg["replay_pos"].to_int(0) > 0 && cfg["playing_team"].empty()) {
+		if(quiet) throw std::runtime_error("Cannot snapshot a replay without a playing team");
 		gui2::show_error_message(_("Trying to create a corrupt file, please report this bug"));
 	}
 
@@ -1085,9 +1086,9 @@ void play_controller::revival_suspend_save()
 	// Recovery uses a private slot. A legacy suspend filename may be
 	// player-owned, so it remains available untouched through Load Game.
 	try {
-		scoped_savegame_snapshot snapshot(*this);
+		config snapshot = to_config(true);
 		savegame::ingame_savegame save(saved_game_, preferences::save_compression_format());
-		save.save_recovery();
+		save.save_recovery(std::move(snapshot));
 	} catch(const std::exception& e) {
 		ERR_NG << "Could not capture suspended game: " << e.what();
 	} catch(...) {

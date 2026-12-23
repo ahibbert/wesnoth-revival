@@ -226,7 +226,7 @@ public:
 	/**
 	 * Builds the snapshot config from members and their respective configs.
 	 */
-	config to_config() const;
+	config to_config(bool quiet = false) const;
 
 	bool is_skipping_replay() const { return skip_replay_; }
 	void toggle_skipping_replay();

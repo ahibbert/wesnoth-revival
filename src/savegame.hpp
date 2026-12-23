@@ -23,6 +23,7 @@
 #include "serialization/compression.hpp"
 
 #include <exception>
+#include <optional>
 
 class config_writer;
 class game_config_view;
@@ -264,11 +265,12 @@ class ingame_savegame : public savegame
 public:
 	ingame_savegame(saved_game& gamestate, const compression::format compress_saves);
 	/** Quiet, device-local iOS snapshot. Never write to the manual save directory. */
-	bool save_recovery();
+	bool save_recovery(config snapshot);
 
 private:
 	/** Create a filename for automatic saves */
 	virtual std::string create_initial_filename(unsigned int turn_number) const override;
+	std::optional<config> recovery_snapshot_;
 
 
 	void write_game(config_writer &out) override;
