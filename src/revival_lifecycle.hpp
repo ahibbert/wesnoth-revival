@@ -18,6 +18,12 @@ public:
 		return {value >> 1, (value & 1) != 0};
 	}
 
+	bool is_current_background(snapshot candidate) const
+	{
+		const auto value = value_.load(std::memory_order_acquire);
+		return candidate.background && (value & 1) != 0 && (value >> 1) == candidate.generation;
+	}
+
 	void will_background()
 	{
 		auto old = value_.load(std::memory_order_relaxed);

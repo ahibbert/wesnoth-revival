@@ -1145,7 +1145,10 @@ void play_controller::play_slice_catch()
 	// now, while the process is still running.
 	const bool eligible = !is_replay() && !is_observer() && !is_linger_mode() && !is_browsing()
 		&& !saved_game_.classification().is_multiplayer();
-	if(revival_suspend_cursor_.observe(revival_ios::lifecycle.get(), eligible)) revival_suspend_save();
+	const auto request = revival_ios::lifecycle.get();
+	if(revival_suspend_cursor_.observe(request, eligible) && revival_ios::lifecycle.is_current_background(request)) {
+		revival_suspend_save();
+	}
 #endif
 
 	if(should_return_to_play_side()) {
