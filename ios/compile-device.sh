@@ -3,12 +3,13 @@
 set -euo pipefail
 fail() { printf 'error: %s\n' "$*" >&2; exit 1; }
 usage() {
-  echo 'Usage: compile-device.sh --vcpkg-root PATH --work-root PATH [--build-dir PATH] [--install-root PATH] [--jobs N] [--dry-run]'
+  echo 'Usage: compile-device.sh --vcpkg-root PATH --work-root PATH [--build-dir PATH] [--install-root PATH] [--jobs N] [--dry-run] [--offline]'
 }
-VCPKG_ROOT= WORK_ROOT= BUILD= INSTALL_ROOT= JOBS=4 DRY_RUN=0
+VCPKG_ROOT= WORK_ROOT= BUILD= INSTALL_ROOT= JOBS=4 DRY_RUN=0 OFFLINE=0
 while (($#)); do
   case "$1" in
     --dry-run) DRY_RUN=1; shift ;;
+    --offline) OFFLINE=1; shift ;;
     --help|-h) usage; exit 0 ;;
     --vcpkg-root|--work-root|--build-dir|--install-root|--jobs)
       (($# >= 2)) || fail "missing value for $1"
@@ -79,11 +80,17 @@ run() {
   printf 'command:'; printf ' %q' "$@"; printf '\n'
   if (( ! DRY_RUN )); then "$@"; fi
 }
-run "$VCPKG_ROOT/vcpkg" install \
-  --triplet arm64-ios-revival \
-  "--overlay-triplets=$SRC/ios/overlay-triplets" \
-  "--overlay-ports=$SRC/ios/overlay-ports" \
-  "--x-install-root=$INSTALL_ROOT" "--x-manifest-root=$SRC/ios/manifest"
+install_args=(
+  --triplet arm64-ios-revival
+  "--overlay-triplets=$SRC/ios/overlay-triplets"
+  "--overlay-ports=$SRC/ios/overlay-ports"
+  "--x-install-root=$INSTALL_ROOT"
+  "--x-manifest-root=$SRC/ios/manifest"
+)
+if (( OFFLINE )); then
+  install_args+=(--no-downloads --binarysource=clear)
+fi
+run "$VCPKG_ROOT/vcpkg" install "${install_args[@]}"
 run cmake -S "$SRC" -B "$BUILD" -G Ninja \
   "-DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
   -DVCPKG_TARGET_TRIPLET=arm64-ios-revival \

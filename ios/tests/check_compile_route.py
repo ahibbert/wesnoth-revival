@@ -66,15 +66,24 @@ esac
     (vcpkg / 'vcpkg').chmod(0o755)
     log = base / 'calls.log'
     env = dict(os.environ, CALL_LOG=str(log), VCPKG_PIN=PIN, FIXTURE_LUA_PIN=LUA, SOURCE_ROOT=str(src))
-    def run(extra=(), overrides=None, succeeds=True, message=None):
+    def run(extra=(), overrides=None, succeeds=True, message=None, isolated_tools=False):
         log.write_bytes(b'')
         cmd = ['bash', str(script).replace('\\', '/'), '--vcpkg-root', str(vcpkg).replace('\\', '/'),
                '--work-root', str(work).replace('\\', '/'), '--jobs', '3', *extra]
         tool_path = str(tools).replace('\\', '/')
         if os.name == 'nt':
             tool_path = '/' + tool_path[0].lower() + tool_path[2:]
-        command = 'export PATH=' + shlex.quote(tool_path + ':/usr/bin:/bin') + '; exec ' + shlex.join(cmd)
-        result = subprocess.run([args.bash, '-c', command], cwd=base / 'unrelated cwd',
+        if isolated_tools and os.name != 'nt':
+            shell = shutil.which(args.bash)
+            if not shell:
+                raise RuntimeError(f'absolute Bash executable unavailable: {args.bash}')
+            cmd[0] = shell
+            child_path = tool_path
+        else:
+            shell = args.bash
+            child_path = tool_path + ':/usr/bin:/bin'
+        command = 'export PATH=' + shlex.quote(child_path) + '; exec ' + shlex.join(cmd)
+        result = subprocess.run([shell, '-c', command], cwd=base / 'unrelated cwd',
                                 env=dict(env, **(overrides or {})), text=True, capture_output=True)
         assert (result.returncode == 0) == succeeds, f'case={overrides}, extra={extra}\n' + result.stdout + result.stderr + '\nCALLS=' + repr(log.read_bytes())
         if message:
@@ -112,7 +121,7 @@ esac
     run(['--dry-run'], succeeds=False, message='required source input missing')
     missing.write_text('fixture')
     (tools / 'xcrun').rename(tools / 'xcrun-disabled')
-    run(['--dry-run'], succeeds=False, message='required tool unavailable: xcrun')
+    run(['--dry-run'], succeeds=False, message='required tool unavailable: xcrun', isolated_tools=True)
     (tools / 'xcrun-disabled').rename(tools / 'xcrun')
     run(['--build-dir', str(src / 'danger')], succeeds=False, message='output overlaps source')
     run(['--install-root', str(work / 'build-ios/inside')], succeeds=False, message='build and install roots must be disjoint')

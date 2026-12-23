@@ -63,6 +63,13 @@ pins, clean Lua, tools and output boundaries before dependency installation.
 does not install dependencies, configure, build or create output directories.
 The original caller PATH and ACLOCAL_PATH remain in effect.
 
+Pass `--offline` to append vcpkg's `--no-downloads --binarysource=clear` flags.
+This prevents vcpkg from downloading dependency sources or using binary caches;
+the pinned vcpkg checkout must already be bootstrapped and its required source
+archives and build tools must already be present locally. Missing inputs fail
+the install instead of being fetched. The default route is unchanged when
+`--offline` is omitted.
+
 Compilation is Release/game-only with servers, MySQL, tests, translations and
 system Lua disabled, matching the recovered M0 helper. Packaging includes the
 existing English-only content scope. Use a fresh absolute output path in an
