@@ -110,26 +110,20 @@ void controller_base::handle_pinch_gesture(const SDL_MultiGestureEvent& gesture)
 		return;
 	}
 
-	// Gesture coordinates are window-normalized; map_area is in logical
-	// canvas coordinates. Keep subpixel precision until after bounds checks.
+	// SDL's renderer event watch already normalizes finger coordinates to the
+	// viewport. Reject its clamped endpoints, then scale once into the canvas.
 	const point win = video::window_size();
 	const point canvas = video::game_canvas_size();
 	const rect input = video::input_area();
 	const rect map = get_display().map_area();
 	if(win.x <= 0 || win.y <= 0 || canvas.x <= 0 || canvas.y <= 0 || input.w <= 0 || input.h <= 0 || map.w <= 0 || map.h <= 0
-		|| !std::isfinite(gesture.x) || !std::isfinite(gesture.y) || !std::isfinite(gesture.dDist)) {
+		|| !std::isfinite(gesture.x) || !std::isfinite(gesture.y) || !std::isfinite(gesture.dDist)
+		|| gesture.x <= 0.0f || gesture.x >= 1.0f || gesture.y <= 0.0f || gesture.y >= 1.0f) {
 		pinch_zoom_remainder_ = 0.0;
 		return;
 	}
-	const double window_x = static_cast<double>(gesture.x) * win.x;
-	const double window_y = static_cast<double>(gesture.y) * win.y;
-	if(window_x < input.x || window_x >= static_cast<double>(input.x) + input.w
-		|| window_y < input.y || window_y >= static_cast<double>(input.y) + input.h) {
-		pinch_zoom_remainder_ = 0.0;
-		return;
-	}
-	const double logical_x = (window_x - input.x) * canvas.x / input.w;
-	const double logical_y = (window_y - input.y) * canvas.y / input.h;
+	const double logical_x = static_cast<double>(gesture.x) * canvas.x;
+	const double logical_y = static_cast<double>(gesture.y) * canvas.y;
 	if(logical_x < map.x || logical_x >= static_cast<double>(map.x) + map.w
 		|| logical_y < map.y || logical_y >= static_cast<double>(map.y) + map.h) {
 		pinch_zoom_remainder_ = 0.0;
