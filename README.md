@@ -58,13 +58,15 @@ Work in progress. The MVP target is deliberately small:
 
 ## Building
 
-The build is CMake-based, following the route documented in `ios/`:
+Follow the [unsigned iOS build instructions](ios/README.md) to prepare
+the pinned Lua submodule, tools and vcpkg checkout. Run
+`bash ios/compile-device.sh --vcpkg-root "$VCPKG" --work-root "$WORK" --dry-run`
+to check the inputs and inspect the commands. Remove `--dry-run` to build.
 
-1. Dependencies are built for `arm64-ios` with vcpkg, pinned to the
-   baseline in `vcpkg.json`.
-2. CMake configures the game target only (no servers, no tests), using
-   `ios/toolchain-ios.cmake` chained through the vcpkg toolchain.
-3. `ios/build-ios.sh` runs the whole sequence end to end.
+The script uses the `arm64-ios-revival` triplet and the baseline in
+`ios/manifest/vcpkg.json`. CMake builds the Release game target with
+`ios/toolchain-ios.cmake` chained through the vcpkg toolchain. Packaging
+the unsigned app is a separate step described in the same instructions.
 
 ## A note for the Wesnoth team
 
