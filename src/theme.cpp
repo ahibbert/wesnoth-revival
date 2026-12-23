@@ -679,7 +679,7 @@ bool theme::set_resolution(const SDL_Rect& screen)
 	// (iPads) see no change.
 	{
 		const int inset = video::safe_area_left();
-		const point out_size = video::output_size();
+		const point out_size = video::has_window() ? video::output_size() : point();
 		if(inset > 0 && out_size.x > 0 && std::min(out_size.x, out_size.y) <= 1400) {
 			int top_band = 0;
 			int right_limit = screen_dimensions_.w;
