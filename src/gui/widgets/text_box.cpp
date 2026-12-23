@@ -365,7 +365,7 @@ void text_box::signal_handler_left_button_down(const event::ui_event event,
 	 * system...
 	 */
 	get_window()->keyboard_capture(this);
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 	// Revival (iOS): an actual tap into the field is the deliberate-entry gesture that may raise the keyboard.
 	SDL_SetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD, "1");
 	SDL_StartTextInput();

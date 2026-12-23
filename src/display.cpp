@@ -160,7 +160,7 @@ static void apply_phone_zoom_levels()
 // the branch needs both the iOS build flag and a phone-sized screen.
 static std::string revival_effective_theme_id(const std::string& requested)
 {
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 	if(requested == "Default" && phone_sized_screen()) {
 		LOG_DP << "phone-sized display detected: using the DefaultPhone theme";
 		return "DefaultPhone";
@@ -902,7 +902,7 @@ void display::layout_buttons()
 			b->set_measurements(0,0);
 			b->set_label(menu.title());
 			b->set_image(menu.image());
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 			// Revival (iOS, round 4): gui::button::calculate_size()
 			// (reached via set_label/set_image above) resets the
 			// button to its artwork's natural size, discarding the
@@ -928,7 +928,7 @@ void display::layout_buttons()
 			b->set_measurements(0,0);
 			b->set_label(action.title());
 			b->set_image(action.image());
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 			// Revival (iOS, round 4): see the menus loop above -
 			// re-apply the theme location after calculate_size() so
 			// phone action buttons keep their theme-specified size.

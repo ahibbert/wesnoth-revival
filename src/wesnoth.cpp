@@ -1160,7 +1160,7 @@ int main(int argc, char** argv)
 	events::event_context global_context;
 
 	SDL_StartTextInput();
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 	// Revival (iOS): text input stays armed (text events and hardware keyboards unaffected), but the on-screen keyboard must never appear on its own — SDL_StartTextInput() shows it unconditionally and the engine calls it at startup and from IME reset paths (e.g. the window-close bounce for dialogs whose filter box holds keyboard focus, like recruit/recall). It is shown only when a text field is deliberately tapped (see text_box.cpp / floating_textbox.cpp).
 	SDL_SetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD, "0");
 #endif

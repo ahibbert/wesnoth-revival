@@ -54,7 +54,7 @@ namespace gui{
 		check_.reset(nullptr);
 		font::remove_floating_label(label_);
 		mode_ = TEXTBOX_NONE;
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 		// Revival (iOS): closing the chat box ends deliberate text entry and hides the keyboard.
 		SDL_StopTextInput();
 		SDL_SetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD, "0");
@@ -114,7 +114,7 @@ namespace gui{
 		const std::string& check_label, bool checked, game_display& gui)
 	{
 		close();
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 		// Revival (iOS): opening the chat box is deliberate text entry.
 		SDL_SetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD, "1");
 		SDL_StartTextInput();

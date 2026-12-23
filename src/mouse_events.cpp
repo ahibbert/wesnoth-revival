@@ -60,7 +60,7 @@ static lg::log_domain log_wml("wml");
 
 namespace events
 {
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 // Revival (iOS): pending tap-to-preview move state, used by
 // mouse_handler::touch_action(). Touch has no hover, so with the
 // touch_preview_confirm preference on (the default), a tap on a
@@ -112,7 +112,7 @@ mouse_handler::~mouse_handler()
 
 void mouse_handler::set_side(int side_number)
 {
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 	// Revival (iOS): a side change (new turn, new controller) ends
 	// any pending move preview.
 	revival_clear_touch_preview();
@@ -1075,14 +1075,14 @@ void mouse_handler::touch_action(const map_location touched_hex, bool browse)
 	unit_map::iterator unit = find_unit(touched_hex);
 
 	if (touched_hex.valid() && unit.valid() && !unit->get_hidden()) {
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 		// Revival (iOS): tapping a unit - selecting it, or attacking it
 		// with the selected unit - ends any pending move preview.
 		revival_clear_touch_preview();
 #endif
 		select_or_action(browse);
 	}
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 	else if(touched_hex.valid() && selected_hex_.valid() && find_unit(selected_hex_).valid()) {
 		// Revival (iOS): touch has no hover and no right button, so the
 		// tap is the only way to say "go there". Upstream's touch handler
@@ -1147,7 +1147,7 @@ void mouse_handler::touch_action(const map_location touched_hex, bool browse)
 	}
 #endif
 	else {
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 		revival_clear_touch_preview();
 #endif
 		deselect_hex();
@@ -1156,7 +1156,7 @@ void mouse_handler::touch_action(const map_location touched_hex, bool browse)
 
 bool mouse_handler::double_click_was_touch_confirm(int x, int y)
 {
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 	const map_location confirmed_hex = revival_touch_confirm_hex_;
 	const Uint32 confirmed_ticks = revival_touch_confirm_ticks_;
 	revival_touch_confirm_hex_ = map_location();
@@ -1178,7 +1178,7 @@ bool mouse_handler::double_click_was_touch_confirm(int x, int y)
 
 void mouse_handler::select_hex(const map_location& hex, const bool browse, const bool highlight, const bool fire_event)
 {
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 	// Revival (iOS): a pending move preview belongs to the unit that
 	// was selected when it was created; selecting anything else (a
 	// different unit, an empty hex, nothing) ends it. Reselecting
@@ -1620,7 +1620,7 @@ bool mouse_handler::unit_in_cycle(unit_map::const_iterator it)
 
 void mouse_handler::cycle_units(const bool browse, const bool reverse)
 {
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 	// Revival (iOS): cycling to another unit (the 'n' hotkey or the
 	// phone theme's Next Unit button) ends any pending move preview.
 	revival_clear_touch_preview();

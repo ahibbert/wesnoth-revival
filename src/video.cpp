@@ -77,7 +77,7 @@ rect input_area_ = {};
 namespace video
 {
 
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 namespace
 {
 void revival_diag(const std::string& line)
@@ -276,7 +276,7 @@ bool update_framebuffer()
 		scale = std::min(max_scale, preferences::pixel_scale());
 	}
 
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 	// Revival (iOS): on phone-sized screens (short side of the drawable
 	// <= 1400 px, the same test the zoom levels use), guarantee a pixel
 	// scale of at least 2 whenever the window can bear it, so the UI
@@ -321,7 +321,7 @@ bool update_framebuffer()
 	// Cache it for easy access
 	game_canvas_size_ = lsize;
 
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 	// Revival (iOS): one-line evidence of the effective render scale, so
 	// device logs show exactly what the UI scaling situation is.
 	static bool revival_scale_logged = false;
@@ -538,7 +538,7 @@ int get_pixel_scale()
 
 int safe_area_left()
 {
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 	// Revival (iOS): query the UIKit window's left safe-area inset
 	// (the Dynamic Island / sensor housing in landscape) and convert
 	// it from points to game-canvas (logical) pixels. Queried live
@@ -629,7 +629,7 @@ void render_screen()
 		return;
 	}
 
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 	static bool geo_verified = false;
 	static bool geo_rebuilt = false;
 	static unsigned last_fg = 0;

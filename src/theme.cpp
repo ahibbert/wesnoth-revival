@@ -662,7 +662,7 @@ bool theme::set_resolution(const SDL_Rect& screen)
 
 	add_object(cur_spec_width_, cur_spec_height_, *current);
 
-#ifdef TARGET_OS_IPHONE
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 	// Revival (iOS, round 4): on phone-sized screens the Dynamic
 	// Island / sensor housing intrudes into the left edge in
 	// landscape, and the top bar's menus and status items sit at
