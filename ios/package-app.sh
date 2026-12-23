@@ -12,7 +12,11 @@
 # pinned 1.18.8 tree, English only (no translation catalogues are
 # packaged, so the engine runs in English). The engine enumerates
 # campaigns from data/campaigns at runtime, so copying the whole
-# campaigns tree is sufficient. Test data and editor tools stay out.
+# campaigns tree is sufficient. Editor tools stay out. Test data
+# (data/test) IS packaged: unit-test mode (-u) sets the TEST define
+# and core data/_main.cfg then unconditionally includes {test/}, so
+# a bundle without it cannot load the game configuration at all in
+# that mode - the on-device squad-RPG harness runs that way.
 set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -37,8 +41,9 @@ chmod +x "$OUT/wesnoth"
 cp "$SCRIPT_DIR/Info.plist" "$OUT/Info.plist"
 
 # Game data: whole directories the engine expects, minus the parts
-# outside MVP scope (test data, editor tools, other campaigns).
-for d in core ai gui lua multiplayer schema themes languages modifications hardwired; do
+# outside MVP scope (editor tools). data/test is included so the
+# unit-test mode configuration load (data/_main.cfg {test/}) works.
+for d in core ai gui lua multiplayer schema themes languages modifications hardwired test; do
 	cp -R "$SRC_ROOT/data/$d" "$OUT/data/$d"
 done
 cp "$SRC_ROOT"/data/*.cfg "$SRC_ROOT"/data/*.txt "$OUT/data/"
