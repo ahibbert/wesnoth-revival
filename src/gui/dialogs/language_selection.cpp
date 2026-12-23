@@ -68,6 +68,9 @@ language_selection::language_selection()
 	// Markup needs to be enabled for the link to be highlighted
 	register_label("contrib_url", true, translations_wiki_url, true);
 	register_label("stats_url", true, translations_stats_url, true);
+#if defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+	register_label("translation_notice", true, _("This build uses English for the main game. The percentages show how much of the interface and help volunteers have translated for desktop. Some add-ons include their own translations. See the full statistics below."), false);
+#endif
 }
 
 void language_selection::shown_filter_callback()
