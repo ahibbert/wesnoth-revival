@@ -362,7 +362,11 @@ bool command_executor::do_execute_command(const hotkey::ui_command& cmd, bool pr
 			map_screenshot();
 			break;
 		case HOTKEY_QUIT_TO_DESKTOP:
+#if defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+			gui2::show_transient_message(_("How to Exit"), _("To leave Wesnoth, swipe up from the bottom of the screen or press the Home button. Save your game first to keep your progress."));
+#else
 			quit_confirmation::quit_to_desktop();
+#endif
 			break;
 		case HOTKEY_QUIT_GAME:
 			quit_confirmation::quit_to_title();

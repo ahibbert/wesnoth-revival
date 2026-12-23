@@ -40,6 +40,7 @@
 #include "gui/dialogs/preferences_dialog.hpp"
 #include "gui/dialogs/screenshot_notification.hpp"
 #include "gui/dialogs/simple_item_selector.hpp"
+#include "gui/dialogs/transient_message.hpp"
 #include "language.hpp"
 #include "log.hpp"
 #include "preferences/game.hpp"
@@ -356,9 +357,21 @@ void title_screen::init_callbacks()
 	//
 	// Quit
 	//
-	register_button(*this, "quit", hotkey::HOTKEY_QUIT_TO_DESKTOP, [this]() { set_retval(QUIT_GAME); });
+	register_button(*this, "quit", hotkey::HOTKEY_QUIT_TO_DESKTOP, [this]() {
+#if defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+		gui2::show_transient_message(_("How to Exit"), _("To leave Wesnoth, swipe up from the bottom of the screen or press the Home button. Save your game first to keep your progress."));
+#else
+		set_retval(QUIT_GAME);
+#endif
+	});
 	// A sanity check, exit immediately if the .cfg file didn't have a "quit" button.
+#if defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+	auto* quit_button = find_widget<button>(this, "quit", false, true);
+	quit_button->set_label(_("How to Exit"));
+	quit_button->set_tooltip(_("To leave Wesnoth, swipe up from the bottom of the screen or press the Home button."));
+#else
 	find_widget<button>(this, "quit", false, true);
+#endif
 
 	//
 	// Debug clock
@@ -529,6 +542,13 @@ void title_screen::button_callback_multiplayer()
 		}
 
 		const auto res = dlg.get_choice();
+
+#if defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+		if(res == decltype(dlg)::choice::HOST) {
+			gui2::show_transient_message(_("Host Networked Game"), _("This device cannot start a dedicated network server. Choose Local Game to share this device, or connect to a server running elsewhere."));
+			continue;
+		}
+#endif
 
 		if(res == decltype(dlg)::choice::HOST && preferences::mp_server_warning_disabled() < 2) {
 			if(!gui2::dialogs::mp_host_game_prompt::execute()) {

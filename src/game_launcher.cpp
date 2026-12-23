@@ -895,6 +895,12 @@ void game_launcher::start_wesnothd()
 
 bool game_launcher::play_multiplayer(mp_mode mode)
 {
+#if defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+	if(mode == mp_mode::HOST) {
+		gui2::show_transient_message(_("Host Networked Game"), _("This device cannot start a dedicated network server. Choose Local Game to share this device, or connect to a server running elsewhere."));
+		return false;
+	}
+#endif
 	try {
 		if(mode == mp_mode::HOST) {
 			try {
