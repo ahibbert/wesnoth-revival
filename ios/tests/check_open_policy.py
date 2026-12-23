@@ -20,7 +20,7 @@ namespace fs=std::filesystem;
 namespace game_config { std::string path; }
 namespace filesystem {
 struct other_version_dir {std::string version, path;};
-std::string base;
+bool invalid_folder=false; std::string base;
 std::string get_user_data_dir(){return base+"/Game";}
 std::string get_user_config_dir(){return get_user_data_dir();}
 std::string get_cache_dir(){return get_user_data_dir()+"/cache";}
@@ -28,29 +28,10 @@ std::string get_saves_dir(){return get_user_data_dir()+"/saves";}
 std::string get_logs_dir(){return get_user_data_dir()+"/logs";}
 std::string get_addons_dir(){return get_user_data_dir()+"/data/add-ons";}
 std::string get_screenshot_dir(){return get_user_data_dir()+"/screenshots";}
-std::vector<other_version_dir> find_other_version_saves_dirs(){return {{"1.16",base+"/Old/saves"}};}
+std::vector<other_version_dir> find_other_version_saves_dirs(){if(invalid_folder)return {{"1.16",base+char(0xff)}}; return {{"1.16",base+"/Old/saves"}};}
 }
 '''
-if "// BEGIN OPENER POLICY" in source:
-    policy=source.split("// BEGIN OPENER POLICY",1)[1].split("// END OPENER POLICY",1)[0]
-else:
-    # Stage 13b baseline. Isolate exactly the pure decisions from UIKit presentation.
-    policy=source[source.index("NSString* string_from_utf8"):source.index("UIViewController* active_controller")]
-    policy+=source[source.index("bool is_save_root"):source.index("void show_file_options")]
-    policy+=source[source.rindex("bool path_is_allowed"):source.index("void show_directory")]
-    policy+=r'''
-bool direct_file(NSString* requested) {
-    NSString* root=nil;
-    return path_is_allowed(requested, &root) && is_exportable_file(root,requested);
-}
-bool exact_root(NSString* requested) {
-    NSString* root=nil;
-    return path_is_allowed(requested,&root) && [root isEqualToString:requested];
-}
-'''
-    parts=source.split("bool open_web_url(",1)[1]
-    policy+='\nbool valid_web(const std::string& url){'+parts[parts.index('NSString* value ='):parts.index('if(!controller')]+ 'return !('+parts.split('if(!parts || ',1)[1].split(') {',1)[0]+') && parts.URL != nil;}\n'
-    policy+='\nbool visible_name(NSString* name){return !forbidden_component(name);}\n'
+policy=source.split("// BEGIN OPENER POLICY",1)[1].split("// END OPENER POLICY",1)[0]
 tests=r'''
 int main(int argc,char** argv) { @autoreleasepool {
   filesystem::base=argv[1]; game_config::path=filesystem::base+"/App";
@@ -68,6 +49,9 @@ int main(int argc,char** argv) { @autoreleasepool {
   NSString* gone=[NSString stringWithUTF8String:(filesystem::base+"/Game/gone").c_str()];
   NSString* existing=[NSString stringWithUTF8String:(filesystem::base+"/Game/preferences").c_str()];
   check(policy_root_for(existing,@[gone])==nil,"disappeared root is ineligible");
+  NSString* replaced=[NSString stringWithUTF8String:(filesystem::base+"/replaced").c_str()];
+  check(policy_root_for(existing,@[replaced])==nil,"original root cannot redirect to another folder");
+  check(!direct("/Old/saves/late.gz"),"linked version save not exportable");
   check(!valid_web(std::string("https://example.invalid/")+char(0xff)),"invalid UTF-8");
   check(!valid_web("https://@example.invalid/"),"no empty credentials");
   check(!visible_name(@"credentials-aes"),"private credentials");
@@ -85,6 +69,9 @@ int main(int argc,char** argv) { @autoreleasepool {
   check(!valid_web("https://name:password@example.invalid/"),"no credentials");
   check(!valid_web("https://example.invalid/a\nb"),"no embedded control");
   check(!valid_web(std::string("https://example.invalid/")+char(0)+"trailing"),"no embedded NUL");
+  filesystem::invalid_folder=true;
+  @try { check(direct("/Game/screenshots/map.png"),"unreadable old folder cannot hide a screenshot"); }
+  @catch (NSException* exception) { check(false,"invalid folder caused a Foundation exception"); }
   std::cout<<checks<<" checks, "<<failures<<" failures"<<std::endl;return failures?1:0;
 }}
 '''
@@ -95,6 +82,8 @@ with tempfile.TemporaryDirectory() as tmp:
     for name in ['Game/screenshots/map.png','Game/logs/wesnoth.log','Game/preferences','Game/saves/Turn 1','Old/saves/Scenario.gz','Game/saves/Autosave.gz.revival-tmp']:
         (root/name).write_bytes(b'disposable')
     (root/'Game/screenshots/alias.png').symlink_to(root/'Game/preferences')
+    (root/'replaced').symlink_to(root/'Game',target_is_directory=True)
+    (root/'Old/saves/late.gz').symlink_to(root/'Old/saves/Scenario.gz')
     (root/'probe.mm').write_text(prefix+policy+tests)
     subprocess.run(['xcrun','clang++','-std=c++17','-fobjc-arc','-framework','Foundation',str(root/'probe.mm'),'-o',str(root/'probe')],check=True)
     raise SystemExit(subprocess.run([str(root/'probe'),str(root)],timeout=12).returncode)

@@ -68,19 +68,25 @@ bool visible_name(NSString* name)
 
 NSArray<NSString*>* policy_roots()
 {
-	NSMutableArray<NSString*>* roots = [NSMutableArray array];
 	const std::vector<std::string> paths = {filesystem::get_saves_dir(), filesystem::get_screenshot_dir(), filesystem::get_cache_dir(), filesystem::get_logs_dir(), filesystem::get_user_config_dir(), filesystem::get_addons_dir(), game_config::path};
-	for(const auto& path : paths) {
-		const std::string canonical = policy_canonical(string_from_utf8(path));
-		if(!canonical.empty()) {
-			[roots addObject:string_from_utf8(canonical)];
-		}
-	}
+	std::vector<std::string> requested_roots = paths;
 	for(const auto& version : filesystem::find_other_version_saves_dirs()) {
-		const std::string canonical = policy_canonical(string_from_utf8(version.path));
-		if(!canonical.empty()) {
-			[roots addObject:string_from_utf8(canonical)];
-		}
+		requested_roots.push_back(version.path);
+	}
+	NSMutableArray<NSString*>* roots = [NSMutableArray array];
+	for(const auto& path : requested_roots) {
+		NSString* candidate = string_from_utf8(path);
+		if(!candidate || !candidate.isAbsolutePath || ![candidate hasPrefix:@"/"]) continue;
+		NSURL* url = [NSURL fileURLWithPath:candidate];
+		NSNumber* is_link = nil;
+		[url getResourceValue:&is_link forKey:NSURLIsSymbolicLinkKey error:nil];
+		NSFileManager* manager = [NSFileManager defaultManager];
+		NSDictionary* attrs = [manager attributesOfItemAtPath:candidate error:nil];
+		if(is_link.boolValue || !attrs || ![attrs.fileType isEqualToString:NSFileTypeDirectory] || ![manager isReadableFileAtPath:candidate]) continue;
+		const std::string canonical = policy_canonical(candidate);
+		if(canonical.empty() || canonical.front() != '/' || canonical == "/") continue;
+		NSString* canonical_string = string_from_utf8(canonical);
+		if(canonical_string) [roots addObject:canonical_string];
 	}
 	[roots sortUsingComparator:^NSComparisonResult(NSString* a, NSString* b) {
 		if(a.length > b.length) return NSOrderedAscending;
@@ -100,7 +106,9 @@ NSString* policy_root_for(NSString* path, NSArray<NSString*>* roots)
 	if(resolved.empty()) return nil;
 	for(NSString* candidate in roots) {
 		const std::string root=policy_canonical(candidate);
-		if(!root.empty() && policy_within(resolved, root)) return candidate;
+		const char* original = candidate.UTF8String;
+		if(root.empty() || root.front() != '/' || root == "/" || !original || root != original) continue;
+		if(policy_within(resolved, root)) return candidate;
 	}
 	return nil;
 }
