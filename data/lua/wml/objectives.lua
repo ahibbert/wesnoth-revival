@@ -12,8 +12,13 @@ local scenario_objectives = {}
 
 function wesnoth.persistent_tags.objectives.write(add)
 	for i,v in pairs(scenario_objectives) do
-		v.side = i
-		add(v)
+		-- Deferred save conversion can retain table references, so give each side its own outer table.
+		local saved = {}
+		for k, value in pairs(v) do
+			saved[k] = value
+		end
+		saved.side = i
+		add(saved)
 	end
 end
 
