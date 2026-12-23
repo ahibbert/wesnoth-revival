@@ -18,7 +18,13 @@
 #include "log.hpp"
 #include "serialization/unicode.hpp"
 
-#if defined(_X11) || defined(__APPLE__)
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
+
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+#include "revival_ios.hpp"
+#elif defined(_X11) || (defined(__APPLE__) && !TARGET_OS_IPHONE)
 
 #include <thread>
 
@@ -46,9 +52,14 @@ namespace desktop {
 
 bool open_object([[maybe_unused]] const std::string& path_or_url)
 {
+#if !(defined(__APPLE__) && TARGET_OS_IPHONE)
 	LOG_DU << "open_object(): requested object: " << path_or_url;
+#endif
 
-#if defined(_X11) || defined(__APPLE__)
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+	return revival_ios::open_web_url(path_or_url);
+
+#elif defined(_X11) || (defined(__APPLE__) && !TARGET_OS_IPHONE)
 
 #ifndef __APPLE__
 	LOG_DU << "open_object(): on X11, will use xdg-open";
@@ -92,6 +103,15 @@ bool open_object([[maybe_unused]] const std::string& path_or_url)
 	ERR_DU << "open_object(): unsupported platform";
 	return false;
 
+#endif
+}
+
+bool open_local_object(const std::string& path)
+{
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+	return revival_ios::open_local_object(path);
+#else
+	return open_object(path);
 #endif
 }
 

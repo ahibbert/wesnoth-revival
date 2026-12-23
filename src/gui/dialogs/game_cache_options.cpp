@@ -116,7 +116,7 @@ void game_cache_options::copy_to_clipboard_callback()
 
 void game_cache_options::browse_cache_callback()
 {
-	desktop::open_object(cache_path_);
+	desktop::open_local_object(cache_path_);
 }
 
 void game_cache_options::clean_cache_callback()

@@ -122,6 +122,11 @@ if(APPLE)
 	)
 endif()
 
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+	set(wesnoth_sources ${wesnoth_sources} revival_open_ios.mm)
+	set_source_files_properties(revival_open_ios.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
+endif()
+
 # For libdbus (essentially just for linux), this file needs to be linked, as its header is included #ifdef HAVE_LIBDBUS
 if(LIBDBUS_FOUND)
 	set(wesnoth_game_sources ${wesnoth_game_sources} desktop/dbus_features.cpp)

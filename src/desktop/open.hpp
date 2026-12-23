@@ -50,6 +50,9 @@ namespace desktop {
  */
 bool open_object(const std::string& path_or_url);
 
+/** Opens a local file or directory with the platform's designated handler. */
+bool open_local_object(const std::string& path);
+
 /** Returns whether open_object() is supported/implemented for the current platform. */
 constexpr bool open_object_is_supported()
 {

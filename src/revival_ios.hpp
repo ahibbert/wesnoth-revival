@@ -29,6 +29,11 @@
 namespace revival_ios
 {
 
+/** Open a web URL through the native iOS application handler. */
+bool open_web_url(const std::string& url);
+/** Open a local file or directory through the native iOS application handler. */
+bool open_local_object(const std::string& path);
+
 /** Set by the SDL event watch when iOS is about to background the app;
  *  consumed by play_controller, which writes the suspend save. */
 extern revival_lifecycle::state lifecycle;

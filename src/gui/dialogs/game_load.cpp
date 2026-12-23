@@ -474,7 +474,7 @@ void game_load::evaluate_summary_string(std::stringstream& str, const config& cf
 }
 void game_load::browse_button_callback()
 {
-	desktop::open_object(save_index_manager_->dir());
+	desktop::open_local_object(save_index_manager_->dir());
 }
 
 void game_load::delete_button_callback()

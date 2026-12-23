@@ -235,7 +235,7 @@ void game_version::tab_switch_callback()
 
 void game_version::browse_directory_callback(const std::string& path)
 {
-	desktop::open_object(path);
+	desktop::open_local_object(path);
 }
 
 void game_version::run_migrator()
