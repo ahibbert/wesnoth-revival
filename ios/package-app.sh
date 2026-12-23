@@ -17,8 +17,13 @@ set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 SRC_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
-BUILD_DIR=${1:-"$SRC_ROOT/build-ios"}
-OUT=${2:-"$SRC_ROOT/dist/Wesnoth.app"}
+# Revival round 10: the build tree and the dist bundle live at the
+# work-root (one level above this repo), which is where
+# sign-and-install.sh and package-store-ipa.sh look for them. The
+# old defaults pointed inside the repo, where a stale duplicate
+# bundle silently shadowed the real one in round 9.
+BUILD_DIR=${1:-"$SRC_ROOT/../build-ios"}
+OUT=${2:-"$SRC_ROOT/../dist/Wesnoth.app"}
 BIN="$BUILD_DIR/wesnoth.app/wesnoth"
 
 [ -x "$BIN" ] || { echo "error: built executable not found at $BIN" >&2; exit 1; }

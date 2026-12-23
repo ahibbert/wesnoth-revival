@@ -188,14 +188,22 @@ sub(r'items=endturn\n            ref=sidebar-panel\n            rect="-198,-68,\
 # (30 px) cannot hold "100%" on one line - the value wrapped and
 # crowded the level text beside it. Widen both; the pair stacks
 # downward from the HP/XP/MP rows, so nothing else moves.
+# Round 10: inset deepened to -22 and the defense value widened
+# to 54 px - emulator text metrics on the bundled Lato show the
+# worst-case defense string " 100%" otherwise ending ~6 px from
+# the sidebar art's tile seam (device x ~1373), which reads as
+# clipped. (Pixel measurement of the round-9 screenshot also
+# showed the -19 inset had never taken effect on the phone -
+# an install-side failure, not a data one; the values in this
+# file were verified byte-identical in the round-9 package.)
 # Round 9: the pair is also inset 20 px left (x1 +1 -> -19 relative
 # to the MP label): its right edge otherwise lands exactly on the
 # sidebar art's inner frame line, which reads as clipping. The
 # defense value hangs off the label, so it follows automatically.
 sub(r'text= _ "def"\n            rect="\+1,=,\+25,\+14"',
-    'text= _ "def"\n            rect="-19,=,+32,+14"', count=1)
+    'text= _ "def"\n            rect="-22,=,+32,+14"', count=1)
 sub(r'id=unit-defense\n                font_size=\{DEFAULT_FONT_TINY\}\n                rect="=-5,\+0,\+30,\+14"',
-    'id=unit-defense\n                font_size={DEFAULT_FONT_TINY}\n                rect="=-5,+0,+48,+14"', count=1)
+    'id=unit-defense\n                font_size={DEFAULT_FONT_TINY}\n                rect="=-5,+0,+54,+14"', count=1)
 
 # --- The 1024x600 partial resolution -----------------------------------
 # This is the resolution every landscape iPhone actually selects
@@ -237,9 +245,16 @@ bsub("id=unit-description\n            font_size={DEFAULT_FONT_SMALL}",
 # script the partial's font renames have already run, so the rows
 # read {DEFAULT_FONT_TINY}.)
 bsub('id=label-def\n            font_size={DEFAULT_FONT_TINY}\n            rect="+1,=,+25,+14"',
-     'id=label-def\n            font_size={DEFAULT_FONT_TINY}\n            rect="-19,=,+32,+14"')
+     'id=label-def\n            font_size={DEFAULT_FONT_TINY}\n            rect="-22,=,+32,+14"')
 bsub('id=unit-defense\n            font_size={DEFAULT_FONT_TINY}\n            rect="=-5,+0,+30,+14"',
-     'id=unit-defense\n            font_size={DEFAULT_FONT_TINY}\n            rect="=-5,+0,+48,+14"')
+     'id=unit-defense\n            font_size={DEFAULT_FONT_TINY}\n            rect="=-5,+0,+54,+14"')
+
+# Round 10: the 1024x600 partial pins the XP value's right edge
+# to the XP label's (rect "=,+0,=,+14" = 65 px wide), but the
+# worst-case XP string " 100/100" measures 67 px at the phone
+# TINY size and would ellipsise. Give the value its own width.
+bsub('id=unit-xp\n            font_size={DEFAULT_FONT_TINY}\n            rect="=,+0,=,+14"',
+     'id=unit-xp\n            font_size={DEFAULT_FONT_TINY}\n            rect="=,+0,+84,+14"')
 
 # Minimap toggles (partial): [remove] the six buttons and give their
 # column to the minimap - its left edge moves from +43 (past the
