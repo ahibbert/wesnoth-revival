@@ -236,8 +236,8 @@ void mp_game_settings::update_addon_requirements(const config & cfg) {
 		if(new_data.required) {
 			addon.required = true;
 
-			// if the existing entry for the add-on didn't have a min_version or had a lower min_version, update it to this min_version
-			if (!addon.min_version || *new_data.min_version > *addon.min_version) {
+			// An absent incoming minimum is unknown and must not erase or compare against a known requirement.
+			if (new_data.min_version && (!addon.min_version || *new_data.min_version > *addon.min_version)) {
 				addon.min_version = new_data.min_version;
 			}
 		}

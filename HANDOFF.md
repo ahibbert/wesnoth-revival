@@ -55,9 +55,15 @@ The focused native test failed 24 checks before and passed afterwards. Repeating
 
 The observer outputs also differed in unit facing. No full save-equivalence claim is made. See `logs/ios-review-20261224/content57` and `boundary57{old,new,legacy,recall,reload}.json`. The focused test is `ios/tests/revival_addon_content_test.cpp`, linked against the game libraries with optional isolated gzip fixtures.
 
+## Required add-on versions · 24 December 2026
+
+A second required entry could omit both version fields and trigger a read of an empty optional when a minimum was already known. The merger now retains that minimum and still promotes the add-on to required. A supplied version remains the fallback when the minimum is missing.
+
+A private checked build substituted the throwing accessor for the single incoming optional read. The baseline raised the expected exception. Both the checked build and the normal production code passed the expanded native regression after the guard, including serialization, repeated unknowns, fallback, a lower minimum, an optional higher minimum and the two campaign fixtures. The changed object compiled for arm64 iOS 17. See `logs/ios-review-20261224/content58`. A fresh device link is pending.
+
 ## Plan and next work
 
-1. Check required add-on metadata with an absent version before returning to NPC facing and objectives. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
+1. Distinguish newly generated NPC facing from snapshot reload changes and trace the five objective differences. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the 35 round-trip differences. Check the Recall dialog through the normal interface.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.

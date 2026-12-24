@@ -66,8 +66,52 @@ static void check_expansion(config saved)
 	}
 }
 
+static void check_versions()
+{
+	config bare;
+	bare["id"] = "mainline";
+	bare["required"] = true;
+	auto known = bare;
+	known["min_version"] = "1.16.0";
+
+	mp_game_settings settings;
+	settings.update_addon_requirements(known);
+	settings.update_addon_requirements(bare);
+	const config saved = settings.to_config();
+	const auto& addon = saved.child_or_empty("addon");
+	expect(addon["required"].to_bool(), "missing versions retain required status");
+	expect(addon["min_version"].str() == "1.16.0", "missing versions retain the known minimum");
+	expect(addon["version"].empty(), "do not invent an installed version");
+	mp_game_settings reloaded(saved);
+	reloaded.update_addon_requirements(bare);
+	expect(reloaded.to_config().child_or_empty("addon")["min_version"].str() == "1.16.0", "retain minimum after reload");
+
+	mp_game_settings unknown;
+	unknown.update_addon_requirements(bare);
+	unknown.update_addon_requirements(bare);
+	expect(!unknown.addons.at("mainline").min_version, "unknown minimum stays unset");
+	unknown.update_addon_requirements(known);
+	known["min_version"] = "1.14.0";
+	unknown.update_addon_requirements(known);
+	known["required"] = false;
+	known["min_version"] = "1.20.0";
+	unknown.update_addon_requirements(known);
+	const config merged = unknown.to_config();
+	expect(merged.child_or_empty("addon")["min_version"].str() == "1.16.0", "ignore lower and optional minima");
+
+	mp_game_settings fallback;
+	auto versioned = requirement(campaign);
+	fallback.update_addon_requirements(versioned);
+	versioned["required"] = true;
+	fallback.update_addon_requirements(versioned);
+	const config result = fallback.to_config();
+	expect(result.child_or_empty("addon")["min_version"].str() == "1.18.8", "fall back to the supplied version");
+	expect(result.child_or_empty("addon")["required"].to_bool(), "upgrade optional to required");
+}
+
 int main(int argc, char** argv)
 {
+	check_versions();
 	config initial;
 	initial.add_child("addon", requirement(campaign));
 	check_expansion(initial);
