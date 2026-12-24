@@ -61,9 +61,17 @@ A second required entry could omit both version fields and trigger a read of an 
 
 A private checked build substituted the throwing accessor for the single incoming optional read. The baseline raised the expected exception. Both the checked build and the normal production code passed the expanded native regression after the guard, including serialization, repeated unknowns, fallback, a lower minimum, an optional higher minimum and the two campaign fixtures. The changed object compiled for arm64 iOS 17. See `logs/ios-review-20261224/content58`. A fresh device link is pending.
 
+## The Chase reload comparison · 24 December 2026
+
+Three isolated starts of the same carryover save with the same Mac observer differed by six and five unit directions from the first run. All used the same game seed and 110 calls. A fresh process loading the first full snapshot preserved every direction, unit identity and objective across 18 replay-start and 17 snapshot units. The previously recalled save showed the same stability. Missing facing calls the process generator directly in `src/units/unit.cpp`. The deterministic game context replaces a different pointer. Leave that rule intact.
+
+The historical 35 differences compared a campaign transition with a rebuilt scenario start. The four descriptor differences have a regression fix. Ten facing differences concern newly created units. Five objective differences concern generic defaults on three replay sides and two AI snapshot sides. The authored human objectives survived. `playcampaign.cpp` runs the connection setup on transition and `scenariostart_savegame` omits the starting position. A later rebuild can skip the default inserted by `mp::initial_level_config`. Check the objective display during play and replay. The 14 faction and player fields and two child-order changes still need review.
+
+A separate full snapshot reload lost all three AI IDs, descriptions and ranks, and blanked three replay log IDs. No AI behaviour change has been established. See `logs/ios-review-20261224/facing59`, observer reports `facing59{a,b,c,reload}.json` and the earlier recall pair. The Mac observer linked the updated settings object with private host inputs. It is not the iOS binary.
+
 ## Plan and next work
 
-1. Distinguish newly generated NPC facing from snapshot reload changes and trace the five objective differences. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
+1. Investigate AI identity loss on snapshot reload without changing the configured AI. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the 35 round-trip differences. Check the Recall dialog through the normal interface.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
