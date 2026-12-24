@@ -8,7 +8,7 @@
 
 Prepare an iPhone and iPad candidate for owner acceptance. Keep Wesnoth’s rules, art, campaigns, save compatibility, credits, unofficial status and free distribution. Preserve tap preview and confirmation, instant move, zoom and live resume.
 
-## Current milestone · 24 December 2026
+## Reviewed implementation · 24 December 2026
 
 The 31 reviewed commits through `4ecdf5897e5` descend from `1d6ad99bdb`. The canonical tree now contains the reviewed implementation. The review covered compressed recovery, stale and incomplete save metadata, lifecycle handling, short-screen controls, the tutorial, local file handling, build reproducibility and packaging. The headless `-u` guard in `src/theme.cpp` and round-10 work-root defaults for `build-ios` and `dist/Wesnoth.app` must stay intact.
 
@@ -18,18 +18,27 @@ A controlled victory in A Tale of Two Brothers reached The Chase with 305 gold a
 
 In the canonical checkout, both `python3 -B ios/tests/check_package_safety.py` and `python3 -B ios/tests/check_recovery_integration.py` passed. The `video::has_window()` check matches the original guard exactly. The surrounding Apple-specific block now also checks the macro value. The package fixture verified the default work-root destination.
 
+## Latest evidence · 24 December 2026
+
+A private Mac observer exercised the same synced recall command as the player menu. The unchanged control started The Chase on turn 1 with 305 gold. Arvith recalled Brent from (9, 50) to a legal castle hex (8, 50). The save and the fresh-process reload both had 285 gold, one recall command, and one Brent with the original identity, Spearman type, loyal and quick traits, 34 HP, 7 XP, no remaining movement and no attacks. The reload used the earlier binary without the action hook. This covers the engine action and persistence. The Recall dialog, touch selection and ordinary campaign combat still need playtesting.
+
+Use `ios/tests/check_recall_roundtrip.py` with three isolated saves taken before a recall, immediately after and after a fresh reload. Run the script with `--help` for the file order and unit selector. Keep saves and test-only instrumentation out of the shipped app.
+
 ## Plan and next work
 
-1. Exercise one real synced recall, verify its cost and unit identity, then reload without repeating the action. Check unavailable content and the effects of the round-trip differences.
-2. Continue both tutorial routes and the short and long campaign checks. Inspect the remaining phone sidebar clipping and tablet controls in both orientations.
-3. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
+1. Fix the short phone sidebar at both text sizes. Keep essential unit values visible and make full weapon information reachable by touch. Check actual renders before choosing the final layout. Recheck both tutorial parts and the tablet controls.
+2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
+3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the 35 round-trip differences. Check the Recall dialog through the normal interface.
+4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
 
 ## Blockers and decisions
 
-Hold for device testing and owner acceptance. Simulator discovery previously timed out. Aydin’s decisions on sidebar layout, online play, cloud, downloads and the editor are pending. Do not install over an owner app, interrupt live play or submit a release. The switcher-only iPad issue remains parked. The separate squad add-on stays local and outside this work.
+Hold for qualification. The five scope decisions are settled in the note below. Simulator discovery previously timed out. Device access and owner approval for feel and readability are outstanding. Do not install over an owner app, interrupt live play or submit a release. The switcher-only iPad issue remains parked. The separate squad add-on stays local and outside this work.
 
 ## Coordination
 
 Re-read this file and Git history before starting. Use one writer in this tree and integrate incoming commits without rewriting history. Use a login shell and direct Codex sessions under Aydin’s 23 December Wesnoth ruling. Keep private test profiles, saves and raw logs outside Git. Commit the handoff with each milestone and push the current branch through the established GUI route.
 
 ## Notes from Claude
+
+Owner rulings (Aydin, 24 Dec): proceed with ALL five parked areas in scope for the revision — sidebar layout, online play, cloud, downloads, and the editor; none are dropped. Where a genuine either/or fork remains inside one of those areas, choose the option that best serves touch-first play, record the choice here, and keep moving rather than stalling for another ruling.
