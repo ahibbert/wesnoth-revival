@@ -22,9 +22,11 @@ fixture = r'''
 #include <algorithm>
 #include <iostream>
 #include <string>
+#include <vector>
 using color_t=int;
 struct SDL_Rect { int x,y,w,h; };
 using rect=SDL_Rect;
+namespace sdl {constexpr rect empty_rect{};}
 struct texture {
     bool live = true;
     operator bool() const {return live;}
@@ -39,8 +41,13 @@ namespace font {
 constexpr int BUTTON_COLOR=1, GRAY_COLOR=2;
 int tx,ty;
 SDL_Rect clip;
-SDL_Rect pango_draw_text(bool paint,SDL_Rect r,int,int,const std::string&,int x,int y){
-    if(paint){clip=r;tx=x;ty=y;}return r;
+struct call {std::string text; int x,y,w,h;};
+std::vector<call> painted;
+SDL_Rect pango_draw_text(bool paint,SDL_Rect r,int,int,const std::string& text,int x,int y){
+    // Natural Pango dimensions recorded by the Mac HUD32 probe at 150%.
+    int width=text=="End Scenario"?120:text=="Scenario"?79:text=="End"?36:0;
+    if(paint){clip=r;tx=x;ty=y;painted.push_back({text,x,y,width,26});}
+    return {x,y,width,26};
 }
 }
 struct button {
@@ -80,6 +87,27 @@ int main(){
            (phone&&(font::tx<font::clip.x||font::tx+tw>font::clip.x+font::clip.w))){
             if(failed++<4)std::cout<<"FAIL "<<name<<" width="<<w<<" center error="<<cx-expected<<"\n";
         }
+    }
+    for(int w:{112,192}) for(bool enabled:{true,false})
+    for(auto state:{button::NORMAL,button::PRESSED,button::TOUCHED_NORMAL}) {
+        button b;
+        b.identity="button-endturn";b.state_=state;b.enabled_=enabled;
+        b.loc={1170-w-6,472,w,62};b.textRect_={0,0,120,26};
+        b.label_text_="End Scenario";
+        auto& calls=font::painted;calls.clear();draw::art={};b.draw_contents();
+        const int offset=state==button::PRESSED?1:0;
+        const bool wrap=TARGET_OS_IPHONE&&w==112;
+        bool ok=wrap?(calls.size()==2&&calls[0].text=="End"&&calls[1].text=="Scenario"
+            &&calls[0].y+calls[0].h<=calls[1].y
+            &&calls[0].y==b.loc.y+(b.loc.h-52)/2+offset&&calls[1].y==calls[0].y+26)
+            :(calls.size()==1&&calls[0].text==b.label_text_);
+        ok=ok&&draw::art.x==b.loc.x&&draw::art.y==b.loc.y&&draw::art.w==w&&draw::art.h==b.loc.h;
+        if(TARGET_OS_IPHONE)for(const auto& line:calls){
+            ok=ok&&line.x+line.w/2==b.loc.x+w/2+offset&&line.x>=b.loc.x&&line.x+line.w<=b.loc.x+w
+                &&line.y>=b.loc.y&&line.y+line.h<=b.loc.y+b.loc.h;
+        }
+        ++checks;
+        if(!ok){++failed;std::cout<<"FAIL End Scenario width="<<w<<" draws="<<calls.size()<<"\n";}
     }
     std::cout<<"TARGET_OS_IPHONE="<<TARGET_OS_IPHONE<<" checks="<<checks<<" failures="<<failed<<"\n";
     return failed!=0;

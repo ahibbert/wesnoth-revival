@@ -313,29 +313,34 @@ void button::draw_contents()
 	SDL_Rect loc = location();
 	SDL_Rect clipArea = loc;
 	const int texty = loc.y + loc.h / 2 - textRect_.h / 2 + offset;
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+	const bool phone_action = type_ == TYPE_PRESS && loc.h > image.h()
+		&& (id() == "button-nextunit" || id() == "button-endturn");
+#endif
 	int textx;
 
 	if (type_ != TYPE_CHECK && type_ != TYPE_RADIO && type_ != TYPE_IMAGE) {
 #if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
-		if(type_ == TYPE_PRESS && loc.h > image.h()
-			&& (id() == "button-nextunit" || id() == "button-endturn")) {
-			const int label_width = std::min(textRect_.w, clipArea.w - 2 * offset);
+		if(phone_action) {
+			const int inner_width = clipArea.w - 2 * offset;
+			const int label_width = std::min(textRect_.w, inner_width);
 			textx = loc.x + loc.w / 2 - label_width / 2 + offset;
-		} else
-#endif
+		} else {
+			textx = loc.x + image.w() / 2 - textRect_.w / 2 + offset;
+		}
+#else
 		textx = loc.x + image.w() / 2 - textRect_.w / 2 + offset;
+#endif
 	} else {
 		clipArea.w += image.w() + checkbox_horizontal_padding_;
 		textx = loc.x + image.w() + checkbox_horizontal_padding_ / 2;
 	}
 
 	color_t button_color = font::BUTTON_COLOR;
-
 	if (!enabled()) {
 		if (state_ == PRESSED || state_ == PRESSED_ACTIVE)
 			image = pressedDisabledImage_;
 		else image = disabledImage_;
-
 		button_color = font::GRAY_COLOR;
 	}
 
@@ -378,6 +383,29 @@ void button::draw_contents()
 		clipArea.y += offset;
 		clipArea.w -= 2*offset;
 		clipArea.h -= 2*offset;
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+		if(phone_action && textRect_.w > clipArea.w) {
+			const std::size_t space = label_text_.find(' ');
+			if(space != std::string::npos && space != 0 && space + 1 < label_text_.size()
+				&& label_text_.find(' ', space + 1) == std::string::npos) {
+				const std::string first_line = label_text_.substr(0, space);
+				const std::string second_line = label_text_.substr(space + 1);
+				const rect first_size = font::pango_draw_text(false, sdl::empty_rect, font_size_, button_color,
+					first_line, 0, 0);
+				const rect second_size = font::pango_draw_text(false, sdl::empty_rect, font_size_, button_color,
+					second_line, 0, 0);
+				const int block_height = first_size.h + second_size.h;
+				if(first_size.w <= clipArea.w && second_size.w <= clipArea.w && block_height <= clipArea.h) {
+					const int first_y = loc.y + (loc.h - block_height) / 2 + offset;
+					font::pango_draw_text(true, clipArea, font_size_, button_color, first_line,
+						loc.x + loc.w / 2 - first_size.w / 2 + offset, first_y);
+					font::pango_draw_text(true, clipArea, font_size_, button_color, second_line,
+						loc.x + loc.w / 2 - second_size.w / 2 + offset, first_y + first_size.h);
+					return;
+				}
+			}
+		}
+#endif
 		font::pango_draw_text(true, clipArea, font_size_, button_color, label_text_, textx, texty);
 	}
 }
