@@ -12,12 +12,12 @@ Prepare an iPhone and iPad candidate for owner acceptance. Keep Wesnoth’s rule
 
 **Hold for qualification.** [The release checklist](ios/QUALIFICATION.md) tracks all 30 assessment items and the remaining work. Earlier observations apply only to the paths and builds tested. Device installs, capability changes and submission require separate authority.
 
-The latest unsigned **1.18.8 (4)** device build is from `3449cff9802`. All 598 Release steps passed. UUID `A353E5E5-5780-396B-A60D-883FCC5702D1`, executable SHA-256 `d8dc0c4ada23ed473a1b349426acf7c359a8cd9f4dff8cd82fe77c83e478b5dd`. The bundle declares iOS 17.0, both device families and both landscape orientations. No device run or simulator launch has been established.
+The latest unsigned **1.18.8 (4)** device build is from `e05bda8ec9b`. All 598 Release steps passed. UUID `490BDB48-018C-391F-9055-D30B6DB64674`, executable SHA-256 `3bc4c6750e4bdfcfb6d8929269b9f84cb1f07901b2567efdbbab8c8705f54365`. The bundle declares iOS 17.0, both device families and both landscape orientations. No device run or simulator launch has been established.
 
-- The new build uses the same 79 checked libraries as the previous build. All 3,822 release objects target arm64 iOS 17.0. The executable is the only change across 20,677 bundle files. The 20,671 runtime resources have digest `db9cd00c9620fa9c510959c9ca54950ea93e0fc1aef62444cb44cba2f49d3bd9`.
+- The new build includes all three save fixes and uses the same 79 checked libraries as the previous build. All 3,822 release objects target arm64 iOS 17.0. The executable is the only change across 20,677 bundle files compared with the build from `3449cff9802`. The 20,671 runtime resources have digest `db9cd00c9620fa9c510959c9ca54950ea93e0fc1aef62444cb44cba2f49d3bd9`.
 - The revised iOS screen-scale call preserves UIKit’s floating-point result. Both iOS SDKs failed the warning check before the fix. Device, simulator and Mac checks passed afterwards. The actual Release object matches the independently checked arm64 instructions. Verify the displayed DPI on hardware. Screen enumeration remains deprecated.
 - The compiled iCloud directory getter returns an empty string. The download function returns immediately. The opt-in feedback call now links to UIKit. Physical feedback remains unverified. The signing documentation now separates profile keys from actual transfers.
-- Private evidence is under `logs/ios-review-20261224`. See `native52/device56` for the build, `package-audit.json`, `floor-linked.json` and `scale.disasm`. See `native53` for the failing and passing scale checks. The older work-root builds and defaults remain unchanged.
+- Private evidence is under `logs/ios-review-20261224`. See `native52/device60` for the build, `package-audit.json`, `floor-linked.json` and `scale.disasm`. See `native53` for the failing and passing scale checks. The older work-root builds and defaults remain unchanged.
 
 ## Completed work and limits
 
@@ -49,7 +49,7 @@ The original field tap, field layout, chat open and chat move cases all passed a
 
 ## Campaign content descriptors · 24 December 2026
 
-The prior Two Brothers boundary comparison included three duplicate content rows and the resulting list length change. The revised reader and requirement merger preserve the first occurrence of each exact ID, name and type within one add-on. Distinct entries keep their order. The last unsigned package above predates this fix.
+The prior Two Brothers boundary comparison included three duplicate content rows and the resulting list length change. The revised reader and requirement merger preserve the first occurrence of each exact ID, name and type within one add-on. Distinct entries keep their order. The current unsigned package includes this fix.
 
 The focused native test failed 24 checks before and passed afterwards. Repeating the three requirement updates four times grew the original list to 15 and the duplicate fixture to 18. Both stay at three after the change. Two isolated Mac observers linked the old or new settings object against the same host inputs. The original scenario transition wrote six entries. The revised transition and a fresh load of the older six-entry save each wrote three. The original fixture stayed intact. Brent’s recall and fresh reload still passed with 305, 285 and 285 gold and one recall command.
 
@@ -59,7 +59,7 @@ The observer outputs also differed in unit facing. No full save-equivalence clai
 
 A second required entry could omit both version fields and trigger a read of an empty optional when a minimum was already known. The merger now retains that minimum and still promotes the add-on to required. A supplied version remains the fallback when the minimum is missing.
 
-A private checked build substituted the throwing accessor for the single incoming optional read. The baseline raised the expected exception. Both the checked build and the normal production code passed the expanded native regression after the guard, including serialization, repeated unknowns, fallback, a lower minimum, an optional higher minimum and the two campaign fixtures. The changed object compiled for arm64 iOS 17. See `logs/ios-review-20261224/content58`. A fresh device link is pending.
+A private checked build substituted the throwing accessor for the single incoming optional read. The baseline raised the expected exception. Both the checked build and the normal production code passed the expanded native regression after the guard, including serialization, repeated unknowns, fallback, a lower minimum, an optional higher minimum and the two campaign fixtures. The changed object compiled for arm64 iOS 17. See `logs/ios-review-20261224/content58`. The updated device link passed.
 
 ## The Chase reload comparison · 24 December 2026
 
@@ -77,14 +77,14 @@ Two isolated Mac runs of a full The Chase snapshot lost nine fields and three re
 
 ## Plan and next work
 
-1. Rebuild the unsigned device package after the three save fixes. Compare actual AI turns and the remaining faction, player and child-order differences. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
+1. Compare actual AI turns and the remaining faction, player and child-order differences. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the 35 round-trip differences. Check the Recall dialog through the normal interface.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
 
 ## Blockers and decisions
 
-Hold for qualification. The five scope decisions are settled in the note below. Simulator discovery timed out. The unchanged simulator process was still outstanding after 32 hours at the last passive check. Device access and owner approval for feel and readability are outstanding. Do not install over an owner app, interrupt live play or submit a release. The switcher-only iPad issue remains parked. The separate squad add-on stays local and outside this work.
+Hold for qualification. The five scope decisions are settled in the note below. Simulator discovery timed out. The unchanged simulator process was still outstanding after 33 hours at the last passive check. Device access and owner approval for feel and readability are outstanding. Do not install over an owner app, interrupt live play or submit a release. The switcher-only iPad issue remains parked. The separate squad add-on stays local and outside this work.
 
 ## Coordination
 
