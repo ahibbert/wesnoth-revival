@@ -33,6 +33,7 @@
 #include "video.hpp"
 
 #include <cmath>
+#include <cstdlib>
 
 static lg::log_domain log_display("display");
 #define ERR_DP LOG_STREAM(err, log_display)
@@ -42,6 +43,24 @@ static const int long_touch_duration_ms = 800;
 // Normalized finger-distance change (SDL_MultiGestureEvent::dDist units)
 // that must accumulate before the pinch gesture steps the map zoom once.
 static const double pinch_zoom_step_distance = 0.03;
+
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+static bool staged_touch_exceeds_drag_threshold(int dx, int dy, int threshold)
+{
+	const std::int64_t distance_squared = static_cast<std::int64_t>(dx) * dx
+		+ static_cast<std::int64_t>(dy) * dy;
+	const std::int64_t threshold_squared = static_cast<std::int64_t>(threshold) * threshold;
+	return distance_squared > threshold_squared;
+}
+
+static Uint32 staged_touch_release_elapsed(const SDL_MouseButtonEvent& down,
+		const SDL_MouseButtonEvent& up, Uint32 down_tick)
+{
+	return down.timestamp != 0 && up.timestamp != 0
+		? static_cast<Uint32>(up.timestamp - down.timestamp)
+		: static_cast<Uint32>(SDL_GetTicks() - down_tick);
+}
+#endif
 
 controller_base::controller_base()
 	: game_config_(game_config_manager::get()->game_config())
@@ -58,6 +77,10 @@ controller_base::controller_base()
 	, last_mouse_is_touch_(false)
 	, long_touch_timer_(0)
 	, pinch_zoom_remainder_(0.0)
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+	, suppress_touch_tail_(false)
+	, staged_touch_timer_(0)
+#endif
 {
 }
 
@@ -67,6 +90,12 @@ controller_base::~controller_base()
 		gui2::remove_timer(long_touch_timer_);
 		long_touch_timer_ = 0;
 	}
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+	if(staged_touch_timer_ != 0) {
+		gui2::remove_timer(staged_touch_timer_);
+		staged_touch_timer_ = 0;
+	}
+#endif
 }
 
 void controller_base::long_touch_callback(int x, int y)
@@ -102,6 +131,152 @@ void controller_base::long_touch_callback(int x, int y)
 
 	long_touch_timer_ = 0;
 }
+
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+void controller_base::clear_staged_touch_sequence()
+{
+	staged_touch_ = {};
+	suppress_touch_tail_ = false;
+}
+
+void controller_base::clear_staged_touch_pair()
+{
+	previous_touch_tap_ = {};
+}
+
+void controller_base::cancel_staged_touch_sequence(bool suppress_tail)
+{
+	clear_staged_touch_pair();
+	if(staged_touch_.token != 0 && !staged_touch_.command_dispatched) {
+		get_mouse_handler_base().cancel_staged_touch(staged_touch_.token);
+	}
+	if(staged_touch_timer_ != 0) {
+		gui2::remove_timer(staged_touch_timer_);
+		staged_touch_timer_ = 0;
+	}
+	staged_touch_.active = false;
+	staged_touch_.canceled = true;
+	staged_touch_.token = 0;
+	suppress_touch_tail_ = suppress_tail;
+}
+
+void controller_base::complete_staged_touch_tap(std::uint64_t token, const SDL_MouseButtonEvent& release)
+{
+	auto& mouse = get_mouse_handler_base();
+	const SDL_MouseButtonEvent down = staged_touch_.down;
+	const Uint32 down_tick = down.timestamp != 0 ? down.timestamp : staged_touch_.down_tick;
+	const bool committed = mouse.commit_staged_touch_press(token, down, is_browsing());
+	if(staged_touch_.token != token) {
+		return;
+	}
+	if(!committed || !mouse.staged_touch_press_is_owned(token)
+		|| !mouse.staged_touch_intent_matches(token, release.x, release.y)) {
+		mouse.cancel_staged_touch(token);
+		if(staged_touch_.token == token) {
+			clear_staged_touch_pair();
+			staged_touch_.active = false;
+			staged_touch_.token = 0;
+		}
+		return;
+	}
+
+	SDL_Event down_event {};
+	down_event.type = SDL_MOUSEBUTTONDOWN;
+	down_event.button = down;
+	staged_touch_.command_dispatched = true;
+	hotkey::mbutton_event(down_event, get_hotkey_command_executor());
+	const bool press_still_owned = mouse.staged_touch_press_is_owned(token);
+	const bool finished = press_still_owned
+		&& mouse.finish_staged_touch(token, release, is_browsing(), false);
+	if(press_still_owned && !finished) {
+		mouse.cancel_staged_touch(token);
+	}
+	if(staged_touch_.token != token) {
+		return;
+	}
+	if(!finished) {
+		clear_staged_touch_pair();
+		staged_touch_.active = false;
+		staged_touch_.token = 0;
+		return;
+	}
+
+	// finish_staged_touch retired the handler token before Lua-up/left-up callbacks.
+	staged_touch_.token = 0;
+	staged_touch_.active = false;
+	const bool move_confirm = mouse.double_click_was_touch_confirm(release.x, release.y);
+	if(staged_touch_.token != 0) {
+		return;
+	}
+	if(move_confirm) {
+		clear_staged_touch_pair();
+		return;
+	}
+
+#ifdef __IPHONEOS__
+	constexpr int double_click_max_move = 15;
+#else
+	constexpr int double_click_max_move = 3;
+#endif
+	const Uint32 elapsed = down_tick - previous_touch_tap_.tick;
+	const bool is_double_tap = previous_touch_tap_.valid && elapsed < 500
+		&& std::abs(down.x - previous_touch_tap_.x) < double_click_max_move
+		&& std::abs(down.y - previous_touch_tap_.y) < double_click_max_move;
+	if(!is_double_tap) {
+		previous_touch_tap_ = {down_tick, down.x, down.y, true};
+		return;
+	}
+
+	clear_staged_touch_pair();
+	const theme::menu* const context_menu = mouse.gui().get_theme().context_menu();
+	if(context_menu != nullptr) {
+		show_menu(context_menu->items(), release.x, release.y, true, get_display());
+	}
+}
+
+void controller_base::staged_touch_long_press(
+		std::uint64_t token, int x, int y, bool validated_release)
+{
+	if(!staged_touch_.active || staged_touch_.token != token || staged_touch_.canceled) {
+		return;
+	}
+	staged_touch_timer_ = 0;
+	if(staged_touch_.multiple_contacts || staged_touch_.drag_excursion || !staged_touch_.finger_seen
+		|| gui::in_dialog() || gui2::is_in_dialog()) {
+		return;
+	}
+	if(!validated_release) {
+		SDL_Event queued_release {};
+		if(SDL_PeepEvents(&queued_release, 1, SDL_PEEKEVENT, SDL_MOUSEBUTTONUP, SDL_MOUSEBUTTONUP) > 0
+			&& queued_release.button.which == SDL_TOUCH_MOUSEID
+			&& queued_release.button.button == SDL_BUTTON_LEFT) {
+			const Uint32 elapsed = staged_touch_release_elapsed(staged_touch_.down,
+				queued_release.button, staged_touch_.down_tick);
+			const int dx = queued_release.button.x - staged_touch_.down.x;
+			const int dy = queued_release.button.y - staged_touch_.down.y;
+			if(elapsed < long_touch_duration_ms
+				|| staged_touch_exceeds_drag_threshold(dx, dy, get_mouse_handler_base().drag_threshold())) {
+				return;
+			}
+		} else if(static_cast<Uint32>(SDL_GetTicks() - staged_touch_.down_tick) < long_touch_duration_ms) {
+			return;
+		}
+	}
+	auto& mouse = get_mouse_handler_base();
+	if(!mouse.staged_touch_intent_matches(token, x, y)) {
+		cancel_staged_touch_sequence(true);
+		return;
+	}
+	const theme::menu* const context_menu = mouse.gui().get_theme().context_menu();
+	if(context_menu == nullptr) {
+		cancel_staged_touch_sequence(true);
+		return;
+	}
+	// Retire before opening a modal: nested event pumping must not show it twice.
+	cancel_staged_touch_sequence(true);
+	show_menu(context_menu->items(), x, y, true, get_display());
+}
+#endif
 
 void controller_base::handle_pinch_gesture(const SDL_MultiGestureEvent& gesture)
 {
@@ -150,6 +325,9 @@ void controller_base::handle_window_event(const SDL_Event& event)
 		case SDL_WINDOWEVENT_RESIZED:
 		case SDL_WINDOWEVENT_SIZE_CHANGED:
 			pinch_zoom_remainder_ = 0.0;
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+			cancel_staged_touch_sequence(true);
+#endif
 			break;
 		default:
 			break;
@@ -162,6 +340,9 @@ void controller_base::handle_event(const SDL_Event& event)
 {
 	if(gui::in_dialog()) {
 		pinch_zoom_remainder_ = 0.0;
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+		cancel_staged_touch_sequence(true);
+#endif
 		return;
 	}
 
@@ -170,6 +351,11 @@ void controller_base::handle_event(const SDL_Event& event)
 	SDL_Event new_event = {};
 
 	switch(event.type) {
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+	case SDL_APP_WILLENTERBACKGROUND:
+		cancel_staged_touch_sequence(true);
+		break;
+#endif
 	case SDL_TEXTINPUT:
 		if(have_keyboard_focus()) {
 			hotkey::key_event(event, get_hotkey_command_executor());
@@ -217,6 +403,12 @@ void controller_base::handle_event(const SDL_Event& event)
 		break;
 
 	case SDL_MOUSEMOTION:
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+		if(event.motion.which == SDL_TOUCH_MOUSEID && mh_base.supports_staged_touch_intent()
+			&& (staged_touch_.active || suppress_touch_tail_)) {
+			break;
+		}
+#endif
 		// Ignore old mouse motion events in the event queue
 		if(SDL_PeepEvents(&new_event, 1, SDL_GETEVENT, SDL_MOUSEMOTION, SDL_MOUSEMOTION) > 0) {
 			while(SDL_PeepEvents(&new_event, 1, SDL_GETEVENT, SDL_MOUSEMOTION, SDL_MOUSEMOTION) > 0) {
@@ -232,6 +424,37 @@ void controller_base::handle_event(const SDL_Event& event)
 		break;
 
 	case SDL_FINGERMOTION:
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+		if(staged_touch_.active) {
+			if(!staged_touch_.finger_seen || event.tfinger.touchId != staged_touch_.touch_id
+				|| event.tfinger.fingerId != staged_touch_.finger_id) {
+				cancel_staged_touch_sequence(true);
+				break;
+			}
+			const point canvas = video::game_canvas_size();
+			if(canvas.x <= 0 || canvas.y <= 0 || !std::isfinite(event.tfinger.x) || !std::isfinite(event.tfinger.y)
+				|| event.tfinger.x < 0.0f || event.tfinger.x > 1.0f
+				|| event.tfinger.y < 0.0f || event.tfinger.y > 1.0f) {
+				cancel_staged_touch_sequence(true);
+				break;
+			}
+			const int x = static_cast<int>(std::lround(static_cast<double>(event.tfinger.x) * canvas.x));
+			const int y = static_cast<int>(std::lround(static_cast<double>(event.tfinger.y) * canvas.y));
+			const int dx = x - staged_touch_.down.x;
+			const int dy = y - staged_touch_.down.y;
+			const int threshold = mh_base.drag_threshold();
+			if(staged_touch_exceeds_drag_threshold(dx, dy, threshold)) {
+				staged_touch_.drag_excursion = true;
+			}
+			// Do not coalesce staged finger motion: the handler needs each sample
+			// to retain pan behavior, while drag_excursion remains latched here.
+			mh_base.touch_motion(x, y, is_browsing());
+			break;
+		}
+		if(suppress_touch_tail_) {
+			break;
+		}
+#endif
 		if(SDL_PeepEvents(&new_event, 1, SDL_GETEVENT, SDL_FINGERMOTION, SDL_FINGERMOTION) > 0) {
 			while(SDL_PeepEvents(&new_event, 1, SDL_GETEVENT, SDL_FINGERMOTION, SDL_FINGERMOTION) > 0) {
 			};
@@ -243,6 +466,30 @@ void controller_base::handle_event(const SDL_Event& event)
 
 	case SDL_MOUSEBUTTONDOWN:
 		last_mouse_is_touch_ = event.button.which == SDL_TOUCH_MOUSEID;
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+		if(last_mouse_is_touch_ && event.button.button == SDL_BUTTON_LEFT
+			&& mh_base.supports_staged_touch_intent()
+			&& !gui::in_dialog() && !gui2::is_in_dialog()) {
+			if(staged_touch_.active || suppress_touch_tail_) {
+				cancel_staged_touch_sequence(false);
+			}
+			clear_staged_touch_sequence();
+			const std::uint64_t token = mh_base.begin_staged_touch_intent(event.button.x, event.button.y);
+			if(token != 0) {
+				staged_touch_.down = event.button;
+				staged_touch_.token = token;
+				staged_touch_.down_tick = SDL_GetTicks();
+				staged_touch_.active = true;
+				staged_touch_timer_ = gui2::add_timer(long_touch_duration_ms,
+					std::bind(&controller_base::staged_touch_long_press, this, token,
+						event.button.x, event.button.y, false));
+				break;
+			}
+		}
+		if(mh_base.supports_staged_touch_intent()) {
+			clear_staged_touch_pair();
+		}
+#endif
 
 		if(last_mouse_is_touch_ && long_touch_timer_ == 0) {
 			long_touch_timer_ = gui2::add_timer(
@@ -255,11 +502,84 @@ void controller_base::handle_event(const SDL_Event& event)
 		break;
 
 	case SDL_FINGERDOWN:
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+		if(staged_touch_.active) {
+			if(!staged_touch_.finger_seen) {
+				staged_touch_.touch_id = event.tfinger.touchId;
+				staged_touch_.finger_id = event.tfinger.fingerId;
+				staged_touch_.finger_seen = true;
+			} else {
+				staged_touch_.multiple_contacts = true;
+				cancel_staged_touch_sequence(true);
+			}
+			pinch_zoom_remainder_ = 0.0;
+			break;
+		}
+		if(suppress_touch_tail_) {
+			pinch_zoom_remainder_ = 0.0;
+			break;
+		}
+#endif
 		// handled by mouse case
 		pinch_zoom_remainder_ = 0.0;
 		break;
 
 	case SDL_MOUSEBUTTONUP:
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+		if(event.button.which == SDL_TOUCH_MOUSEID && event.button.button == SDL_BUTTON_LEFT
+			&& (staged_touch_.active || suppress_touch_tail_)) {
+			if(staged_touch_.active) {
+				const std::uint64_t token = staged_touch_.token;
+				const Uint32 elapsed = staged_touch_release_elapsed(staged_touch_.down,
+					event.button, staged_touch_.down_tick);
+				const int release_dx = event.button.x - staged_touch_.down.x;
+				const int release_dy = event.button.y - staged_touch_.down.y;
+				if(staged_touch_exceeds_drag_threshold(release_dx, release_dy, mh_base.drag_threshold())) {
+					staged_touch_.drag_excursion = true;
+				}
+				if(staged_touch_timer_ != 0) {
+					gui2::remove_timer(staged_touch_timer_);
+					staged_touch_timer_ = 0;
+				}
+				const bool same_tap = staged_touch_.finger_seen && !staged_touch_.multiple_contacts
+					&& !staged_touch_.drag_excursion && elapsed < long_touch_duration_ms
+					&& !gui::in_dialog() && !gui2::is_in_dialog()
+					&& mh_base.staged_touch_intent_matches(token, event.button.x, event.button.y);
+				const bool intentional_drag = staged_touch_.finger_seen && !staged_touch_.multiple_contacts
+					&& staged_touch_.drag_excursion && !gui::in_dialog() && !gui2::is_in_dialog()
+					&& mh_base.staged_touch_intent_can_drag(token, event.button.x, event.button.y);
+				if(elapsed >= long_touch_duration_ms && staged_touch_.finger_seen
+					&& !staged_touch_.multiple_contacts && !staged_touch_.drag_excursion) {
+					staged_touch_long_press(token, staged_touch_.down.x, staged_touch_.down.y, true);
+				} else if(same_tap) {
+					staged_touch_.active = false;
+					suppress_touch_tail_ = true;
+					complete_staged_touch_tap(token, event.button);
+				} else if(intentional_drag) {
+					clear_staged_touch_pair();
+					staged_touch_.active = false;
+					suppress_touch_tail_ = true;
+					const bool finished = mh_base.finish_staged_touch(token, event.button, is_browsing(), true);
+					if(staged_touch_.token != token) {
+						break;
+					}
+					if(finished) {
+						staged_touch_.token = 0;
+					} else {
+						mh_base.cancel_staged_touch(token);
+						staged_touch_.token = 0;
+					}
+				} else {
+					clear_staged_touch_pair();
+					mh_base.cancel_staged_touch(token);
+					staged_touch_.active = false;
+					staged_touch_.token = 0;
+					suppress_touch_tail_ = true;
+				}
+			}
+			break;
+		}
+#endif
 		if(long_touch_timer_ != 0) {
 			gui2::remove_timer(long_touch_timer_);
 			long_touch_timer_ = 0;
@@ -277,6 +597,12 @@ void controller_base::handle_event(const SDL_Event& event)
 		{
 			int x = static_cast<int>(reinterpret_cast<std::intptr_t>(event.user.data1));
 			int y = static_cast<int>(reinterpret_cast<std::intptr_t>(event.user.data2));
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+			if(event.user.code == static_cast<int>(SDL_TOUCH_MOUSEID)
+				&& mh_base.supports_staged_touch_intent() && get_display().map_area().contains(x, y)) {
+				break;
+			}
+#endif
 			if(event.user.code == static_cast<int>(SDL_TOUCH_MOUSEID)
 			   && !get_mouse_handler_base().double_click_was_touch_confirm(x, y)
 			   // TODO: Move to right_click_show_menu?
@@ -293,6 +619,24 @@ void controller_base::handle_event(const SDL_Event& event)
 		break;
 
 	case SDL_FINGERUP:
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+		if(staged_touch_.active) {
+			// SDL emits the synthesized mouse-up before the primary FINGERUP.
+			// Seeing it first means the sequence was interrupted or stale.
+			cancel_staged_touch_sequence(true);
+			pinch_zoom_remainder_ = 0.0;
+			break;
+		}
+		if(suppress_touch_tail_) {
+			if(staged_touch_.command_dispatched && staged_touch_.token != 0) {
+				pinch_zoom_remainder_ = 0.0;
+				break;
+			}
+			clear_staged_touch_sequence();
+			pinch_zoom_remainder_ = 0.0;
+			break;
+		}
+#endif
 		// handled by mouse case
 		pinch_zoom_remainder_ = 0.0;
 		break;
@@ -335,6 +679,11 @@ void controller_base::handle_event(const SDL_Event& event)
 		break;
 
 	case SDL_MULTIGESTURE:
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+		if(staged_touch_.active) {
+			cancel_staged_touch_sequence(true);
+		}
+#endif
 		handle_pinch_gesture(event.mgesture);
 		break;
 
@@ -347,6 +696,9 @@ void controller_base::process(events::pump_info&)
 {
 	if(gui2::is_in_dialog()) {
 		pinch_zoom_remainder_ = 0.0;
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+		cancel_staged_touch_sequence(true);
+#endif
 		return;
 	}
 

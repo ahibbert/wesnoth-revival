@@ -20,6 +20,10 @@
 
 #include <SDL2/SDL_events.h>
 
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+#include <cstdint>
+#endif
+
 class display;
 
 namespace events
@@ -140,6 +144,23 @@ public:
 	 */
 	virtual bool double_click_was_touch_confirm(int /*x*/, int /*y*/) { return false; }
 
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+	/** Gameplay handlers opt in; editor and other handlers keep legacy touch dispatch. */
+	virtual bool supports_staged_touch_intent() const { return false; }
+
+	/** Begin a neutral map touch without dispatching click, Lua, or gameplay actions. */
+	std::uint64_t begin_staged_touch_intent(int x, int y);
+	bool staged_touch_intent_matches(std::uint64_t token, int x, int y) const;
+	bool staged_touch_intent_can_drag(std::uint64_t token, int x, int y) const;
+	bool staged_touch_press_is_owned(std::uint64_t token) const;
+	bool commit_staged_touch_press(std::uint64_t token, const SDL_MouseButtonEvent& event, bool browse);
+	bool finish_staged_touch(std::uint64_t token, const SDL_MouseButtonEvent& event, bool browse,
+		bool intentional_drag);
+	void cancel_staged_touch(std::uint64_t token);
+	virtual void cancel_staged_touch_preview() {}
+
+#endif
+
 	/** Called whenever the left mouse drag has "ended". */
 	virtual void left_drag_end(int /*x*/, int /*y*/, const bool /*browse*/);
 
@@ -222,6 +243,12 @@ public:
 	}
 
 protected:
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+	virtual map_location staged_touch_selected_hex() const { return map_location::null_location(); }
+	virtual std::uint64_t staged_touch_selected_unit_id() const { return 0; }
+	virtual bool staged_touch_origin_is_own_selected_unit(map_location) const { return false; }
+#endif
+
 	void cancel_dragging();
 	void clear_dragging(const SDL_MouseButtonEvent& event, bool browse);
 	void clear_drag_from_hex();
@@ -264,6 +291,21 @@ protected:
 	int scroll_start_x_;
 	int scroll_start_y_;
 	bool scroll_started_;
+
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+	struct staged_touch_intent_state
+	{
+		std::uint64_t token = 0;
+		map_location hex = map_location::null_location();
+		map_location selected_hex = map_location::null_location();
+		std::uint64_t selected_unit_id = 0;
+		bool active = false;
+		bool press_dispatched = false;
+		bool origin_is_own_selected_unit = false;
+	};
+	staged_touch_intent_state staged_touch_intent_;
+	std::uint64_t staged_touch_generation_ = 0;
+#endif
 };
 
 } // end namespace events

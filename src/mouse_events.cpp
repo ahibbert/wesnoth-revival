@@ -134,7 +134,13 @@ void mouse_handler::touch_motion(int x, int y, const bool browse, bool update, m
 {
 	// Frankensteining from mouse_motion(), as it has a lot in common, but a lot of differences too.
 	// Copy-pasted from everywhere. TODO: generalize the two.
-	sdl::get_mouse_state(&x,&y);
+	bool staged_touch = false;
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+	staged_touch = staged_touch_intent_.active;
+#endif
+	if(!staged_touch) {
+		sdl::get_mouse_state(&x, &y);
+	}
 
 	// This is from mouse_handler_base::mouse_motion_default()
 	tooltips::process(x, y);
@@ -163,7 +169,12 @@ void mouse_handler::touch_motion(int x, int y, const bool browse, bool update, m
 	int my = drag_from_y_;
 	if(is_dragging() && !dragging_started_) {
 		if(dragging_touch_) {
-			sdl::get_mouse_state(&mx, &my);
+			if(staged_touch) {
+				mx = x;
+				my = y;
+			} else {
+				sdl::get_mouse_state(&mx, &my);
+			}
 			const double drag_distance = std::pow(static_cast<double>(drag_from_x_- mx), 2)
 										 + std::pow(static_cast<double>(drag_from_y_- my), 2);
 			if(drag_distance > drag_threshold()*drag_threshold()) {
@@ -176,7 +187,12 @@ void mouse_handler::touch_motion(int x, int y, const bool browse, bool update, m
 	const auto found_unit = find_unit(selected_hex_);
 	bool selected_hex_has_my_unit = found_unit.valid() && found_unit.get_shared_ptr()->side() == side_num_;
 	if((browse || !found_unit.valid()) && is_dragging() && dragging_started_) {
-		sdl::get_mouse_state(&mx, &my);
+		if(staged_touch) {
+			mx = x;
+			my = y;
+		} else {
+			sdl::get_mouse_state(&mx, &my);
+		}
 
 		if(gui().map_area().contains(x, y)) {
 			int dx = drag_from_x_ - mx;
@@ -691,6 +707,28 @@ unit_map::const_iterator mouse_handler::find_unit(const map_location& hex) const
 {
 	return pc_.gamestate().board_.find_visible_unit(hex, viewing_team());
 }
+
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+std::uint64_t mouse_handler::staged_touch_selected_unit_id() const
+{
+	const unit_map::const_iterator selected = find_unit(selected_hex_);
+	return selected.valid() ? selected->underlying_id() : 0;
+}
+
+bool mouse_handler::staged_touch_origin_is_own_selected_unit(map_location hex) const
+{
+	if(hex != selected_hex_) {
+		return false;
+	}
+	const unit_map::const_iterator selected = find_unit(hex);
+	return selected.valid() && selected->side() == side_num_;
+}
+
+void mouse_handler::cancel_staged_touch_preview()
+{
+	revival_clear_touch_preview();
+}
+#endif
 
 unit* mouse_handler::find_unit_nonowning(const map_location& hex)
 {

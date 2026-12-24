@@ -11,10 +11,12 @@ parser.add_argument("--tree", type=Path, required=True)
 args = parser.parse_args()
 body = (args.tree / "src/controller_base.cpp").read_text(encoding="utf8")
 def case(name):
-    return re.search(rf"case {name}:.*?\bbreak;", body, re.S).group()
+    # Include nested iOS branches and their own breaks through the next case.
+    return re.search(rf"case {name}:.*?(?=\n\tcase )", body, re.S).group()
 down = case("SDL_FINGERDOWN")
 up = case("SDL_FINGERUP")
-dialog = re.search(r"if\(gui2::is_in_dialog\(\)\)\s*\{.*?\n\s*\}", body, re.S).group()
+process = body[body.index("void controller_base::process("):]
+dialog = re.search(r"if\(gui2::is_in_dialog\(\)\)\s*\{.*?\n\t\}", process, re.S).group()
 start = body.index("void controller_base::handle_pinch_gesture(")
 pinch = body[start:body.index("\n}", start) + 2]
 threshold = re.search(r"static const double pinch_zoom_step_distance = [^;]+;", body).group()
@@ -25,7 +27,7 @@ struct point { int x,y; };
 struct rect { int x,y,w,h; };
 struct SDL_MultiGestureEvent { float x,y,dDist; int numFingers; };
 enum { SDL_FINGERDOWN=1, SDL_FINGERUP=2 };
-struct SDL_Event { int type; };
+struct SDL_Event { int type; struct {int touchId=1,fingerId=1;} tfinger; };
 namespace video {
 point window_size(){return {1000,600};}
 point game_canvas_size(){return {1000,600};}
@@ -38,6 +40,14 @@ struct display {
     void set_zoom(bool more){zoom+=more?1:-1;}
 };
 struct controller_base {
+    struct {
+        bool active=false, finger_seen=false, multiple_contacts=false, command_dispatched=false;
+        unsigned long long token=0;
+        int touch_id=0, finger_id=0;
+    } staged_touch_;
+    bool suppress_touch_tail_=false;
+    void clear_staged_touch_sequence(){staged_touch_={};suppress_touch_tail_=false;}
+    void cancel_staged_touch_sequence(bool tail){staged_touch_.active=false;suppress_touch_tail_=tail;}
     double pinch_zoom_remainder_=0;
     display view;
     display& get_display(){return view;}
@@ -65,6 +75,19 @@ int main(){
     c.pinch_zoom_remainder_=0; pinch(); gui2::dialog=true; c.process(); check(!c.continued,"dialog guard returns");
     gui2::dialog=false; pinch();
     check(c.view.zoom==0,"dialog guard clears partial pinch");
+#ifdef __IPHONEOS__
+    c.pinch_zoom_remainder_=0; c.staged_touch_.active=true;
+    pinch(); c.handle_event({SDL_FINGERDOWN}); pinch();
+    check(c.view.zoom==0,"staged finger down clears partial pinch");
+    c.pinch_zoom_remainder_=0; pinch(); c.handle_event({SDL_FINGERUP}); pinch();
+    check(c.view.zoom==0,"interrupted staged finger up clears partial pinch");
+    c.pinch_zoom_remainder_=0; pinch(); c.handle_event({SDL_FINGERUP}); pinch();
+    check(c.view.zoom==0,"suppressed tail clears partial pinch");
+    c.pinch_zoom_remainder_=0; c.suppress_touch_tail_=true;
+    c.staged_touch_.command_dispatched=true; c.staged_touch_.token=3;
+    pinch(); c.handle_event({SDL_FINGERUP}); pinch();
+    check(c.view.zoom==0&&c.staged_touch_.token==3,"nested finger up preserves the dispatch owner");
+#endif
     std::cout<<"pinch interruption checks: "<<failures<<" failures\n";
     return failures?1:0;
 }
@@ -73,5 +96,6 @@ with tempfile.TemporaryDirectory() as tmp:
     unit = Path(tmp) / "pinch_boundaries.cpp"
     exe = Path(tmp) / "pinch_boundaries"
     unit.write_text(source, encoding="utf8")
-    subprocess.run([os.getenv("CXX", "c++"), "-std=c++17", str(unit), "-o", str(exe)], check=True)
-    raise SystemExit(subprocess.run([str(exe)], timeout=10).returncode)
+    for flags in ([], ["-D__IPHONEOS__=1"]):
+        subprocess.run([os.getenv("CXX", "c++"), "-std=c++17", *flags, str(unit), "-o", str(exe)], check=True)
+        subprocess.run([str(exe)], timeout=10, check=True)

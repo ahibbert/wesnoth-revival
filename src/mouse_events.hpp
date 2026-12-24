@@ -89,6 +89,10 @@ public:
 
 	bool double_click_was_touch_confirm(int x, int y) override;
 
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+	bool supports_staged_touch_intent() const override { return true; }
+#endif
+
 	void select_or_action(bool browse);
 
 	/**
@@ -132,6 +136,13 @@ protected:
 	void mouse_motion(int x, int y, const bool browse, bool update=false, map_location loc = map_location::null_location()) override;
 	bool mouse_button_event(const SDL_MouseButtonEvent& event, uint8_t button, map_location loc, bool click = false) override;
 	bool right_click_show_menu(int x, int y, const bool browse) override;
+
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+	map_location staged_touch_selected_hex() const override { return selected_hex_; }
+	std::uint64_t staged_touch_selected_unit_id() const override;
+	bool staged_touch_origin_is_own_selected_unit(map_location hex) const override;
+	void cancel_staged_touch_preview() override;
+#endif
 //	bool left_click(int x, int y, const bool browse);
 	bool move_unit_along_current_route();
 

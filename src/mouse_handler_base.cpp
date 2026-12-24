@@ -19,6 +19,7 @@
 #include "cursor.hpp"
 #include "display.hpp"
 #include "log.hpp"
+#include "map/map.hpp"
 #include "preferences/general.hpp"
 #include "sdl/rect.hpp"
 #include "tooltips.hpp"
@@ -67,6 +68,164 @@ mouse_handler_base::mouse_handler_base()
 	, scroll_started_(false)
 {
 }
+
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+std::uint64_t mouse_handler_base::begin_staged_touch_intent(int x, int y)
+{
+	if(!supports_staged_touch_intent() || !gui().map_area().contains(x, y)) {
+		return 0;
+	}
+
+	const map_location hex = gui().hex_clicked_on(x, y);
+	if(!gui().get_map().on_board(hex)) {
+		return 0;
+	}
+
+	cancel_dragging();
+	show_menu_ = false;
+	drag_from_x_ = x;
+	drag_from_y_ = y;
+	drag_from_hex_ = hex;
+	dragging_touch_ = true;
+	dragging_started_ = false;
+	minimap_scrolling_ = false;
+
+	staged_touch_intent_.token = ++staged_touch_generation_;
+	if(staged_touch_intent_.token == 0) {
+		staged_touch_intent_.token = ++staged_touch_generation_;
+	}
+	staged_touch_intent_.hex = hex;
+	staged_touch_intent_.selected_hex = staged_touch_selected_hex();
+	staged_touch_intent_.selected_unit_id = staged_touch_selected_unit_id();
+	staged_touch_intent_.origin_is_own_selected_unit = staged_touch_origin_is_own_selected_unit(hex);
+	staged_touch_intent_.active = true;
+	staged_touch_intent_.press_dispatched = false;
+	return staged_touch_intent_.token;
+}
+
+bool mouse_handler_base::staged_touch_intent_matches(std::uint64_t token, int x, int y) const
+{
+	if(token == 0 || !staged_touch_intent_.active || staged_touch_intent_.token != token
+		|| !gui().map_area().contains(x, y)) {
+		return false;
+	}
+
+	return gui().get_map().on_board(staged_touch_intent_.hex)
+		&& gui().hex_clicked_on(x, y) == staged_touch_intent_.hex
+		&& staged_touch_selected_hex() == staged_touch_intent_.selected_hex
+		&& staged_touch_selected_unit_id() == staged_touch_intent_.selected_unit_id;
+}
+
+bool mouse_handler_base::staged_touch_intent_can_drag(std::uint64_t token, int x, int y) const
+{
+	if(token == 0 || !staged_touch_intent_.active || staged_touch_intent_.token != token
+		|| !dragging_started_ || !staged_touch_intent_.origin_is_own_selected_unit
+		|| staged_touch_intent_.selected_hex != staged_touch_intent_.hex
+		|| !gui().map_area().contains(x, y)) {
+		return false;
+	}
+	return gui().get_map().on_board(gui().hex_clicked_on(x, y))
+		&& staged_touch_selected_hex() == staged_touch_intent_.selected_hex
+		&& staged_touch_selected_unit_id() == staged_touch_intent_.selected_unit_id;
+}
+
+bool mouse_handler_base::staged_touch_press_is_owned(std::uint64_t token) const
+{
+	return token != 0 && staged_touch_intent_.active && staged_touch_intent_.token == token
+		&& staged_touch_intent_.press_dispatched;
+}
+
+bool mouse_handler_base::commit_staged_touch_press(
+		std::uint64_t token, const SDL_MouseButtonEvent& event, bool browse)
+{
+	if(event.state != SDL_PRESSED || event.button != SDL_BUTTON_LEFT
+		|| !staged_touch_intent_matches(token, event.x, event.y) || staged_touch_intent_.press_dispatched) {
+		return false;
+	}
+
+	const map_location hex = staged_touch_intent_.hex;
+	drag_from_hex_ = hex;
+	mouse_update(browse, hex);
+	// mouse_update can invoke mouse-over Lua and re-enter event handling.
+	if(!staged_touch_intent_.active || staged_touch_intent_.token != token) {
+		return false;
+	}
+	staged_touch_intent_.press_dispatched = true;
+	const bool consumed = mouse_button_event(event, SDL_BUTTON_LEFT, hex, true);
+	// Lua callbacks can enter another interaction. Do not continue the old tap
+	// after a callback has replaced or canceled its staged token.
+	if(!consumed && staged_touch_intent_.active && staged_touch_intent_.token == token) {
+		left_click(event.x, event.y, browse);
+	}
+	return true;
+}
+
+bool mouse_handler_base::finish_staged_touch(
+		std::uint64_t token, const SDL_MouseButtonEvent& event, bool browse, bool intentional_drag)
+{
+	if(event.state != SDL_RELEASED || event.button != SDL_BUTTON_LEFT) {
+		return false;
+	}
+	if(token == 0 || !staged_touch_intent_.active || staged_touch_intent_.token != token) {
+		return false;
+	}
+	if(intentional_drag) {
+		if(!staged_touch_intent_can_drag(token, event.x, event.y)) {
+			return false;
+		}
+		const map_location release_hex = gui().hex_clicked_on(event.x, event.y);
+		mouse_update(browse, release_hex);
+		// Route refresh can call Lua; only complete the old drag if its owner
+		// and selected unit are still current after that callback.
+		if(!staged_touch_intent_can_drag(token, event.x, event.y)) {
+			return false;
+		}
+	} else if(!staged_touch_intent_.press_dispatched) {
+		return false;
+	}
+
+	// A completed hotkey may have changed selection or even the board. Its
+	// matching Lua up still belongs to the original validated down hex.
+	const map_location hex = intentional_drag ? gui().hex_clicked_on(event.x, event.y) : staged_touch_intent_.hex;
+	const bool finish_drag = intentional_drag;
+	// Retire the old token and its drag flags before invoking Lua/gameplay
+	// callbacks, so callback re-entry cannot be cleared by stale cleanup.
+	staged_touch_intent_.active = false;
+	staged_touch_intent_.press_dispatched = false;
+	dragging_touch_ = false;
+	dragging_started_ = false;
+	show_menu_ = false;
+	clear_drag_from_hex();
+	if(finish_drag) {
+		// A staged drag never dispatched a left press/click, so it has no
+		// matching Lua up or left-up hook to balance.
+		if(staged_touch_generation_ == token) {
+			left_drag_end(event.x, event.y, browse);
+		}
+	} else {
+		mouse_button_event(event, SDL_BUTTON_LEFT, hex);
+		if(staged_touch_generation_ == token) {
+			left_mouse_up(event.x, event.y, browse);
+		}
+	}
+	return true;
+}
+
+void mouse_handler_base::cancel_staged_touch(std::uint64_t token)
+{
+	if(token == 0 || !staged_touch_intent_.active || staged_touch_intent_.token != token) {
+		return;
+	}
+
+	staged_touch_intent_.active = false;
+	staged_touch_intent_.press_dispatched = false;
+	dragging_touch_ = false;
+	dragging_started_ = false;
+	show_menu_ = false;
+	clear_drag_from_hex();
+	cancel_staged_touch_preview();
+}
+#endif
 
 bool mouse_handler_base::dragging_started() const
 {

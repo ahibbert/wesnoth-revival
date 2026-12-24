@@ -41,6 +41,10 @@
 #include "key.hpp"
 #include "quit_confirmation.hpp"
 
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+#include <cstdint>
+#endif
+
 class game_config_view;
 class display;
 class plugins_context;
@@ -176,6 +180,14 @@ protected:
 
 	void long_touch_callback(int x, int y);
 
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+	void cancel_staged_touch_sequence(bool suppress_tail);
+	void staged_touch_long_press(std::uint64_t token, int x, int y, bool validated_release);
+	void clear_staged_touch_sequence();
+	void clear_staged_touch_pair();
+	void complete_staged_touch_tap(std::uint64_t token, const SDL_MouseButtonEvent& release);
+#endif
+
 	/** Handles two-finger pinch gestures on the map by stepping the map zoom. */
 	void handle_pinch_gesture(const SDL_MultiGestureEvent& gesture);
 
@@ -222,4 +234,32 @@ private:
 	size_t long_touch_timer_;
 	/** Accumulated pinch distance not yet converted into a zoom step. */
 	double pinch_zoom_remainder_;
+
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+	struct staged_touch_sequence
+	{
+		SDL_MouseButtonEvent down {};
+		std::uint64_t token = 0;
+		SDL_TouchID touch_id = 0;
+		SDL_FingerID finger_id = 0;
+		Uint32 down_tick = 0;
+		bool active = false;
+		bool finger_seen = false;
+		bool canceled = false;
+		bool multiple_contacts = false;
+		bool drag_excursion = false;
+		bool command_dispatched = false;
+	};
+	staged_touch_sequence staged_touch_;
+	bool suppress_touch_tail_;
+	size_t staged_touch_timer_;
+	struct accepted_touch_tap
+	{
+		Uint32 tick = 0;
+		int x = 0;
+		int y = 0;
+		bool valid = false;
+	};
+	accepted_touch_tap previous_touch_tap_;
+#endif
 };
