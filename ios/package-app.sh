@@ -74,7 +74,9 @@ files = [src / "ios/Info.plist", src / "ios/prepare-touch-text.py",
 files += [src / "data" / rel for rel in (
     "tips.cfg", "campaigns/tutorial/utils/utils.cfg",
     "campaigns/tutorial/scenarios/01_Tutorial_part_1.cfg",
-    "campaigns/tutorial/scenarios/02_Tutorial_part_2.cfg")]
+    "campaigns/tutorial/scenarios/02_Tutorial_part_2.cfg",
+    "gui/widget/button_default.cfg",
+    "campaigns/tutorial/gui/character_selection.cfg")]
 for pattern in ("*.cfg", "*.txt"):
     matches = list((src / "data").glob(pattern))
     if not matches:

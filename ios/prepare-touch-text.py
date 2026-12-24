@@ -60,17 +60,29 @@ PATCHES = {
     }),
 }
 
+# The staged audit covers every transformed asset. These two GUI transforms are
+# deliberately separate from the line-pinned instruction edits above.
+GUI_PATCHES = {
+    "gui/widget/button_default.cfg": "8922b876ffbf119681345062b8502f8c0beb392b797af16dd1d6e469bd925425",
+    "campaigns/tutorial/gui/character_selection.cfg": "9ca443ac46a94cd270c1c4376e373d83e0f84258f2a6392d497246c323143864",
+}
+PATCHES.update({rel: (digest, {}) for rel, digest in GUI_PATCHES.items()})
+
 def prepare(app):
     if app.suffix != ".app" or app.is_symlink() or not app.is_dir():
         raise SystemExit("Expected an assembled iOS .app directory")
     changes = {}
+    validated = {}
     for rel, (digest, replacements) in PATCHES.items():
         path = app / "data" / rel
         if app.resolve() not in path.resolve().parents:
             raise SystemExit(f"Bundle path escapes app: {rel}")
         raw = path.read_bytes()
         if hashlib.sha256(raw).hexdigest() != digest:
-            raise SystemExit(f"Review touch text against changed source: {rel}")
+            raise SystemExit(f"Review touch transform against changed source: {rel}")
+        validated[rel] = raw
+        if not replacements:
+            continue
         lines = raw.decode("utf8").splitlines(keepends=True)
         for n, replacement in replacements.items():
             line = lines[n-1]
@@ -81,6 +93,34 @@ def prepare(app):
                 raise SystemExit(f"Unexpected text boundary: {rel}:{n}")
             lines[n-1] = line[:start] + replacement + line[end:]
         changes[path] = "".join(lines).encode("utf8")
+
+    button_rel = "gui/widget/button_default.cfg"
+    button_text = validated[button_rel].decode("utf8")
+    marker = "#undef _GUI_BUTTON_FONT_SIZE"
+    definition = (
+        '[button_definition]\n'
+        '\tid = "revival_tutorial_hero"\n'
+        '\tdescription = "Tutorial hero selection button."\n\n'
+        '\t{_GUI_RESOLUTION () 112 160 88 16 6 (22) () 255}\n\n'
+        '[/button_definition]\n\n'
+    )
+    if button_text.count(marker) != 1 or 'id = "revival_tutorial_hero"' in button_text:
+        raise SystemExit("Review touch transform: unexpected default button anchor")
+    changes[app / "data" / button_rel] = button_text.replace(marker, definition + marker, 1).encode("utf8")
+
+    selector_rel = "campaigns/tutorial/gui/character_selection.cfg"
+    selector = validated[selector_rel].decode("utf8")
+    button_line = "                            [button]"
+    selector_lines = selector.splitlines(keepends=True)
+    matches = [i for i, line in enumerate(selector_lines) if line.rstrip("\r\n") == button_line]
+    if len(matches) != 2 or selector.count('return_value = 1') != 1 or selector.count('return_value = 2') != 1:
+        raise SystemExit("Review touch transform: unexpected Tutorial hero selector structure")
+    if "revival_tutorial_hero" in selector:
+        raise SystemExit("Review touch transform: Tutorial hero selector already transformed")
+    for i in reversed(matches):
+        selector_lines.insert(i + 1, '                                definition = "revival_tutorial_hero"\n')
+    changes[app / "data" / selector_rel] = "".join(selector_lines).encode("utf8")
+
     for path, data in changes.items():
         path.write_bytes(data)
     print("Prepared touch instructions in", len(changes), "bundled files")

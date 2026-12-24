@@ -7,9 +7,12 @@ import shutil
 import subprocess
 import sys
 
-FILES = ["tips.cfg", "campaigns/tutorial/utils/utils.cfg",
-         "campaigns/tutorial/scenarios/01_Tutorial_part_1.cfg",
-         "campaigns/tutorial/scenarios/02_Tutorial_part_2.cfg"]
+TEXT_FILES = ["tips.cfg", "campaigns/tutorial/utils/utils.cfg",
+              "campaigns/tutorial/scenarios/01_Tutorial_part_1.cfg",
+              "campaigns/tutorial/scenarios/02_Tutorial_part_2.cfg"]
+GUI_FILES = ["gui/widget/button_default.cfg",
+             "campaigns/tutorial/gui/character_selection.cfg"]
+FILES = TEXT_FILES + GUI_FILES
 DESKTOP = re.compile(r"mouse|click|hover|hotkey|keyboard|spacebar|<b>(?:u|n|space|shift|F1)</b>", re.I)
 parser = argparse.ArgumentParser()
 parser.add_argument("--tree", type=Path, default=Path(__file__).resolve().parents[2])
@@ -37,7 +40,8 @@ with TemporaryDirectory(prefix="wesnoth-touch-") as tmp:
             if not line.lstrip().startswith("#") and DESKTOP.search(line)]
     assert not hits, f"{len(hits)} desktop-only prompts remain: {hits[:5]}"
     assert 'python3 "$SCRIPT_DIR/prepare-touch-text.py" "$OUT"' in package
-    for k,text in contents.items():
+    for k in TEXT_FILES:
+        text = contents[k]
         assert before[k] == (root/"data"/k).read_bytes()
         assert structure(text) == structure(before[k].decode("utf8")), k
         for tag in ("b","i","big"):
@@ -49,8 +53,38 @@ with TemporaryDirectory(prefix="wesnoth-touch-") as tmp:
         assert label in second, label
     assert "Tap to continue" in contents[FILES[1]]
     assert "With move previews turned off, the first tap moves you." in first
+    button_rel, selector_rel = GUI_FILES
+    button_before = before[button_rel].decode("utf8")
+    marker = "#undef _GUI_BUTTON_FONT_SIZE"
+    definition = ('[button_definition]\n'
+                  '\tid = "revival_tutorial_hero"\n'
+                  '\tdescription = "Tutorial hero selection button."\n\n'
+                  '\t{_GUI_RESOLUTION () 112 160 88 16 6 (22) () 255}\n\n'
+                  '[/button_definition]\n\n')
+    assert button_before.count(marker) == 1
+    assert contents[button_rel] == button_before.replace(marker, definition + marker, 1)
+    selector_before = before[selector_rel].decode("utf8")
+    button_line = "                            [button]\n"
+    addition = button_line + '                                definition = "revival_tutorial_hero"\n'
+    assert selector_before.count(button_line) == 2
+    assert contents[selector_rel] == selector_before.replace(button_line, addition, 2)
+    for k in FILES:
+        assert before[k] == (root/"data"/k).read_bytes(), k
+
+    # Mixed already-transformed output must fail without partially rewriting it.
     (out/FILES[0]).write_bytes(before[FILES[0]])
+    mixed_snapshot = {k:(out/k).read_bytes() for k in FILES}
+    mixed = subprocess.run(cmd, capture_output=True)
+    assert mixed.returncode != 0 and mixed_snapshot == {k:(out/k).read_bytes() for k in FILES}, \
+        "fail closed on mixed partially transformed inputs"
+    print("PASS mixed partial-transform guard")
+
+    # Drift in the last GUI input must reject the complete six-file transform
+    # before writing even the earlier text outputs.
+    for k in FILES:
+        (out/k).write_bytes(before[k])
+    (out/selector_rel).write_bytes(before[selector_rel] + b"\n# drift\n")
     snapshot = {k:(out/k).read_bytes() for k in FILES}
     bad = subprocess.run(cmd, capture_output=True)
     assert bad.returncode != 0 and snapshot == {k:(out/k).read_bytes() for k in FILES}, "fail closed on mixed inputs"
-    print("PASS touch text across both tutorial parts, shared hints and tips. WML structure, upstream files and mixed-input guard verified.")
+    print("PASS touch text and scoped Tutorial chooser sizing. Original WML structure, exact GUI transforms, upstream files and six-input fail-closed guard verified.")
