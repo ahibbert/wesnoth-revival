@@ -17,6 +17,7 @@
 #include "attack_prediction.hpp"
 #include "desktop/battery_info.hpp"
 #include "font/pango/escape.hpp"
+#include "font/text.hpp"
 #include "font/text_formatting.hpp"
 #include "formatter.hpp"
 #include "formula/string_utils.hpp"
@@ -39,6 +40,7 @@
 #include "units/helper.hpp"
 #include "units/types.hpp"
 #include "units/unit_alignments.hpp"
+#include "video.hpp"
 #include "whiteboard/manager.hpp"
 
 #include <cassert>
@@ -1158,14 +1160,14 @@ static config unit_weapons(const reports::context& rc, unit_const_ptr attacker, 
  * Display the attacks of the displayed unit against the unit passed as argument.
  * 'hex' is the location the attacker will be at during combat.
  */
-static config unit_weapons(const reports::context& rc, const unit *u, const map_location &hex)
+static config unit_weapons(const reports::context& rc, const unit *u, const map_location &hex, bool heading = true)
 {
 	config res = config();
 	if ((u != nullptr) && (!u->attacks().empty())) {
-		const std::string attack_headline = _n("Attack", "Attacks", u->attacks().size());
-
-		add_text(res,  span_color(font::weapon_details_color)
-				+ attack_headline + "</span>" + '\n', "");
+		if(heading) {
+			const std::string attack_headline = _n("Attack", "Attacks", u->attacks().size());
+			add_text(res, span_color(font::weapon_details_color, attack_headline) + "\n", "");
+		}
 
 		const auto left = u->attacks_left(false), max = u->max_attacks();
 		if(max != 1) {
@@ -1192,14 +1194,23 @@ REPORT_GENERATOR(unit_weapons, rc)
 	const map_location& hex = mouseover_hex.valid() ? mouseover_hex : displayed_unit_hex;
 	if (!u) return config();
 
-	// Only the short phone theme has both Next Unit and this 72px well.
-	// At 150% the two weapon lines need 68px without a heading. Keep the
-	// range/type icons and the complete damage line together. Further
-	// attacks, counts and specials remain in Unit and Terrain Details.
+	// The compact phone theme has a 72px weapon box that grows on taller
+	// canvases. In replay, reserve room for two attacks and a special
+	// before adding a heading. Short boxes use the live two-row preview.
+	// Unit and Terrain Details always lists all attacks and specials.
 	const auto& layout = rc.screen().get_theme();
 	const auto* box = layout.get_status_item("unit_weapons");
 	if(box && box->get_location().h == 72 && layout.get_action_item("button-nextunit")
-			&& resources::controller && !resources::controller->is_replay()) {
+			&& resources::controller) {
+		if(resources::controller->is_replay()) {
+			// Icons have a minimum height of 21px including their top padding.
+			const int line_height = std::max(21, font::get_max_height(box->font_size()));
+			const int rows = box->location(video::game_canvas()).h / line_height;
+			if(rows >= 3) {
+				return unit_weapons(rc, u, hex, rows >= 4);
+			}
+		}
+
 		config preview;
 		unsigned rows = 0;
 		for(const attack_type& attack : u->attacks()) {

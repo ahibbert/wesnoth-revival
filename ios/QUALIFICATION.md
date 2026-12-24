@@ -19,7 +19,7 @@
 
 | ID | Evidence so far | Next check |
 |---|---|---|
-| 09 | The iOS replay toolbar fits nine controls across one to three rows. At 800×540 and 150% text with a 150 px inset the Mac test exercised all commands and restored a 558×428 live map. The previous build reached victory with all turn starts matched. | Recheck full playback on the revised theme. Fix the cropped second replay attack at height 540. Check both orientations, translations, map visibility and physical targets. |
+| 09 | The iOS replay toolbar fits nine controls across one to three rows. At 800×540 and 150% text with a 150 px inset the Mac test exercised all commands and restored a 558×428 live map. Baran’s attacks fit at 800×540 and 1024×540. Both menus retained full details. At 150% text the 800×600 replay kept the weapon special and the 1434×660 replay kept the heading too. | Recheck full playback on the revised theme. Check spectator views, additional attacks and specials. Check both orientations, translations, map visibility and physical targets. |
 | 10 | The iOS safe-area getter compiles. | Measure usable targets against both landscape insets on each device. |
 | 11 | The phone HUD now separates the minimap and actions from unit reports. Eight live host layouts from 800×540 to 1434×660 showed two attack rows for Baran and Arvith. Earlier Attack checks covered switching weapons, closing predictions and cancelling at five settings. | Fix tablet status and unit clipping at 150%. Check other units, specials, statuses, translations, spectators, touch targets and End Scenario. |
 | 12 | Host renders covered recovery prompts and tutorial hero choices. | Exercise sheets, scrolling, dismissal, keyboard overlap and iPad sizing independently. |
