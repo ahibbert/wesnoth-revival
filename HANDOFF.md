@@ -158,7 +158,7 @@ The Chase places scenery at (10, 1). The signpost has no pickup event. Sighting 
 
 Hold for qualification. The five scope decisions are settled in the note below. Simulator discovery timed out. The unchanged simulator process was still outstanding after 38 hours at the last passive check. Aydin has made the iPhone available for the bounded device follow-on above. Do not install over an owner app, interrupt live play or submit a release. The switcher-only iPad issue remains parked. The separate squad add-on stays local and outside this work. Preserve its settled design and never add a remote.
 
-The takeover commit `f5420814df5` was submitted for push as Mac Code GUI job `20261224T195729-dd29b061`. At the end of that chunk it had not landed: remote `github/revival/1.18.8-ios` remained at `330558e0b30` while the local branch was one commit ahead. A future session must inspect the existing job and remote head; if the push still has not landed, surface that state instead of blindly submitting another push.
+The takeover commit `f5420814df5` and follow-up `427bf184697` landed through the direct Wesnoth-bypass GUI-session LaunchAgent route (`io.wesnothrevival.push`, running `~/push-github-r3.sh`) at about 07:05 on 25 Dec. `ls-remote` verified `github/revival/1.18.8-ios` at `427bf184697a45c32af251090567f33fe1dfa79b`, matching the local head. This supersedes queued Mac Code GUI job `20261224T195729-dd29b061`; that job was not waited on.
 
 ## Coordination
 
