@@ -17,7 +17,8 @@ source = (root / "src/widgets/button.cpp").read_bytes()
 print("button.cpp", hashlib.sha256(source).hexdigest(), flush=True)
 contents = source.decode("utf8")
 start = contents.index("void button::draw_contents()")
-draw = contents[start:contents.index("\n}", start)+2]
+helper = contents.index("static bool is_tablet_minimap(")
+draw = contents[helper:contents.index("\n}", helper)+2] + "\n" + contents[start:contents.index("\n}", start)+2]
 fixture = r'''
 #include <algorithm>
 #include "revival_replay_layout.hpp"
@@ -57,7 +58,7 @@ struct button {
     TYPE type_=TYPE_PRESS;
     STATE state_=NORMAL;
     SDL_Rect loc{}, textRect_{};
-    bool enabled_=true;
+    bool enabled_=true, tablet_minimap_=false;
     int checkbox_horizontal_padding_=6, font_size_=14;
     texture image_,activeImage_,pressedImage_,pressedActiveImage_,touchedImage_,pressedDisabledImage_,disabledImage_;
     texture overlayImage_{false},overlayDisabledImage_,overlayPressedImage_,overlayActiveImage_,overlayPressedDisabledImage_;
@@ -71,7 +72,7 @@ struct button {
 int main(){
     int failed=0,checks=0;
     for(auto name:{"button-nextunit","button-endturn","unrelated"})
-    for(int w:{112,192}) for(int tw:{75,99}) for(bool enabled:{true,false})
+    for(int w:{112,192,260}) for(int tw:{75,99}) for(bool enabled:{true,false})
     for(auto state:{button::NORMAL,button::ACTIVE,button::PRESSED,button::PRESSED_ACTIVE,button::TOUCHED_NORMAL,button::TOUCHED_PRESSED}) {
         button b;
         b.identity=name;b.state_=state;b.enabled_=enabled;
@@ -130,6 +131,17 @@ int main(){
         replay.draw_contents();
         ++checks;
         if(draw::art.y!=(TARGET_OS_IPHONE?42:40)||draw::art.w!=168||draw::art.h!=44) ++failed;
+    }
+    for(auto id:{"minimap-button-1","minimap-button-6","unrelated"})
+    for(int side:{25,48}) for(bool overlay:{false,true}) for(bool tablet:{false,true}) {
+        button b;
+        b.type_=button::TYPE_CHECK; b.identity=id; b.loc={2,2,side,side};
+        b.tablet_minimap_=tablet && b.identity!="unrelated";
+        b.overlayImage_.live=overlay;
+        b.draw_contents();
+        bool large=TARGET_OS_IPHONE && side==48 && b.tablet_minimap_;
+        ++checks;
+        if(draw::art.w!=(large?48:168)||draw::art.h!=(large?48:44)) ++failed;
     }
     std::cout<<"TARGET_OS_IPHONE="<<TARGET_OS_IPHONE<<" checks="<<checks<<" failures="<<failed<<"\n";
     return failed!=0;

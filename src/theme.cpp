@@ -600,6 +600,16 @@ theme::theme(const config& cfg, const SDL_Rect& screen)
 	, cur_spec_height_(0)
 {
 	do_resolve_rects(expand_partialresolution(cfg), cfg_);
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+	// The tablet resolution takes precedence when it fits. Keep stock
+	// resolutions available for smaller windows, including after resizing.
+	if(cfg["id"] == "DefaultTablet") {
+		const auto fallback = known_themes.find("Default");
+		if(fallback != known_themes.end()) {
+			do_resolve_rects(expand_partialresolution(fallback->second), cfg_);
+		}
+	}
+#endif
 	set_resolution(screen);
 }
 
@@ -637,6 +647,7 @@ bool theme::set_resolution(const SDL_Rect& screen)
 		}
 		return false;
 	}
+	cur_theme = (*current)["id"].str();
 	cur_spec_width_ = (*current)["width"];
 	cur_spec_height_ = (*current)["height"];
 

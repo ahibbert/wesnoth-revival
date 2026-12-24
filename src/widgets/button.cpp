@@ -83,12 +83,25 @@ button::button(const std::string& label, button::TYPE type,
 	load_images();
 }
 
+static bool is_tablet_minimap(bool enabled, const SDL_Rect& loc)
+{
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+	return enabled && loc.w >= 44 && loc.h >= 44;
+#else
+	return false;
+#endif
+}
+
 // This function is a mess and i can only hope it someday dies a horrible death
 void button::load_images() {
 
 	std::string size_postfix;
 
-	switch (location().h) {
+	// A command refresh calls set_overlay after layout. The minimap still
+	// uses the stock 25px icons even when its touch targets are larger.
+	const auto target = location();
+	const bool tablet_minimap = type_ == TYPE_CHECK && is_tablet_minimap(tablet_minimap_, target);
+	switch (tablet_minimap ? 25 : target.h) {
 		case 25:
 			size_postfix = "_25";
 			break;
@@ -194,6 +207,9 @@ void button::load_images() {
 
 	if (type_ == TYPE_IMAGE){
 		calculate_size();
+	}
+	if(tablet_minimap) {
+		set_location(target);
 	}
 }
 
@@ -321,6 +337,7 @@ void button::draw_contents()
 #else
 	constexpr bool replay_control = false;
 #endif
+	const bool tablet_minimap = type_ == TYPE_CHECK && is_tablet_minimap(tablet_minimap_, loc);
 	int textx;
 
 	if (type_ != TYPE_CHECK && type_ != TYPE_RADIO && type_ != TYPE_IMAGE) {
@@ -351,7 +368,7 @@ void button::draw_contents()
 	}
 
 	SDL_Rect dest = loc;
-	if(type_ != TYPE_PRESS && type_ != TYPE_TURBO && !(replay_control && type_ == TYPE_IMAGE)) {
+	if(type_ != TYPE_PRESS && type_ != TYPE_TURBO && !tablet_minimap && !(replay_control && type_ == TYPE_IMAGE)) {
 		// Scale other button types to match the base image?
 		dest.w = image_.w();
 		dest.h = image_.h();
@@ -382,7 +399,7 @@ void button::draw_contents()
 			}
 		}
 
-		if(!replay_control) {
+		if(!replay_control && !tablet_minimap) {
 			dest.w = overlay.w();
 			dest.h = overlay.h();
 		}

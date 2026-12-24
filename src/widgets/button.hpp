@@ -76,6 +76,7 @@ public:
 	void set_label(const std::string& val);
 	void set_image(const std::string& image_file_base);
 	void set_overlay(const std::string& image_file_base);
+	void set_tablet_minimap(bool enabled) { tablet_minimap_ = enabled; }
 	void set_image_path_suffix(const std::string& suffix) { button_image_path_suffix_ = suffix; load_images(); }
 
 	bool pressed();
@@ -110,6 +111,7 @@ private:
 	STATE state_;
 
 	bool pressed_;
+	bool tablet_minimap_ = false;
 
 	SPACE_CONSUMPTION spacing_;
 

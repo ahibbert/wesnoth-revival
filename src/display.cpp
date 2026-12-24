@@ -152,19 +152,13 @@ static void apply_phone_zoom_levels()
 	LOG_DP << "phone-sized display detected: zoom levels extended, maximum zoom is now " << MaxZoom;
 }
 
-// Revival (iOS): on phone-sized screens, swap the stock Default theme
-// for the phone variant (wider sidebar, larger fonts, taller top bar,
-// bigger End Turn) when that is the theme in use. Any other theme the
-// player picked is respected, and get_theme_config falls back to the
-// Default theme if the phone theme is somehow absent, so this can
-// never break theme loading. Desktop and iPad builds are unaffected:
-// the branch needs both the iOS build flag and a phone-sized screen.
+// Only substitute the stock gameplay theme. Headless sessions, the
+// editor, cutscenes and explicit alternatives keep their requested theme.
 static std::string revival_effective_theme_id(const std::string& requested)
 {
 #if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
-	if(requested == "Default" && phone_sized_screen()) {
-		LOG_DP << "phone-sized display detected: using the DefaultPhone theme";
-		return "DefaultPhone";
+	if(requested == "Default" && video::has_window()) {
+		return phone_sized_screen() ? "DefaultPhone" : "DefaultTablet";
 	}
 #endif
 	return requested;
@@ -904,15 +898,9 @@ void display::layout_buttons()
 			b->set_label(menu.title());
 			b->set_image(menu.image());
 #if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
-			// Revival (iOS, round 4): gui::button::calculate_size()
-			// (reached via set_label/set_image above) resets the
-			// button to its artwork's natural size, discarding the
-			// theme rect - that silently defeated the phone theme's
-			// finger-sized button rects in rounds 2-3. On
-			// phone-sized screens, re-apply the theme location last
-			// so phone buttons keep the size (and hit area) the
-			// theme specifies. Replay controls also use their resolved size on iPad.
-			if(phone_sized_screen() || (loc.h >= 44 && revival_replay_layout::is_control(menu.get_id()))) {
+			// set_image and set_label can restore the art's natural size.
+			// Apply the touch target last, including replay controls.
+			if(phone_sized_screen() || theme_.is_tablet_layout() || (loc.h >= 44 && revival_replay_layout::is_control(menu.get_id()))) {
 				b->set_location(loc);
 				PLAIN_LOG << "revival: menu button " << menu.get_id() << " at "
 					<< loc.x << "," << loc.y << " size " << loc.w << "x" << loc.h;
@@ -930,10 +918,7 @@ void display::layout_buttons()
 			b->set_label(action.title());
 			b->set_image(action.image());
 #if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
-			// Revival (iOS, round 4): see the menus loop above -
-			// re-apply the theme location after calculate_size() so
-			// phone action buttons keep their theme-specified size.
-			if(phone_sized_screen() || (loc.h >= 44 && revival_replay_layout::is_control(action.get_id()))) {
+			if(phone_sized_screen() || theme_.is_tablet_layout() || (loc.h >= 44 && revival_replay_layout::is_control(action.get_id()))) {
 				b->set_location(loc);
 				PLAIN_LOG << "revival: action button " << action.get_id() << " at "
 					<< loc.x << "," << loc.y << " size " << loc.w << "x" << loc.h;
@@ -1007,6 +992,10 @@ void display::create_buttons()
 
 		DBG_DP << "drawing button " << action.get_id();
 		b->set_id(action.get_id());
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+		// Only the tablet layout enlarges the original 25px minimap art.
+		b->set_tablet_minimap(theme_.is_tablet_layout() && action.get_id().rfind("minimap-button-", 0) == 0);
+#endif
 		if(!action.tooltip(0).empty()) {
 			b->set_tooltip_string(action.tooltip(0));
 		}

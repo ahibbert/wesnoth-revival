@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate data/themes/default_phone.cfg from data/themes/default.cfg.
+"""Generate the phone theme, or the iPad variant with --tablet, from the Default theme.
 
 The phone theme keeps the stock art. Below 768 logical pixels high it
 places the minimap beside the turn controls so the reports above can
@@ -79,9 +79,11 @@ import argparse
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--source-root", type=Path, default=Path(__file__).resolve().parents[1])
 parser.add_argument("--output", type=Path)
+parser.add_argument("--tablet", action="store_true", help="generate default_tablet.cfg")
 args = parser.parse_args()
 SRC = args.source_root / "data/themes/default.cfg"
-DST = args.output or args.source_root / "data/themes/default_phone.cfg"
+filename = "default_tablet.cfg" if args.tablet else "default_phone.cfg"
+DST = args.output or args.source_root / "data/themes" / filename
 
 text = SRC.read_text(encoding="utf-8")
 
@@ -98,7 +100,7 @@ def sub(pattern, repl, count=0, required=True):
 sub(r"id=Default\n", "id=DefaultPhone\n", count=1)
 sub(r'name= _ "theme\^Default"', 'name= _ "theme^Default (Phone)"', count=1)
 
-# Phone-only long-form details route. The action entry comes first so the
+# Touch long-form details route. The action entry comes first so the
 # full live report is easy to reach on a touch device.
 sub(r'(?m)(id=actions-menu\n[ \t]*title=.*\n[ \t]*image=.*\n[ \t]*items=)undo,',
     r'\1unit_terrain_details,undo,', count=1)
@@ -182,6 +184,14 @@ text = text[:a] + """        [no_battery]
 # End Turn (base resolution): 168x44 -> 192x62 reference px, nudged to
 # keep its corner anchor.
 sub(r'rect="-173,-50,\+168,\+44"', 'rect="-198,-68,+192,+62"', count=1)
+
+if args.tablet:
+    from tablet_theme import render
+
+    initial = (args.source_root / "data/themes/_initial.cfg").read_text(encoding="utf-8")
+    DST.write_bytes(render(text, initial).encode("utf-8"))
+    print("wrote", DST)
+    sys.exit(0)
 
 # Next Unit (round 5): a second sidebar action stacked directly above
 # End Turn - same art, width and anchors, its rect shifted up by the
