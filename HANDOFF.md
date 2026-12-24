@@ -34,7 +34,8 @@ The latest unsigned **1.18.8 (4)** device build is from `051e2ea9286`. All 598 R
 - Local conflict tests preserve divergent saves, defer placeholders and report partial transfers. Eighteen cases and five timing checks passed in isolated folders. Keep the bridge inactive pending coordinated access, recovery, deletion and account tests. No cloud transfer has been demonstrated.
 - Six host checks covered requests for light combat feedback. Ten field geometry cases and a host probe covered keyboard placement, chat resize and modal isolation. Check hits, misses, the opt-out, typing, dismissal, rotation, composition and real keyboards on both devices.
 - Exact content triples remain unique through campaign expansion and reloading older saves. Missing version fields retain a known minimum without dereferencing an empty optional. The AI now retains identity without selecting a new algorithm. Before the engine fix, three reloads grew the plain C++ engine count from one to four per side. Clean and affected fixtures now retain one. The named C++ and Formula engines kept their IDs and order. First-match lookup of duplicate IDs was verified.
-- In a deterministic Mac run of The Chase, uninterrupted and resumed play matched on 29 replay commands, 18 units, gold and 140 RNG calls at turn three. The strict comparison also matched AI configuration after the fix. An idle turn-two resave reorders engine blocks relative to other tag types. The strict comparator still reports that discrepancy. Same-type order is preserved. Check ordinary randomness, custom content and later turns separately.
+- In a deterministic Mac run of The Chase, uninterrupted and resumed play matched on 29 replay commands, 18 units, gold and 140 RNG calls at turn three. The strict comparison also matched AI configuration after the fix. An idle turn-two resave reorders engine blocks relative to other tag types. The strict comparator still reports that discrepancy. Same-type order is preserved. Check custom content and later turns separately.
+- Two additional Mac runs used the original randomness setting. Each retained its own 17 replay commands, unit identities, HP, XP, facing, locations, gold and objectives on a fresh turn-two reload. Each continued through enemy combat to turn three with 34 commands. The two recordings differ from one another. In both pairs only cross-tag AI ordering differed in the strict comparison. All children of each tag type retained their order and contents. See `logs/ios-review-20261224/normal63/report.json`. Human turns used a test hook to request End Turn.
 - Private evidence under `logs/ios-review-20261224` includes `cloud54`, `haptics55`, `keyboard56`, `content57`, `content58`, `facing59`, `identity60/matched.json`, `turn61/continuation.json`, `engine62` and `engine62trace.log`. Use `ios/tests/check_snapshot_reload.py` for full immediate resaves. Do not use a carryover-only save as a full snapshot.
 
 ## The original 35 differences
@@ -51,9 +52,9 @@ The original comparison used two routes into The Chase. A campaign transition go
 
 ## Plan and next work
 
-1. Verify normal-mode AI, objectives and item interaction. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
+1. Verify objective presentation, item interactions and the Recall dialog through the ordinary interface. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
-3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the remaining checks in the table. Check the Recall dialog through the normal interface.
+3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the remaining checks in the table.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
 
 ## Blockers and decisions
