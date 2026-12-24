@@ -50,18 +50,24 @@ The 72-pixel phone preview now uses two lines for the first two attacks, includi
 
 Before this change the 100% case fit both weapons. At 150% the second weapon had only four pixels for 21-pixel icons and 34-pixel text. The new `ios/tests/check_weapon_preview.py` caught that exact failure. Fresh 1024×540 Mac captures passed at both scales. At 150% the two text rows start at y=324 and y=358, each 34 pixels high. Both runs also passed the details menu, swipes, dismissal and concealment checks. Local evidence is under `logs/ios-review-20261224/sidebar47` in `preview50-before.log`, `preview50a` and `profiles/33-select-village49menu50a*`.
 
-The long-press route, cases where the displayed and selected units differ, three or more attacks, localized text, conditional status and spectator views still need coverage. Both Apple packages predate the theme and C++ changes. Simulator discovery remains unresolved. The same external simulator process was still outstanding after 31 hours at the last passive check.
+## Map menu targeting · 24 December 2026
+
+The map menu now captures the pressed hex when it opens. At activation the game looks up the currently visible unit on that hex. Dismissing the menu restores the previous menu context. **Actions** still describes the selected unit and the highlighted terrain, with the selected tile as the fallback.
+
+To reproduce, select Arvith on (32,20) in Rooting Out a Mage. Open the map menu at Magrid (33,20) with hover cleared. The old dialog showed Arvith and his keep. The revised dialog showed Magrid, his traits, spear, charge and grassland. Closing left Arvith selected at (32,20) with 58 HP, 8 moves and one attack.
+
+Five isolated 1024×540 host runs passed. The empty village at (35,18) showed terrain only. Mordak at (9,4) showed three weapons, including both magical attacks. With that same tile shrouded, the dialog showed neither unit nor terrain. Opening Actions over the village showed Arvith and the village. The observer entered the menu handler at map coordinates, drove the GUI dropdown and Close with pointer events and sent SDL finger swipes. The iOS hold gesture itself remains a hardware check. All 32 base and 138 extended touch checks and the 15 layout cases passed. Local evidence is in `logs/ios-review-20261224` under `context51-*.log`, `sidebar47/context51a` and `sidebar47/profiles/33-select-*49menu51*`. The profile ending in `allyold` records the original failure.
 
 ## Plan and next work
 
-1. Verify the map context menu and which unit it describes. Test conditional reports, taller phone and tablet controls and both tutorial parts.
+1. Refresh the iOS build and package evidence for these changes. Recheck the phone and tablet menus, conditional status, translations, spectators and both tutorial parts. The existing Apple packages predate the sidebar changes.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the 35 round-trip differences. Check the Recall dialog through the normal interface.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
 
 ## Blockers and decisions
 
-Hold for qualification. The five scope decisions are settled in the note below. Simulator discovery previously timed out. Device access and owner approval for feel and readability are outstanding. Do not install over an owner app, interrupt live play or submit a release. The switcher-only iPad issue remains parked. The separate squad add-on stays local and outside this work.
+Hold for qualification. The five scope decisions are settled in the note below. Simulator discovery timed out. The unchanged simulator process was still outstanding after 31 hours at the last passive check. Device access and owner approval for feel and readability are outstanding. Do not install over an owner app, interrupt live play or submit a release. The switcher-only iPad issue remains parked. The separate squad add-on stays local and outside this work.
 
 ## Coordination
 

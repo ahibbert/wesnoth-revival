@@ -35,6 +35,7 @@
 #include "reports.hpp"
 #include "savegame.hpp"
 #include "saved_game.hpp"
+#include "utils/scope_exit.hpp"
 #include "whiteboard/manager.hpp"
 
 #include <boost/algorithm/string/predicate.hpp>
@@ -60,8 +61,7 @@ play_controller::hotkey_handler::hotkey_handler(play_controller & pc, saved_game
 	, menu_handler_(pc.get_menu_handler())
 	, mouse_handler_(pc.get_mouse_handler_base())
 	, saved_game_(sg)
-	, last_context_menu_x_(0)
-	, last_context_menu_y_(0)
+	, context_hex_()
 {}
 
 play_controller::hotkey_handler::~hotkey_handler(){}
@@ -271,11 +271,14 @@ bool play_controller::hotkey_handler::do_execute_command(const hotkey::ui_comman
 	DBG_G << "play_controller::do_execute_command: Found command:" << cmd.id;
 	if(cmd.id == unit_terrain_details_id && press) {
 		const auto& screen = play_controller_.get_display();
-		const map_location terrain_hex = play_controller_.get_map().on_board(screen.mouseover_hex())
-			? screen.mouseover_hex() : screen.selected_hex();
+		const map_location unit_hex = context_hex_.valid() ? context_hex_ : screen.selected_hex();
+		map_location terrain_hex = unit_hex;
+		if(!context_hex_.valid() && play_controller_.get_map().on_board(screen.mouseover_hex())) {
+			terrain_hex = screen.mouseover_hex();
+		}
 		reports::context context(screen.get_disp_context(), screen, gamestate().tod_manager_,
 			play_controller_.get_whiteboard(), mouse_handler_);
-		const std::string body = reports::generate_details(context, terrain_hex);
+		const std::string body = reports::generate_details(context, unit_hex, terrain_hex);
 		gui2::show_message(_("Unit and Terrain Details"), body,
 			gui2::dialogs::message::close_button, true);
 		return true;
@@ -493,15 +496,19 @@ void play_controller::hotkey_handler::expand_wml_commands(std::vector<config>& i
 
 void play_controller::hotkey_handler::show_menu(const std::vector<config>& items_arg, int xloc, int yloc, bool context_menu, display& disp)
 {
-	if(context_menu) {
-		last_context_menu_x_ = xloc;
-		last_context_menu_y_ = yloc;
-	}
+	// The dropdown runs its own event loop. Resolve the map target before
+	// pointer motion over a menu row can change the highlighted hex.
+	const map_location previous = context_hex_;
+	ON_SCOPE_EXIT(this, previous) { context_hex_ = previous; };
+	context_hex_ = context_menu ? disp.hex_clicked_on(xloc, yloc) : map_location();
 
 	std::vector<config> items;
 	for(const auto& item : items_arg) {
 
 		std::string id = item["id"];
+		if(context_menu && id == unit_terrain_details_id && !play_controller_.get_map().on_board(context_hex_)) {
+			continue;
+		}
 		hotkey::ui_command cmd = hotkey::ui_command(id);
 
 		if(id == "wml" || (can_execute_command(cmd) && (!context_menu || in_context_menu(cmd)))) {

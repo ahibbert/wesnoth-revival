@@ -82,8 +82,8 @@ public:
 
 	config generate_report(const std::string &name, const context& ct, bool only_static = false);
 
-	/** Snapshot the visible selected unit and terrain at an explicit map hex. */
-	static std::string generate_details(const context& ct, const map_location& terrain_hex);
+	/** Snapshot visible unit and terrain information without changing the selection. */
+	static std::string generate_details(const context& ct, const map_location& unit_hex, const map_location& terrain_hex);
 
 	const std::set<std::string> &report_list();
 

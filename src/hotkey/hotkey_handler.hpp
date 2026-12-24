@@ -64,8 +64,9 @@ private:
 	 * Replaces "wml" in @a items with all active WML menu items for the current field.
 	 */
 	void expand_wml_commands(std::vector<config>& items, int i);
-	int last_context_menu_x_;
-	int last_context_menu_y_;
+
+	// The pressed map hex is valid only while its menu is being dispatched.
+	map_location context_hex_;
 
 protected:
 	bool browse() const;

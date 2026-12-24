@@ -1881,10 +1881,14 @@ static std::string details_text(const config& report, bool status_icons = false)
 	return text;
 }
 
-std::string reports::generate_details(const reports::context& rc, const map_location& terrain_hex)
+std::string reports::generate_details(const reports::context& rc, const map_location& unit_hex, const map_location& terrain_hex)
 {
 	std::ostringstream body;
-	const unit* selected = get_selected_unit(rc);
+	const auto& screen = rc.screen();
+	const unit* selected = nullptr;
+	if(rc.map().on_board(unit_hex) && !screen.shrouded(unit_hex)) {
+		selected = rc.dc().get_visible_unit(unit_hex, rc.teams()[screen.viewing_team()], screen.show_everything());
+	}
 	if(selected) {
 		// Use the unit's own hex even when a different hex is highlighted.
 		const auto& here = selected->get_location();
@@ -1933,11 +1937,11 @@ std::string reports::generate_details(const reports::context& rc, const map_loca
 			body << "</b>\n" << details_text(details);
 		}
 	} else {
-		body << _("No visible unit selected.");
+		body << _("No visible unit here.");
 	}
 
 	body << "\n\n<b>" << _("Terrain") << "</b>\n";
-	const auto terrain = terrain_report_at(rc, terrain_hex);
+	const auto terrain = screen.is_blindfolded() ? config() : terrain_report_at(rc, terrain_hex);
 	if(terrain.empty()) {
 		body << _("No visible terrain at this position.");
 	} else {
