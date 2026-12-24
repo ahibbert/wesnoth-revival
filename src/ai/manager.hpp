@@ -52,7 +52,7 @@ namespace ai
  */
 class holder{
 public:
-	holder(side_number side, const config &cfg);
+	holder(side_number side, const config& cfg, config identity = config());
 
 	virtual ~holder();
 
@@ -85,6 +85,7 @@ private:
 	std::unique_ptr<default_ai_context> default_ai_context_;
 	side_number side_;
 	config cfg_;
+	config identity_;
 };
 
 /**

@@ -73,8 +73,44 @@ static lg::log_domain log_ai_mod("ai/mod");
 #define WRN_AI_MOD LOG_STREAM(warn, log_ai_mod)
 #define ERR_AI_MOD LOG_STREAM(err, log_ai_mod)
 
-holder::holder( side_number side, const config &cfg )
+namespace {
+// A serialized AI already contains its stages. Parsing those stages drops
+// the catalog labels. Keep them out of the executable configuration.
+config holder_identity(const config& normalized, const config& original)
+{
+	const config* source = &normalized;
+	if(!normalized.has_attribute("id")) {
+		if(original.has_attribute("ai_algorithm") || original.child_count("ai") != 1) {
+			return {};
+		}
+		source = &original.child_or_empty("ai");
+		if((*source)["id"].empty() || !source->has_child("stage") || source->has_attribute("ai_algorithm")) {
+			return {};
+		}
+	}
+
+	config identity;
+	for(const char* key : {"id", "description", "mp_rank"}) {
+		if(const auto* value = source->get(key)) {
+			identity[key] = *value;
+		}
+	}
+	return identity;
+}
+
+void preserve_holder_identity(config& serialized, const config& identity)
+{
+	for(const auto& attr : identity.attribute_range()) {
+		if(!serialized.has_attribute(attr.first)) {
+			serialized[attr.first] = attr.second;
+		}
+	}
+}
+} // namespace
+
+holder::holder(side_number side, const config& cfg, config identity)
 	: ai_(), side_context_(nullptr), readonly_context_(nullptr), readwrite_context_(nullptr), default_ai_context_(nullptr), side_(side), cfg_(cfg)
+	, identity_(std::move(identity))
 {
 	DBG_AI_MANAGER << describe_ai() << "Preparing new AI holder";
 }
@@ -223,7 +259,9 @@ void holder::append_ai(const config& cfg)
 config holder::to_config() const
 {
 	if (!this->ai_) {
-		return cfg_;
+		config cfg = cfg_;
+		preserve_holder_identity(cfg, identity_);
+		return cfg;
 	} else {
 		config cfg = ai_->to_config();
 		if (this->side_context_!=nullptr) {
@@ -239,6 +277,7 @@ config holder::to_config() const
 			cfg.merge_with(this->default_ai_context_->to_default_ai_context_config());
 		}
 
+		preserve_holder_identity(cfg, identity_);
 		return cfg;
 	}
 }
@@ -308,7 +347,7 @@ const std::string holder::get_ai_structure()
 
 const std::string holder::get_ai_identifier() const
 {
-	return cfg_["id"];
+	return identity_["id"].empty() ? cfg_["id"].str() : identity_["id"].str();
 }
 
 component* holder::get_component(component *root, const std::string &path) {
@@ -627,13 +666,14 @@ bool manager::add_ai_for_side_from_file( side_number side, const std::string& fi
 bool manager::add_ai_for_side_from_config( side_number side, const config& cfg, bool replace ){
 	config parsed_cfg;
 	configuration::parse_side_config(side, cfg, parsed_cfg);
+	config identity = holder_identity(parsed_cfg, cfg);
 
 	if (replace) {
 		remove_ai_for_side(side);
 	}
 
 	std::stack<holder>& ai_stack_for_specific_side = get_or_create_ai_stack_for_side(side);
-	ai_stack_for_specific_side.emplace(side, parsed_cfg);
+	ai_stack_for_specific_side.emplace(side, parsed_cfg, std::move(identity));
 	return true;
 }
 

@@ -69,9 +69,15 @@ The historical 35 differences compared a campaign transition with a rebuilt scen
 
 A separate full snapshot reload lost all three AI IDs, descriptions and ranks, and blanked three replay log IDs. No AI behaviour change has been established. See `logs/ios-review-20261224/facing59`, observer reports `facing59{a,b,c,reload}.json` and the earlier recall pair. The Mac observer linked the updated settings object with private host inputs. It is not the iOS binary.
 
+## AI identity after reload · 24 December 2026
+
+The holder now keeps the AI ID, description and rank separately from its executable configuration. A selected definition takes precedence. The fallback reads a single staged AI with a nonempty ID and no algorithm override. It never selects an algorithm. This change is in the game engine only. The separate add-on remains untouched.
+
+Two isolated Mac runs of a full The Chase snapshot lost nine fields and three replay log identifiers before the change. The new `ios/tests/check_snapshot_reload.py` passes on immediate save and on save after initializing all three AIs. Initialization expands the AI configuration, so the second comparison uses `--initialized-reference` with the corresponding older engine run. Both retained the expected AI configuration, replay commands, game RNG, facing and objectives. Eleven extracted helper checks passed, including an explicit selection and ambiguous input. The manager compiled for arm64 iOS 17. No AI turn was played in this comparison. `logs/ios-review-20261224/identity60/matched.json` records the verified common input, four binaries, outputs and comparison commands.
+
 ## Plan and next work
 
-1. Investigate AI identity loss on snapshot reload without changing the configured AI. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
+1. Rebuild the unsigned device package after the three save fixes. Compare actual AI turns and the remaining faction, player and child-order differences. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the 35 round-trip differences. Check the Recall dialog through the normal interface.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
