@@ -9,6 +9,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 // BEGIN RECOVERY ADAPTER
 namespace revival_saves
@@ -73,6 +74,7 @@ inline continue_choice choose_detailed(intent mode)
 	// The index already sorts newest first, with deterministic tie breaks.
 	// Player files win ties because their timestamps have second precision.
 	auto index = savegame::save_index_class::default_saves_dir();
+	std::vector<std::string> rejected_hints;
 	for(const auto& entry : index->get_saves_list()) {
 		if(recovery.selected && entry.modified() < recovery.selected->saved_at) {
 			break;
@@ -82,13 +84,19 @@ inline continue_choice choose_detailed(intent mode)
 		if(name.size() >= stage.size() && name.compare(name.size() - stage.size(), stage.size(), stage) == 0) {
 			continue;
 		}
-		const auto& summary = entry.summary();
-		if(summary["corrupt"].to_bool() || savegame::loadgame::is_replay_save(summary)
-			|| summary["version"].empty()
-			|| !savegame::loadgame::is_version_supported(summary["version"].str())) {
-			continue;
-		}
-		if(mode != intent::title && !playable_file(index->dir(), name)) {
+		// The title only needs a visibility hint. A cached rejection can be
+		// stale after a replacement that preserved the file's timestamp.
+		if(mode == intent::title) {
+			const auto& summary = entry.summary();
+			if(summary["corrupt"].to_bool() || savegame::loadgame::is_replay_save(summary)
+				|| summary["version"].empty()
+				|| !savegame::loadgame::is_version_supported(summary["version"].str())) {
+				if(!recovery.selected) {
+					rejected_hints.push_back(name);
+				}
+				continue;
+			}
+		} else if(!playable_file(index->dir(), name)) {
 			continue;
 		}
 		if(mode == intent::automatic) {
@@ -100,6 +108,16 @@ inline continue_choice choose_detailed(intent mode)
 			&& recovery.rejected_current_saved_at
 			&& entry.modified() <= *recovery.rejected_current_saved_at;
 		return {std::move(choice), warn};
+	}
+
+	// Only recheck negative title hints when no other save would expose
+	// Continue. Activation always checks the file contents in time order.
+	for(const auto& name : rejected_hints) {
+		if(playable_file(index->dir(), name)) {
+			savegame::load_game_metadata choice{index, name};
+			choice.check_version_on_load = true;
+			return {std::move(choice), false};
+		}
 	}
 
 	if(!recovery.selected) {

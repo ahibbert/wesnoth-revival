@@ -1,6 +1,8 @@
 """Compile real port entry points against a tiny deterministic engine fixture.
 Run with --tree pointing at either a pristine checkout or a patched checkout.
 Only the test's own temporary directory is used for saves. No Apple SDK required.
+Includes same-timestamp replacements behind stale negative cache entries.
+The deterministic index and parser stubs exercise launcher selection separately from native WML tests.
 """
 import argparse, os, pathlib, subprocess, tempfile, textwrap
 P = pathlib.Path
@@ -57,7 +59,10 @@ struct value {
 struct config {
     std::map<std::string,value> fields;
     value operator[](const std::string& k)const{auto it=fields.find(k);return it==fields.end()?value{}:it->second;}
-    bool has_child(const std::string& k)const{return k=="snapshot"||k=="side";}
+    bool has_child(const std::string& k)const{
+        if(k=="snapshot"||k=="side")return !fields.count("fixture_no_snapshot");
+        return k=="replay"&&fields.count("fixture_replay");
+    }
     bool validate_wml()const{return fields.count("invalid")==0;}
     const config& child_or_empty(const std::string&)const{return *this;}
 };
@@ -101,11 +106,25 @@ struct loadgame {
     static bool is_replay_save(const config& c){return c["replay"].to_bool()&&!c["snapshot"].to_bool(true);}
     static bool is_version_supported(const version_info&);
 };
+inline int ordinary_reads=0;
 void read_save_file(const std::string& dir,const std::string& name,config& cfg,std::string*){
+    if(dir=="saves")++ordinary_reads;
     std::ifstream in(std::filesystem::path(dir)/name,std::ios::binary);
     std::string bytes;std::getline(in,bytes);
-    if(bytes!="valid snapshot"+preferences::ext)throw game::load_game_failed{};
-    cfg.fields["version"]={"1.18.8"};
+    cfg.fields.clear();
+    if(bytes=="valid snapshot"+preferences::ext) {
+        cfg.fields["version"]={"1.18.8"};
+    } else if(bytes=="replay only"+preferences::ext) {
+        cfg.fields["version"]={"1.18.8"};
+        cfg.fields["fixture_no_snapshot"]={"yes"};
+        cfg.fields["fixture_replay"]={"yes"};
+    } else if(bytes=="unsupported snapshot"+preferences::ext) {
+        cfg.fields["version"]={"1.10.0"};
+    } else if(bytes=="no version snapshot"+preferences::ext) {
+        // Actual snapshot shape, but the required version is absent.
+    } else {
+        throw game::load_game_failed{};
+    }
 }
 struct ingame_savegame {
     std::string ext;
@@ -318,6 +337,119 @@ int main(int argc,char** argv){
         check(!launcher.load_latest_save()&&gui2::errors==1&&!launcher.load_data_,"empty candidates keep existing error without queueing load");
         check(game_launcher::load_calls==calls_before_empty,"empty candidates do not call load");
     }
+    // A usable title hint should not reparse a library of rejected files.
+    index->list.clear();
+    for(int i=0;i<200;++i) index->list.push_back({"replay-"+std::to_string(i),t+1,replay});
+    index->list.push_back({"newer",t,good});
+    const auto reads_before_title=savegame::ordinary_reads;
+    check(launcher.latest_save_name()=="newer"&&savegame::ordinary_reads==reads_before_title,
+          "cached positive title hint skips re-reading 200 rejected candidates");
+    index->list.clear();
+    const int existing_failures43=failed;
+    const auto original_root43=fs::current_path();
+    std::size_t cases43=0, checks43=0, invalid_checks43=0;
+    // The summary is the cached value, not a summary synthesized from the new
+    // payload. Preserve BOTH file mtime and index timestamp while replacing
+    // bytes. Independent directories prevent recovery claims crossing cases.
+    for(bool with_recovery43:{true,false}) {
+        for(const std::string cached43:{"corrupt","replay","unsupported","empty","good"}) {
+            for(const std::string actual43:{"valid","corrupt","replay","unsupported","empty"}) {
+                ++cases43;
+                const auto case_root43=original_root43/("cache43-"+std::to_string(cases43));
+                fs::create_directories(case_root43/"saves");
+                fs::current_path(case_root43);
+                index->list.clear();
+                gui2::response=gui2::retval::OK;
+                gui2::prompts=0;
+                const std::string name43="restored"+preferences::ext;
+                const auto when43=std::time(nullptr);
+                config cached_summary43;
+                if(cached43!="empty")cached_summary43.fields["version"]={"1.18.8"};
+                if(cached43=="corrupt")cached_summary43.fields["corrupt"]={"yes"};
+                if(cached43=="replay") {
+                    cached_summary43.fields["replay"]={"yes"};
+                    cached_summary43.fields["snapshot"]={"no"};
+                }
+                if(cached43=="unsupported")cached_summary43.fields["version"]={"1.10.0"};
+                const auto payload43=[&](const std::string& kind){
+                    if(kind=="valid"||kind=="good")return "valid snapshot"+preferences::ext;
+                    if(kind=="replay")return "replay only"+preferences::ext;
+                    if(kind=="unsupported")return "unsupported snapshot"+preferences::ext;
+                    if(kind=="empty")return "no version snapshot"+preferences::ext;
+                    return std::string("damaged bytes");
+                };
+                const auto write43=[&](const std::string& bytes){
+                    std::ofstream out(fs::path("saves")/name43,std::ios::binary|std::ios::trunc);
+                    out<<bytes;out.close();
+                    if(!out)throw std::runtime_error("cache43 fixture write failed");
+                };
+                write43(payload43(cached43));
+                const auto mtime43=fs::last_write_time(fs::path("saves")/name43);
+                index->list={{name43,when43,cached_summary43}};
+                write43(payload43(actual43));
+                fs::last_write_time(fs::path("saves")/name43,mtime43);
+                auto store43=revival_saves::storage();
+                std::string recovery_name43;
+                if(with_recovery43) {
+                    const auto published43=store43.publish("valid snapshot"+preferences::ext,preferences::ext,when43-120);
+                    if(!published43.committed||!published43.auto_ready)throw std::runtime_error("cache43 recovery setup failed");
+                    const auto selected43=store43.select();
+                    if(!selected43)throw std::runtime_error("cache43 no recovery after publication");
+                    recovery_name43=selected43->filename;
+                }
+                const std::string label43=std::string(with_recovery43?"recovery/":"only-save/")+cached43+"->"+actual43;
+                const auto expect43=[&](bool ok,const std::string& reason){
+                    ++checks43;if(actual43!="valid")++invalid_checks43;
+                    check(ok,("CACHE43 "+label43+" "+reason).c_str());
+                };
+                expect43(fs::last_write_time(fs::path("saves")/name43)==mtime43&&index->list[0].modified()==when43,
+                         "replacement preserves file and cached timestamps");
+                // Verify actual eligibility independently of cached summary.
+                expect43(revival_saves::playable_file("saves",name43)==(actual43=="valid"),"actual payload eligibility");
+                launcher=game_launcher{};
+                launcher.revival_restore_suspended_session();
+                if(with_recovery43&&actual43!="valid") {
+                    expect43(launcher.load_data_&&launcher.load_data_->filename==recovery_name43,
+                             "invalid actual bytes must not veto healthy automatic recovery");
+                } else {
+                    expect43(!launcher.load_data_,"valid newer ordinary save suppresses older automatic recovery");
+                }
+                launcher=game_launcher{};
+                const auto calls43=game_launcher::load_calls;
+                const bool opened43=launcher.load_latest_save();
+                if(actual43=="valid") {
+                    expect43(opened43&&launcher.load_data_&&launcher.load_data_->filename==name43&&launcher.load_data_->check_version_on_load,
+                             "Continue selects exact valid replacement with version gate");
+                    expect43(game_launcher::load_calls==calls43+1,"Continue invokes loader once for valid replacement");
+                } else if(with_recovery43) {
+                    expect43(opened43&&launcher.load_data_&&launcher.load_data_->filename==recovery_name43,
+                             "Continue rejects invalid actual bytes and chooses healthy recovery");
+                } else {
+                    expect43(!opened43&&!launcher.load_data_&&game_launcher::load_calls==calls43,
+                             "invalid only-save must not queue or call loader");
+                }
+                if(!with_recovery43) {
+                    launcher=game_launcher{};
+                    if(actual43=="valid") {
+                        expect43(launcher.latest_save_name()==name43,"title exposes valid replacement when it is the only save");
+                    } else if(cached43!="good") {
+                        expect43(launcher.latest_save_name().empty(),"rejected only-save metadata does not advertise a save");
+                    }
+                    // A cached-good title hint may advertise an invalid file;
+                    // activation above MUST still reject its current bytes.
+                }
+                std::ifstream final43(fs::path("saves")/name43,std::ios::binary);
+                const std::string retained43((std::istreambuf_iterator<char>(final43)),{});
+                expect43(retained43==payload43(actual43)&&fs::last_write_time(fs::path("saves")/name43)==mtime43,
+                         "selection preserves replacement bytes and timestamp");
+                fs::current_path(original_root43);
+            }
+        }
+    }
+    index->list.clear();
+    std::cout<<"CACHE43 "<<(preferences::ext.empty()?"plain":preferences::ext)<<": "<<cases43<<" cases, "<<checks43
+             <<" checks ("<<invalid_checks43<<" on invalid payloads); existing failures="<<existing_failures43
+             <<", added failures="<<(failed-existing_failures43)<<"\n";
     std::cout<<"fixture "<<(preferences::ext.empty()?"plain":preferences::ext)<<": "<<failed<<" failures\n";
     return failed?1:0;
 }
