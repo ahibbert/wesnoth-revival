@@ -24,7 +24,7 @@ The latest unsigned **1.18.8 (4)** device build is from `86ebd4c3f21`. All 598 R
 [Detailed handoff through the screen-scale fix](https://github.com/ahibbert/wesnoth-revival/blob/03315d9592e06aecfab128fdd29a14afc470450c/HANDOFF.md) includes the reproduction steps, evidence paths and comparison points.
 
 - The first 31 reviewed commits through `4ecdf5897e5` covered recovery, failed saves, lifecycle, touch controls, tutorial, local file handling and packaging. Keep the `1d6ad99bdb` headless guard in `src/theme.cpp` and the round-10 default paths `build-ios` and `dist/Wesnoth.app`.
-- A controlled Two Brothers victory transferred 305 gold and Brent to The Chase. Synced recall and reload preserved his identity, traits and stats with 285 gold left. Ordinary victory and defeat remain open.
+- A controlled Two Brothers victory transferred 305 gold and Brent to The Chase. Synced recall and reload preserved his identity, traits and stats with 285 gold left. Leader defeat passed in the opening scenario on Mac. Ordinary victory remains open.
 - The phone sidebar now separates unit values and terrain reports. Both attack rows fit the tested Arvith case at 100% and 150%. The scrollable report shows complete details. Actions follows selection and the map menu follows the pressed hex. Five private host runs covered allied, empty, enemy, shrouded and Actions cases without changing the selection. Physical holds, translations, conditions and spectator views remain open.
 
 ## Save and campaign checks · 24 December 2026
@@ -40,6 +40,11 @@ The latest unsigned **1.18.8 (4)** device build is from `86ebd4c3f21`. All 598 R
 - Dismiss now requires confirmation for every unit on iOS. The unmodified dialog removed a nonloyal level-one Brent at 7/42 XP even when the player then closed Recall with Cancel. In the Mac probe with the iOS branch enabled, No preserved the entire roster and replay at 100% and 150%. Yes removed only Brent and appended one disband command. Both retained 305 gold. The loyal warning and desktop behavior passed separately. See `ios/tests/check_recall_dismissal.py`, private `dialog64/native65.o` (iOS 17 Release compile), `dismiss65review.final` and `sidebar47/profiles/d64{refuse65,direct65,no65,yes65,largeNo65,largeYes65,loyal65,desktop65}`. Check physical target spacing and translations.
 - In ten further Mac runs, the last entry in the stored roster was Magrid. The lowest rendered row was Hann. The probe checked his name and row position, scrolled with simulated finger events, then selected him with mouse events. At 100% and 150% the last row needed two swipes at 1024×540 and one at 1024×768. All seven confirmed recalls across both veterans reloaded with 285 gold and one recorded recall. Three Cancel runs kept eight veterans and 305 gold. These sizes use a host renderer. Verify real iPad layout and finger input separately. See `sidebar47/profiles/d64hann67*`, `d64last67*` and `profiles/reload*`.
 - Private evidence under `logs/ios-review-20261224` includes `cloud54`, `haptics55`, `keyboard56`, `content57`, `content58`, `facing59`, `identity60/matched.json`, `turn61/continuation.json`, `engine62` and `engine62trace.log`. Use `ios/tests/check_snapshot_reload.py` for full immediate resaves. Do not use a carryover-only save as a full snapshot.
+
+## Campaign outcomes · 24 December 2026
+
+- In Rooting Out a Mage, the test clicked End Turn and confirmed each empty turn. Enemy attacks killed Arvith on turn 13 in a clean 150% run and turn 10 after reloading a turn-eight save at 100%. Both showed his last words and Defeat. Screenshots show End Scenario, which returned to the title screen. At 150% the two-line label sits close to the button edges. Check translations, finger accuracy and truncated sidebar labels on hardware.
+- Each later autosave retained the earlier replay commands. The last pre-defeat saves had 277 commands including 39 attacks and 175 including 24 respectively. A first capture hit its time bound on turn nine and its indexing script failed. Only a verified copy of its turn-eight autosave was reused. The two completed runs used faster display preferences, SDL mouse input and the Mac phone layout. No units or outcomes were forced. The test launched the campaign or save directly. See `dialog64/report69.json`, `dialog64/verify69.py` and `sidebar47/profiles/d64defeat69{a,b,c}`.
 
 ## The original 35 differences
 
@@ -57,7 +62,7 @@ The Chase places scenery at (10, 1). The signpost has no pickup event. Sighting 
 
 ## Plan and next work
 
-1. Play through an ordinary campaign victory and defeat. Keep scripted state checks separate from end-to-end play. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
+1. Win the opening scenario using legal movement and combat. Check the carryover, then play the rest of the campaign. Keep scripted state checks separate from end-to-end play. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue long-campaign carryover, missing-content handling and the remaining checks in the table.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
