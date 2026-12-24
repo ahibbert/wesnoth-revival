@@ -38,7 +38,8 @@ with tempfile.TemporaryDirectory(prefix='package safety fixture ') as temp:
                    'campaigns/tutorial/scenarios/01_Tutorial_part_1.cfg',
                    'campaigns/tutorial/scenarios/02_Tutorial_part_2.cfg',
                    'gui/widget/button_default.cfg',
-                   'campaigns/tutorial/gui/character_selection.cfg', 'gui/window/message.cfg')
+                   'campaigns/tutorial/gui/character_selection.cfg', 'gui/window/message.cfg',
+                   'gui/window/unit_attack.cfg', 'gui/widget/unit_preview_pane.cfg')
     for rel in touch_files:
         target = src / 'data' / rel
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -164,11 +165,25 @@ cp "$4" "$6"
     assert staged_button.count('id = "revival_tutorial_hero"') == 1
     assert staged_button.count('{_GUI_RESOLUTION () 112 160 88 16 6 (22) () 255}') == 1
     assert staged_selector.count('definition = "revival_tutorial_hero"') == 2
+    staged_attack = (success / 'data/gui/window/unit_attack.cfg').read_text(encoding='utf8')
+    staged_preview = (success / 'data/gui/widget/unit_preview_pane.cfg').read_text(encoding='utf8')
+    assert '{GUI_FILLER_ROW HEIGHT=10}' not in staged_attack
+    assert staged_attack.count('id = "damage_calculation"') == 1
+    footer = staged_attack[staged_attack.index('#define _GUI_BUTTON_ROW'):]
+    assert all(f'id = "{button}"' in footer for button in ('damage_calculation', 'ok', 'cancel'))
+    assert footer[:footer.index('#enddef')].count('[row]') == 1
+    for name in ('MINIMAL_LEFT', 'MINIMAL_RIGHT'):
+        start = staged_preview.index(f'#define _GUI_UNIT_PREVIEW_PANE_{name}')
+        end = staged_preview.index('#enddef', start)
+        pane = staged_preview[start:end]
+        assert pane.count('id = "type_details_minimal"') == 1
+        assert pane.count('id = "type_profile"') == 1
+        assert pane.index('{_GUI_UNIT_PREVIEW_PANE_TYPE_DRAWING}') < pane.index('id = "type_profile"')
     # A subsequent call cannot silently replace the newly published app.
     before = {str(p.relative_to(success)): p.read_bytes() for p in success.rglob('*') if p.is_file()}
     assert run(success).returncode != 0
     assert before == {str(p.relative_to(success)): p.read_bytes() for p in success.rglob('*') if p.is_file()}
-    print('PASS: fresh bundle, four text and three scoped GUI transformations, original inputs, icons and repeat preservation')
+    print('PASS: fresh bundle, four text and five scoped GUI transformations, original inputs, icons and repeat preservation')
     default = base / 'dist/Wesnoth.app'
     assert run(default, default_output=True).returncode == 0
     assert (default / 'wesnoth').is_file()

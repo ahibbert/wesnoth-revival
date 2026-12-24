@@ -11,7 +11,8 @@ TEXT_FILES = ["tips.cfg", "campaigns/tutorial/utils/utils.cfg",
               "campaigns/tutorial/scenarios/01_Tutorial_part_1.cfg",
               "campaigns/tutorial/scenarios/02_Tutorial_part_2.cfg"]
 GUI_FILES = ["gui/widget/button_default.cfg",
-             "campaigns/tutorial/gui/character_selection.cfg"]
+             "campaigns/tutorial/gui/character_selection.cfg",
+             "gui/window/unit_attack.cfg", "gui/widget/unit_preview_pane.cfg"]
 MESSAGE = "gui/window/message.cfg"
 FILES = TEXT_FILES + GUI_FILES + [MESSAGE]
 DESKTOP = re.compile(r"mouse|click|hover|hotkey|keyboard|spacebar|<b>(?:u|n|space|shift|F1)</b>", re.I)
@@ -54,7 +55,7 @@ with TemporaryDirectory(prefix="wesnoth-touch-") as tmp:
         assert label in second, label
     assert "Tap to continue" in contents[FILES[1]]
     assert "With move previews turned off, the first tap moves you." in first
-    button_rel, selector_rel = GUI_FILES
+    button_rel, selector_rel = GUI_FILES[:2]
     button_before = before[button_rel].decode("utf8")
     marker = "#undef _GUI_BUTTON_FONT_SIZE"
     definition = ('[button_definition]\n'
@@ -84,6 +85,24 @@ id = "revival_recovery_choice"
     addition = button_line + '                                definition = "revival_tutorial_hero"\n'
     assert selector_before.count(button_line) == 2
     assert contents[selector_rel] == selector_before.replace(button_line, addition, 2)
+
+    attack_rel, preview_rel = GUI_FILES[2:]
+    attack = contents[attack_rel]
+    assert "{GUI_FILLER_ROW HEIGHT=10}" not in attack
+    assert attack.count('id = "damage_calculation"') == 1
+    button_start = attack.index('#define _GUI_BUTTON_ROW')
+    button_end = attack.index('#enddef', button_start)
+    footer = attack[button_start:button_end]
+    assert all(footer.count(f'id = "{button}"') == 1 for button in ("damage_calculation", "ok", "cancel"))
+    assert footer.count("[row]") == 1, "attack controls must share one footer row"
+    preview = contents[preview_rel]
+    for name in ("MINIMAL_LEFT", "MINIMAL_RIGHT"):
+        start = preview.index(f"#define _GUI_UNIT_PREVIEW_PANE_{name}")
+        end = preview.index("#enddef", start)
+        pane = preview[start:end]
+        assert pane.count('id = "type_details_minimal"') == 1
+        assert pane.count('id = "type_profile"') == 1
+        assert pane.index("{_GUI_UNIT_PREVIEW_PANE_TYPE_DRAWING}") < pane.index('id = "type_profile"')
     for k in FILES:
         assert before[k] == (root/"data"/k).read_bytes(), k
 
@@ -95,7 +114,7 @@ id = "revival_recovery_choice"
         "fail closed on mixed partially transformed inputs"
     print("PASS mixed partial-transform guard")
 
-    # Drift in the last GUI input must reject the complete seven-file transform
+    # Drift in any pinned GUI input must reject the complete nine-file transform
     # before writing even the earlier text outputs.
     for k in FILES:
         (out/k).write_bytes(before[k])
@@ -108,4 +127,13 @@ id = "revival_recovery_choice"
     snapshot = {k:(out/k).read_bytes() for k in FILES}
     altered = subprocess.run(cmd, capture_output=True)
     assert altered.returncode != 0 and snapshot == {k:(out/k).read_bytes() for k in FILES}, "message layout drift changed another file"
-    print("PASS touch text, recovery choices and scoped Tutorial chooser sizing. Original WML structure, exact GUI transforms, upstream files and seven-input fail-closed guard verified.")
+    (out/MESSAGE).write_bytes(before[MESSAGE])
+    for rel in GUI_FILES[2:]:
+        target = out/rel
+        target.write_bytes(before[rel] + b"\n# drift\n")
+        snapshot = {k:(out/k).read_bytes() for k in FILES}
+        altered = subprocess.run(cmd, capture_output=True)
+        assert altered.returncode != 0 and snapshot == {k:(out/k).read_bytes() for k in FILES}, \
+            f"{rel} drift changed another file"
+        target.write_bytes(before[rel])
+    print("PASS touch text, recovery choices, Tutorial chooser and attack layout. Original WML, pinned GUI transforms and nine-input fail-closed guard verified.")

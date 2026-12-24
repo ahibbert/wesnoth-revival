@@ -66,8 +66,19 @@ GUI_PATCHES = {
     "gui/window/message.cfg": "d7a32cbb5ce80bde23f57bf087ef7996985895a6300f6e062e658a041c42c34b",
     "gui/widget/button_default.cfg": "8922b876ffbf119681345062b8502f8c0beb392b797af16dd1d6e469bd925425",
     "campaigns/tutorial/gui/character_selection.cfg": "9ca443ac46a94cd270c1c4376e373d83e0f84258f2a6392d497246c323143864",
+    "gui/window/unit_attack.cfg": "a6796076694b83cda00412a1cef174eaf4ae42250e55113019bb9de4909c7535",
+    "gui/widget/unit_preview_pane.cfg": "803d9f95cff168de53328ddb51cbd84910f251261388638133443399cc001b60",
 }
 PATCHES.update({rel: (digest, {}) for rel, digest in GUI_PATCHES.items()})
+
+def replace_section(text, start, end, replacement, rel):
+    if text.count(start) != 1:
+        raise SystemExit(f"Review touch transform: unexpected start anchor in {rel}")
+    begin = text.index(start)
+    finish = text.find(end, begin)
+    if finish < 0:
+        raise SystemExit(f"Review touch transform: unexpected end anchor in {rel}")
+    return text[:begin] + replacement + text[finish + len(end):]
 
 def prepare(app):
     if app.suffix != ".app" or app.is_symlink() or not app.is_dir():
@@ -136,6 +147,126 @@ id = "revival_recovery_choice"
     for i in reversed(matches):
         selector_lines.insert(i + 1, '                                definition = "revival_tutorial_hero"\n')
     changes[app / "data" / selector_rel] = "".join(selector_lines).encode("utf8")
+
+    attack_rel = "gui/window/unit_attack.cfg"
+    attack = validated[attack_rel].decode("utf8")
+    attack = attack.replace("\n\t\t\t{GUI_FILLER_ROW HEIGHT=10}\n", "\n", 1)
+    if "{GUI_FILLER_ROW HEIGHT=10}" in attack:
+        raise SystemExit("Review touch transform: duplicate attack-window filler")
+    button_row = '''#define _GUI_BUTTON_ROW
+[grid]
+
+	[row]
+		[column]
+			grow_factor = 1
+			border = "all"
+			border_size = 5
+			[button]
+				id = "damage_calculation"
+				definition = "default"
+				label = _ "Damage Calculation"
+			[/button]
+		[/column]
+		[column]
+			border = "all"
+			border_size = 5
+			[button]
+				id = "ok"
+				definition = "default"
+				label = _ "Attack"
+			[/button]
+		[/column]
+		[column]
+			border = "all"
+			border_size = 5
+			[button]
+				id = "cancel"
+				definition = "default"
+				label = _ "Cancel"
+			[/button]
+		[/column]
+	[/row]
+
+[/grid]
+#enddef'''
+    attack = replace_section(attack, "#define _GUI_BUTTON_ROW", "#enddef", button_row, attack_rel)
+    changes[app / "data" / attack_rel] = attack.encode("utf8")
+
+    preview_rel = "gui/widget/unit_preview_pane.cfg"
+    preview = validated[preview_rel].decode("utf8")
+    preview_macros = {
+        "#define _GUI_UNIT_PREVIEW_PANE_MINIMAL_LEFT": '''#define _GUI_UNIT_PREVIEW_PANE_MINIMAL_LEFT
+	[grid]
+		[row]
+			[column]
+				border = "right"
+				border_size = 5
+				[grid]
+					[row]
+						[column]
+							{_GUI_UNIT_PREVIEW_PANE_TYPE_DRAWING}
+						[/column]
+					[/row]
+					[row]
+						[column]
+							[button]
+								id = "type_profile"
+								definition = "default"
+								label = _ "Profile"
+							[/button]
+						[/column]
+					[/row]
+				[/grid]
+			[/column]
+			[column]
+				grow_factor = 1
+				[label]
+					id = "type_details_minimal"
+					definition = "default_small"
+					text_alignment = "right"
+				[/label]
+			[/column]
+		[/row]
+	[/grid]
+#enddef''',
+        "#define _GUI_UNIT_PREVIEW_PANE_MINIMAL_RIGHT": '''#define _GUI_UNIT_PREVIEW_PANE_MINIMAL_RIGHT
+	[grid]
+		[row]
+			[column]
+				grow_factor = 1
+				[label]
+					id = "type_details_minimal"
+					definition = "default_small"
+					text_alignment = "left"
+				[/label]
+			[/column]
+			[column]
+				border = "left"
+				border_size = 5
+				[grid]
+					[row]
+						[column]
+							{_GUI_UNIT_PREVIEW_PANE_TYPE_DRAWING}
+						[/column]
+					[/row]
+					[row]
+						[column]
+							[button]
+								id = "type_profile"
+								definition = "default"
+								label = _ "Profile"
+							[/button]
+						[/column]
+					[/row]
+				[/grid]
+			[/column]
+		[/row]
+	[/grid]
+#enddef''',
+    }
+    for start, replacement in preview_macros.items():
+        preview = replace_section(preview, start, "#enddef", replacement, preview_rel)
+    changes[app / "data" / preview_rel] = preview.encode("utf8")
 
     for path, data in changes.items():
         path.write_bytes(data)
