@@ -6,7 +6,7 @@
 
 | ID | Evidence so far | Next check |
 |---|---|---|
-| 01 | Mac recovery opened gzip, bzip2 and plain saves. | Terminate after a background save. Compare the restored turn, undo, units and gold on both devices. Confirm newer manual progress wins. |
+| 01 | Mac recovery opened gzip, bzip2 and plain saves. Title-screen Load opened a real campaign autosave in 11 host runs with single or mixed save lists. Declining deletion and cancelling preserved all four files. | Terminate after a background save. Compare the restored turn, undo, units and gold on both devices. Confirm newer manual progress wins. |
 | 02 | Local transaction and quiet-failure checks passed. | Inject low space, failed replacement and interrupted publication in a test container. Preserve the last good snapshot. |
 | 03 | AI and Recruit use a pre-action checkpoint. Host checks covered both paths. | Interrupt combat, story, dialogs, recruit, enemy turns and replay. Compare the next action after restart. |
 | 04 | Seven Continue, seven pending-recovery, four stale-index and nine confirmation cases passed on Mac. | Tap through title recovery with missing content, damaged saves and a newer manual game. |
@@ -46,7 +46,7 @@
 
 | ID | Evidence so far | Next check |
 |---|---|---|
-| 26 | Local qualifications reuse 1.18.8 (4). The unsigned build from `86ebd4c3f21` matched all 20,671 runtime resources from `051e2ea9286`. Repackaging for Attack and Damage Calculations changed only three GUI resources. See the handoff for UUID and digests. | Assign the authorised distribution build its own identity. Reconcile source, assets, configuration and symbols. |
+| 26 | Local qualifications reuse 1.18.8 (4). The unsigned build from `86ebd4c3f21` matched all 20,671 runtime resources from `051e2ea9286`. Repackaging for Attack, Damage Calculations and Load changed only four GUI resources. See the handoff for UUID and digests. | Assign the authorised distribution build its own identity. Reconcile source, assets, configuration and symbols. |
 | 27 | A pinned offline restore built successfully at an earlier revision. | Reproduce the exact final source package, including Lua, overlays, tools and licences, with no private inputs. |
 | 28 | Earlier inspection found file and timing imports and no privacy manifest. | Trace actual uses in app and dependencies, review data handling and verify declarations against the finished product. |
 | 29 | Rights and distribution review remains open. | Confirm licences, notices, names, credits, unofficial status and free distribution for the final assets and source. |

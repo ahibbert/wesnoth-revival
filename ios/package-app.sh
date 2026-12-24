@@ -78,7 +78,7 @@ files += [src / "data" / rel for rel in (
     "gui/widget/button_default.cfg",
     "campaigns/tutorial/gui/character_selection.cfg",
     "gui/window/unit_attack.cfg", "gui/widget/unit_preview_pane.cfg",
-    "gui/window/attack_predictions.cfg")]
+    "gui/window/attack_predictions.cfg", "gui/window/game_load.cfg")]
 for pattern in ("*.cfg", "*.txt"):
     matches = list((src / "data").glob(pattern))
     if not matches:

@@ -70,6 +70,7 @@ GUI_PATCHES = {
     "gui/window/unit_attack.cfg": "a6796076694b83cda00412a1cef174eaf4ae42250e55113019bb9de4909c7535",
     "gui/widget/unit_preview_pane.cfg": "803d9f95cff168de53328ddb51cbd84910f251261388638133443399cc001b60",
     "gui/window/attack_predictions.cfg": "6d677ddf63ac7db23f7db5158c2efd2b473127896b886d1226afbecdef1368ad",
+    "gui/window/game_load.cfg": "987ad8ec8d69f619ff3c6ce0e10f78035844ef1f1cac11ad99b3b62390830ba9",
 }
 PATCHES.update({rel: (digest, {}) for rel, digest in GUI_PATCHES.items()})
 
@@ -298,6 +299,32 @@ id = "revival_recovery_choice"
     )
     predictions = predictions[:window_start] + window[:first] + header + window[body:last] + window[end:]
     changes[app / "data" / predictions_rel] = predictions.encode("utf8")
+
+    load_rel = "gui/window/game_load.cfg"
+    load_window = validated[load_rel].decode("utf8")
+    minimap_size = "{GUI_FORCE_WIDGET_MINIMUM_SIZE 260 260 ("
+    compact_minimap_size = '{GUI_FORCE_WIDGET_MINIMUM_SIZE 260 "(min(260, max(90, screen_height - 450)))" ('
+    # Reserve space for the footer. Use the existing row breaks between
+    # options so large text does not push Cancel outside the dialog.
+    for old, new, count in (
+        (minimap_size, compact_minimap_size, 1),
+        ("#[/row]", "[/row]", 2),
+        ("#[row]", "[row]", 2),
+        ("wrap = false", "wrap = true", 1),
+    ):
+        if load_window.count(old) != count:
+            raise SystemExit(f"Review touch transform: unexpected Load layout at {old}")
+        load_window = load_window.replace(old, new, count)
+    # The widest filename and date set the width of every save row. Limit
+    # both labels, leaving the linked sort headers and stored names intact.
+    for field, limit in (("filename", 23), ("date", 10)):
+        pad = "\n" + "\t" * 10
+        cell = f'id = "{field}"{pad}definition = "default"{pad}linked_group = "{field}"'
+        if load_window.count(cell) != 1:
+            raise SystemExit(f"Review touch transform: unexpected Load column {field}")
+        wrapped = f"{cell}{pad}wrap = true{pad}characters_per_line = {limit}"
+        load_window = load_window.replace(cell, wrapped, 1)
+    changes[app / "data" / load_rel] = load_window.encode("utf8")
 
     for path, data in changes.items():
         path.write_bytes(data)

@@ -13,7 +13,7 @@ TEXT_FILES = ["tips.cfg", "campaigns/tutorial/utils/utils.cfg",
 GUI_FILES = ["gui/widget/button_default.cfg",
              "campaigns/tutorial/gui/character_selection.cfg",
              "gui/window/unit_attack.cfg", "gui/widget/unit_preview_pane.cfg",
-             "gui/window/attack_predictions.cfg"]
+             "gui/window/attack_predictions.cfg", "gui/window/game_load.cfg"]
 MESSAGE = "gui/window/message.cfg"
 FILES = TEXT_FILES + GUI_FILES + [MESSAGE]
 DESKTOP = re.compile(r"mouse|click|hover|hotkey|keyboard|spacebar|<b>(?:u|n|space|shift|F1)</b>", re.I)
@@ -87,7 +87,7 @@ id = "revival_recovery_choice"
     assert selector_before.count(button_line) == 2
     assert contents[selector_rel] == selector_before.replace(button_line, addition, 2)
 
-    attack_rel, preview_rel, predictions_rel = GUI_FILES[2:]
+    attack_rel, preview_rel, predictions_rel, load_rel = GUI_FILES[2:]
     attack = contents[attack_rel]
     assert "{GUI_FILLER_ROW HEIGHT=10}" not in attack
     assert attack.count('id = "damage_calculation"') == 1
@@ -126,6 +126,24 @@ id = "revival_recovery_choice"
             rows.append(grids.pop())
     assert not grids and rows[-1] == [1, 1] and rows[0] == [2], rows
     assert '"base_damage"' in predictions and '"chance_to_hit"' in predictions and '_GUI_HP_GRAPH' in predictions
+    load_window = contents[load_rel]
+    compact_size = '{GUI_FORCE_WIDGET_MINIMUM_SIZE 260 "(min(260, max(90, screen_height - 450)))" ('
+    assert load_window.count(compact_size) == 1
+    # Keep the original controls and translations. Enable the two existing
+    # row breaks between the three options and wrap the preview within its pane.
+    expected = before[load_rel].decode("utf8").replace(
+        "{GUI_FORCE_WIDGET_MINIMUM_SIZE 260 260 (", compact_size, 1)
+    expected = expected.replace("#[/row]", "[/row]").replace("#[row]", "[row]")
+    for field, limit in (("filename", 23), ("date", 10)):
+        marker = f'id = "{field}"'
+        field_start = expected.index(marker, expected.index('id = "savegame_list"'))
+        group = f'linked_group = "{field}"'
+        pos = expected.index(group, field_start) + len(group)
+        pad = "\n" + "\t" * 10
+        expected = expected[:pos] + pad + "wrap = true" + pad + f"characters_per_line = {limit}" + expected[pos:]
+    assert load_window == expected.replace("wrap = false", "wrap = true", 1)
+    assert '{GUI_FORCE_WIDGET_MINIMUM_SIZE 260 260 (' not in load_window
+    assert 'id = "slblSummary"' in load_window and 'vertical_scrollbar_mode = "auto"' in load_window
     for k in FILES:
         assert before[k] == (root/"data"/k).read_bytes(), k
 
@@ -137,7 +155,7 @@ id = "revival_recovery_choice"
         "fail closed on mixed partially transformed inputs"
     print("PASS mixed partial-transform guard")
 
-    # Drift in any pinned GUI input must reject the complete ten-file transform
+    # Drift in any pinned GUI input must reject the complete eleven-file transform
     # before writing even the earlier text outputs.
     for k in FILES:
         (out/k).write_bytes(before[k])
@@ -159,4 +177,4 @@ id = "revival_recovery_choice"
         assert altered.returncode != 0 and snapshot == {k:(out/k).read_bytes() for k in FILES}, \
             f"{rel} drift changed another file"
         target.write_bytes(before[rel])
-    print("PASS touch text, recovery choices, Tutorial chooser and attack layouts. Original WML, pinned GUI transforms and ten-input fail-closed guard verified.")
+    print("PASS touch text, recovery choices, Tutorial chooser, attack and Load layouts. Original WML, pinned GUI transforms and eleven-input fail-closed guard verified.")
