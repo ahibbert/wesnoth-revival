@@ -2,9 +2,9 @@
 import re
 
 
-def render(text, initial):
-    # One resolution is sufficient here. The iOS theme loader appends the
-    # original Default resolutions for windows smaller than 1024x720.
+def render(text, initial, rows, positions):
+    # The full tablet resolution remains the stock iPad layout. Explicit
+    # partials below keep its controls and reports usable on short canvases.
     start = text.index("    [partialresolution]")
     text = text[:start] + text[text.index("[/theme]", start):]
     text = text.replace("id=DefaultPhone", "id=DefaultTablet\n    hidden=yes", 1)
@@ -83,4 +83,85 @@ def render(text, initial):
         ("unit-weapons", 8, 498, 260, 148, 16),
     ):
         change(name, f"=+{x},{y},+{width},+{height}", ref="sidebar-panel", font_size=str(size))
+
+    compact = """
+    [partialresolution]
+        id=1024x540-tablet
+        inherits=1024x720-tablet
+        width=1024
+        height=540
+"""
+
+    def partial_change(block, name, rect, **attrs):
+        block += "        [change]\n            id=" + name + "\n"
+        block += '            rect="' + rect + '"\n'
+        for key, value in attrs.items():
+            block += "            " + key + "=" + value + "\n"
+        return block + "        [/change]\n"
+
+    compact = partial_change(compact, "screen", "0,0,1024,540")
+    compact = partial_change(compact, "sidebar-panel", "+0,0,1024,540")
+    compact = partial_change(compact, "map-area", "=,+0,+748,540")
+    compact = partial_change(compact, "minimap-panel", "=+8,-130,+110,+110",
+                             ref="sidebar-panel", yanchor="bottom",
+                             image="themes/classic/minimap-800.png")
+    compact = partial_change(compact, "mini-map", "=+2,=+2,+106,+106", yanchor="bottom")
+    compact = partial_change(compact, "button-endturn", "=+122,-54,+146,+48",
+                             yanchor="bottom", image="large-button")
+    compact = partial_change(compact, "observers", "=+248,4,+20,+20", ref="sidebar-panel")
+    compact = partial_change(compact, "status-position", "=+8,0,+236,+30",
+                             ref="sidebar-panel", font_size="16")
+    compact = partial_change(compact, "terrain-description", "=+8,30,+260,+30",
+                             ref="sidebar-panel", font_size="15")
+    compact = partial_change(compact, "image-tod", "=+8,60,+114,+30", ref="sidebar-panel")
+    compact = partial_change(compact, "tod-stats", "=+126,60,+58,+30", ref="sidebar-panel", font_size="16")
+    compact = partial_change(compact, "status-terrain", "=+188,60,+80,+30", ref="sidebar-panel", font_size="16")
+    compact = partial_change(compact, "unit-box-topleft", "=+8,92,+3,+3", ref="sidebar-panel")
+    for name, x, y, width, height in (
+        ("label-hp", 94, 90, 44, 30), ("unit-hp", 138, 90, 130, 30),
+        ("label-xp", 94, 120, 44, 30), ("unit-xp", 138, 120, 130, 30),
+        ("unit-status", 94, 150, 82, 20), ("unit-vision", 178, 150, 90, 20),
+        ("label-mp", 8, 170, 44, 30), ("unit-moves", 52, 170, 78, 30),
+        ("label-def", 142, 170, 46, 30), ("unit-defense", 188, 170, 80, 30),
+        ("unit-description", 8, 200, 192, 34), ("unit-side", 200, 200, 68, 34),
+        ("unit-type", 8, 234, 180, 34), ("unit-level", 188, 234, 80, 34),
+        ("unit-alignment", 8, 268, 156, 26), ("unit-race", 164, 268, 104, 26),
+        ("unit-traits", 8, 294, 158, 26), ("unit-abilities", 166, 294, 102, 26),
+        ("unit-weapons", 8, 320, 260, 72),
+    ):
+        compact = partial_change(compact, name, f"=+{x},{y},+{width},+{height}",
+                                 ref="sidebar-panel")
+    for index in range(6):
+        x = 122 + (index % 3) * 50
+        y = -146 + (index // 3) * 46
+        compact = partial_change(compact, f"minimap-button-{index+1}",
+                                 f"=+{x},{y},+46,+44", ref="sidebar-panel",
+                                 yanchor="bottom")
+    compact += "    [/partialresolution]\n"
+
+    narrow = """
+    [partialresolution]
+        id=800x540-tablet
+        inherits=1024x540-tablet
+        width=800
+        height=540
+"""
+    narrow = partial_change(narrow, "screen", "0,0,800,540")
+    narrow = partial_change(narrow, "top-panel", "0,0,+524,+112")
+    narrow = partial_change(narrow, "map-area", "=,+0,+524,540")
+    narrow = partial_change(narrow, "sidebar-panel", "+0,0,800,540")
+    narrow = partial_change(narrow, "menu-main", "0,1,+100,+54", ref="top-panel")
+    narrow = partial_change(narrow, "actions-menu", "0,57,+100,+54", ref="top-panel")
+    # Match the phone's three resource rows while retaining the tablet map
+    # and sidebar widths. The disabled battery slot remains engine-managed.
+    for name, icon, value, _, iw, _, vw, _ in rows:
+        if name == "battery":
+            continue
+        x, y = positions[name]
+        if icon:
+            narrow = partial_change(narrow, icon, f"{x},{y+8},+{iw},+17")
+            x += iw + 2
+        narrow = partial_change(narrow, value, f"{x},{y},+{vw},+34")
+    compact += narrow + "    [/partialresolution]\n"
+    text = text.replace("[/theme]", compact + "[/theme]", 1)
     return "# Generated by ios/make-phone-theme.py --tablet from the Default theme.\n" + text

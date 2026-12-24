@@ -185,11 +185,18 @@ text = text[:a] + """        [no_battery]
 # keep its corner anchor.
 sub(r'rect="-173,-50,\+168,\+44"', 'rect="-198,-68,+192,+62"', count=1)
 
+# Narrow phone and tablet windows share these three resource rows.
+positions = {
+    "turn": (106, 2), "upkeep": (254, 2),
+    "villages": (106, 39), "units": (211, 39), "gold": (304, 39),
+    "income": (106, 76), "timeout": (237, 76),
+}
+
 if args.tablet:
     from tablet_theme import render
 
     initial = (args.source_root / "data/themes/_initial.cfg").read_text(encoding="utf-8")
-    DST.write_bytes(render(text, initial).encode("utf-8"))
+    DST.write_bytes(render(text, initial, rows, positions).encode("utf-8"))
     print("wrote", DST)
     sys.exit(0)
 
@@ -353,11 +360,6 @@ compact_change("map-area", "=,+0,+558,540")
 compact_change("sidebar-panel", "+0,0,800,540")
 compact_change("menu-main", "0,1,+100,+54", ref="top-panel")
 compact_change("actions-menu", "0,57,+100,+54", ref="top-panel")
-positions = {
-    "turn": (106, 2), "upkeep": (254, 2),
-    "villages": (106, 39), "units": (211, 39), "gold": (304, 39),
-    "income": (106, 76), "timeout": (237, 76),
-}
 for name, icon, value, _, iw, _, vw, _ in rows:
     if name == "battery":
         continue

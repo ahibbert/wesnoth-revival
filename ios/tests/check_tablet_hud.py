@@ -20,17 +20,25 @@ def check_capture(path):
     assert match, (path, "missing turn-one load")
     assert "error image:" not in log and "error display:" not in log, path
     width, height = map(int, match.groups()[:2])
+    compact = width < 1024 or height < 720
+    if compact:
+        expected = "800x540-tablet" if width < 1024 else "1024x540-tablet"
+        assert f"theme {expected} resolution " in log, (path, "wrong short tablet resolution")
     clipped = sorted(set(re.findall(r"^M82 (\w+) .* fits=0$", log, re.M)))
     assert not clipped, (path, "cropped reports", clipped)
     bounds = tuple(map(int, match[3].split(",")))
-    assert bounds == (0, 78, width-276, height-78), (path, bounds)
+    top = 112 if width < 1024 else 78
+    assert bounds == (0, top, width-276, height-top), (path, bounds)
     boxes = {key: tuple(map(int, value.split(","))) for key, value in
              re.findall(r"^R82 action (\S+) ([0-9,]+)$", log, re.M)}
     assert set(boxes) == {"menu-main", "actions-menu", "button-endturn",
                           *(f"minimap-button-{i}" for i in range(1, 7))}, (path, boxes)
     assert all(min(rect[2:]) >= 44 for rect in boxes.values()), boxes
     boxes["minimap"] = tuple(map(int, re.search(r"^R84 mini ([0-9,]+)$", log, re.M)[1].split(",")))
-    assert min(boxes["minimap"][2:]) >= 150
+    if compact:
+        assert boxes["minimap"][2:] == (106, 106), (path, boxes["minimap"])
+    else:
+        assert min(boxes["minimap"][2:]) >= 150
     boxes["map"] = bounds
     for key, rect in boxes.items():
         x, y, w, h = rect
@@ -49,7 +57,14 @@ def check_capture(path):
         assert x+w <= width and y+h <= height, (name, area)
         for key, rect in boxes.items():
             assert not overlap((x, y, w, h), rect), (key, name, area)
-    assert "R82 hover 2" in log
+    # Both brothers have two attacks. Count separate rows containing
+    # weapon icons so a heading or a special cannot mask a lost attack.
+    frames = re.split(r"^R82 hover [12]$", log, flags=re.M)
+    assert len(frames) == 3 and "R82 hover 1" in log and "R82 hover 2" in log, path
+    for frame in frames[:2]:
+        rows = {int(y) for x, y in re.findall(r"^M82 unit_weapons area=(\d+),(\d+),", frame, re.M)
+                if int(x) == width - 276 + 8 + 32}
+        assert len(rows) >= 2, (path, "missing weapon rows", rows)
     if "T84 step=" in log:
         # The observer starts off the default zoom, then clicks the centre
         # and the lower-right corner of each button in command order.

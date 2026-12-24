@@ -1194,15 +1194,14 @@ REPORT_GENERATOR(unit_weapons, rc)
 	const map_location& hex = mouseover_hex.valid() ? mouseover_hex : displayed_unit_hex;
 	if (!u) return config();
 
-	// The compact phone theme has a 72px weapon box that grows on taller
-	// canvases. In replay, reserve room for two attacks and a special
-	// before adding a heading. Short boxes use the live two-row preview.
+	// Compact touch layouts reserve a 72px weapon box for two attacks.
 	// Unit and Terrain Details always lists all attacks and specials.
 	const auto& layout = rc.screen().get_theme();
 	const auto* box = layout.get_status_item("unit_weapons");
-	if(box && box->get_location().h == 72 && layout.get_action_item("button-nextunit")
-			&& resources::controller) {
-		if(resources::controller->is_replay()) {
+	const bool compact_tablet = layout.is_compact_tablet_layout();
+	if(box && box->get_location().h == 72
+			&& (compact_tablet || (layout.get_action_item("button-nextunit") && resources::controller))) {
+		if(compact_tablet || resources::controller->is_replay()) {
 			// Icons have a minimum height of 21px including their top padding.
 			const int line_height = std::max(21, font::get_max_height(box->font_size()));
 			const int rows = box->location(video::game_canvas()).h / line_height;

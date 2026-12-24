@@ -119,10 +119,13 @@ Runtime notes:
   a short drawable side of up to 1400 physical pixels selects
   `DefaultPhone`. Phone-sized windows keep the pixel-scale floor of 2
   in `video.cpp`, including in GUI2 dialogs. Larger drawables select
-  `DefaultTablet`. Its 1024×720 logical layout keeps all six minimap
-  switches, the clock and a separate area for unit reports. Smaller
-  tablet windows fall back to the original Default resolutions, where
-  150% text can still clip. Explicit alternative themes are unchanged.
+  `DefaultTablet`. It keeps the clock and six minimap switches. At
+  1024×720 logical pixels or larger the minimap sits above the reports.
+  Smaller windows down to 800×540 put it at the bottom beside the
+  switches and End Turn. Below width 1024, Menu and Actions stack and
+  the resource bar uses three rows. The compact weapon preview keeps
+  two attacks visible when space is tight. Open Unit and Terrain Details
+  for the full list. Explicit alternative themes are unchanged.
   Regenerate `data/themes/default_phone.cfg` and `default_tablet.cfg`
   from the repository root with `python3 ios/make-phone-theme.py` and
   `python3 ios/make-phone-theme.py --tablet`. Edit the generator and

@@ -250,7 +250,15 @@ public:
 	theme& operator=(theme&&);
 
 	bool set_resolution(const SDL_Rect& screen);
-	bool is_tablet_layout() const { return cur_theme == "1024x720-tablet"; }
+	bool is_tablet_layout() const
+	{
+		return cur_theme == "1024x720-tablet" || cur_theme == "1024x540-tablet"
+			|| cur_theme == "800x540-tablet";
+	}
+	bool is_compact_tablet_layout() const
+	{
+		return cur_theme == "1024x540-tablet" || cur_theme == "800x540-tablet";
+	}
 	void modify(const config &cfg);
 
 	const std::vector<panel>& panels() const { return panels_; }
