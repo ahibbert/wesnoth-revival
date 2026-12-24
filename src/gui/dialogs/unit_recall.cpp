@@ -375,6 +375,14 @@ void unit_recall::dismiss_unit()
 		         : _("Do you really want to dismiss her?"));
 	}
 
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+	if(message.str().empty()) {
+		message << (u.gender() == unit_race::MALE
+		         ? _("Do you really want to dismiss him?")
+		         : _("Do you really want to dismiss her?"));
+	}
+#endif
+
 	if(!message.str().empty()) {
 		const int res = gui2::show_message(_("Dismiss Unit"), message.str(), message::yes_no_buttons);
 
