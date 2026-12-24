@@ -23,11 +23,33 @@
 #include "mp_game_settings.hpp"
 #include "serialization/string_utils.hpp"
 
+#include <set>
+#include <tuple>
+#include <utility>
+
 static lg::log_domain log_engine("engine");
 #define ERR_NG LOG_STREAM(err, log_engine)
 #define WRN_NG LOG_STREAM(warn, log_engine)
 #define LOG_NG LOG_STREAM(info, log_engine)
 #define DBG_NG LOG_STREAM(debug, log_engine)
+
+namespace {
+using addon_content_key = std::tuple<std::string, std::string, std::string>;
+
+addon_content_key content_key(const mp_game_settings::addon_content& content)
+{
+	return {content.id, content.name, content.type};
+}
+
+void append_content_once(std::vector<mp_game_settings::addon_content>& content,
+		std::set<addon_content_key>& seen,
+		mp_game_settings::addon_content item)
+{
+	if(seen.emplace(content_key(item)).second) {
+		content.emplace_back(std::move(item));
+	}
+}
+} // namespace
 
 mp_game_settings::mp_game_settings() :
 	name(),
@@ -150,8 +172,9 @@ mp_game_settings::addon_version_info::addon_version_info(const config & cfg)
 	if (!cfg["min_version"].empty()) {
 		min_version = cfg["min_version"].str();
 	}
+	std::set<addon_content_key> seen;
 	for(const auto& child : cfg.child_range("content")) {
-		content.emplace_back(addon_content{ child["id"].str(), child["name"].str(), child["type"].str() });
+		append_content_once(content, seen, addon_content{ child["id"].str(), child["name"].str(), child["type"].str() });
 	}
 }
 
@@ -198,8 +221,12 @@ void mp_game_settings::update_addon_requirements(const config & cfg) {
 
 		// an add-on can contain multiple types of content
 		// for example, an era and a scenario
+		std::set<addon_content_key> seen;
+		for(const auto& item : addon.content) {
+			seen.emplace(content_key(item));
+		}
 		for(const auto& item : new_data.content) {
-			addon.content.emplace_back(addon_content{ item.id, item.name, item.type });
+			append_content_once(addon.content, seen, item);
 		}
 
 		if(addon.version != new_data.version) {

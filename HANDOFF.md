@@ -47,9 +47,17 @@ The latest device package includes the keyboard change. All three field objects 
 
 The original field tap, field layout, chat open and chat move cases all passed an empty or stale rectangle to SDL. A first revision let an idle field take over. A second revision lacked a caller after chat resized. The final host fixture covered all three regressions. The resized chat bottom changed from 407 to 377 points. `ios/tests/check_keyboard_rect.py` exercises ten geometry cases and checks the call sites. All four affected translation units compiled for Mac and arm64 iOS. AI, Recruit, touch and recovery fixtures passed. Local evidence is under `logs/ios-review-20261224/keyboard56`. Check real keyboard avoidance, dismissal, composition, rotation, hardware input and chat with a modal on both devices.
 
+## Campaign content descriptors · 24 December 2026
+
+The prior Two Brothers boundary comparison included three duplicate content rows and the resulting list length change. The revised reader and requirement merger preserve the first occurrence of each exact ID, name and type within one add-on. Distinct entries keep their order. The last unsigned package above predates this fix.
+
+The focused native test failed 24 checks before and passed afterwards. Repeating the three requirement updates four times grew the original list to 15 and the duplicate fixture to 18. Both stay at three after the change. Two isolated Mac observers linked the old or new settings object against the same host inputs. The original scenario transition wrote six entries. The revised transition and a fresh load of the older six-entry save each wrote three. The original fixture stayed intact. Brent’s recall and fresh reload still passed with 305, 285 and 285 gold and one recall command.
+
+The observer outputs also differed in unit facing. No full save-equivalence claim is made. See `logs/ios-review-20261224/content57` and `boundary57{old,new,legacy,recall,reload}.json`. The focused test is `ios/tests/revival_addon_content_test.cpp`, linked against the game libraries with optional isolated gzip fixtures.
+
 ## Plan and next work
 
-1. Investigate the three duplicate content descriptors in the Two Brothers round trip and verify repeated loading against the current source. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
+1. Check required add-on metadata with an absent version before returning to NPC facing and objectives. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the 35 round-trip differences. Check the Recall dialog through the normal interface.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
