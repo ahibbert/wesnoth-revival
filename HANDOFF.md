@@ -35,9 +35,15 @@ Seven of eight baseline wrapper cases failed before the change. All eight and te
 
 The transfer is atomic per file. Earlier completed copies remain on a partial failure. A stale stage stops the next scan. Keep the bridge inactive until file coordination, conflict resolution, interrupted transfers, deletion and account changes are handled. The directory tests simulate the platform boundary. They do not qualify cloud use.
 
+## Opt-in combat feedback · 24 December 2026
+
+The prior device executable called a function containing only a return instruction. The new iOS-only UIKit bridge requests a light impact on the main thread while the app is active. The preference remains off by default. The attack display still requires a hit. The cloud and geometry branches were left unchanged.
+
+`python3 -B ios/tests/check_haptics.py` runs six main-thread and worker-thread requests on the Mac with a UIKit stand-in. These passed, including inactive and background cases. The real bridge compiled for both iOS 17 SDK targets and the Mac retained the inert function. See `logs/ios-review-20261224/haptics55`. A complete link, a physical hit and miss, opt-out and an interrupted battle still need checking.
+
 ## Plan and next work
 
-1. Trace the inactive opt-in combat feedback independently of cloud and geometry. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
+1. Rebuild the unsigned app with the cloud safeguards and opt-in feedback. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the 35 round-trip differences. Check the Recall dialog through the normal interface.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.

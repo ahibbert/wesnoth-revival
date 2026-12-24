@@ -185,32 +185,6 @@ void icloud_start_download(const std::string& path)
 	reinterpret_cast<StartDownload>(objc_msgSend)(fm, sel_registerName("startDownloadingUbiquitousItemAtURL:error:"), url, &error);
 }
 
-void trigger_impact_haptic()
-{
-	Class gen_class = objc_getClass("UIImpactFeedbackGenerator");
-	if(!gen_class) {
-		return;
-	}
-
-	// One generator kept for the process lifetime (alloc/init returns a
-	// retained object under manual reference counting).
-	static id generator = nullptr;
-	if(!generator) {
-		id allocd = reinterpret_cast<IdSel>(objc_msgSend)(reinterpret_cast<id>(gen_class), sel_registerName("alloc"));
-		if(!allocd) {
-			return;
-		}
-		using InitStyle = id (*)(id, SEL, long);
-		generator = reinterpret_cast<InitStyle>(objc_msgSend)(allocd, sel_registerName("initWithStyle:"), 1L /* UIImpactFeedbackStyleMedium */);
-		if(!generator) {
-			return;
-		}
-		reinterpret_cast<IdSel>(objc_msgSend)(generator, sel_registerName("prepare"));
-	}
-
-	reinterpret_cast<IdSel>(objc_msgSend)(generator, sel_registerName("impactOccurred"));
-}
-
 } // namespace revival_ios
 
 #else // __IPHONEOS__
@@ -231,10 +205,13 @@ void icloud_start_download(const std::string&)
 {
 }
 
-void trigger_impact_haptic()
-{
-}
-
 } // namespace revival_ios
 
 #endif // __IPHONEOS__
+
+#if !defined(__APPLE__) || !TARGET_OS_IPHONE
+namespace revival_ios
+{
+void trigger_impact_haptic() {}
+}
+#endif

@@ -123,8 +123,8 @@ if(APPLE)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
-	set(wesnoth_sources ${wesnoth_sources} revival_open_ios.mm)
-	set_source_files_properties(revival_open_ios.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
+	set(wesnoth_sources ${wesnoth_sources} revival_open_ios.mm revival_haptics_ios.mm)
+	set_source_files_properties(revival_open_ios.mm revival_haptics_ios.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
 endif()
 
 # For libdbus (essentially just for linux), this file needs to be linked, as its header is included #ifdef HAVE_LIBDBUS

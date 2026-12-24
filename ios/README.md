@@ -145,8 +145,10 @@ Runtime notes:
   eligible saves, skips damaged data and respects newer manual progress.
   A cold launch can consume an automatic resume request once. The private
   snapshot remains available through Continue after the request is consumed.
-- **Combat haptics.** The preference defaults to off. The device bridge was
-  inactive in the inspected build. Test opt-in feedback before advertising it.
+- **Combat haptics.** The preference defaults to off. A displayed hit can
+  request one light impact in the active iOS app. Run
+  `python3 -B ios/tests/check_haptics.py` on the Mac to check dispatch and
+  app state. Test feel, opt-out and misses on a phone before advertising it.
 
 ## Signing paths: DEV vs STORE (keep them separate)
 

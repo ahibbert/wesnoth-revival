@@ -40,7 +40,7 @@
 | 22 | Mac checks covered earlier saves, undo, redo and playback. A campaign round trip had 35 differences. | Classify each difference. Test upgrades of real progress and a fresh-process reload on device. |
 | 23 | AI checkpoints serialize a full save. Device cost is unmeasured. | Compare cold launch, Continue with 200 saves, combat, AI, save time, pan and zoom, memory, heat and storage through a 45-minute session. |
 | 24 | Scrollable details show complete unit and terrain reports in host checks. Some large sidebar labels still truncate. | Check contrast, accessible alternatives, scaling, long labels, color cues and readability with the owner. |
-| 25 | The reviewed build has a no-op impact bridge. | Check opt-in haptics, silent mode, headphones, interruptions, mixing, volume and preference persistence. |
+| 25 | The new light impact bridge passed six host checks. Physical feedback remains unverified. | Check opt-in haptics, silent mode, headphones, interruptions, mixing, volume and preference persistence. |
 
 ## Distribution and acceptance
 
