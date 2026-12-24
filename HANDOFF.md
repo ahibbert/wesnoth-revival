@@ -75,9 +75,15 @@ The holder now keeps the AI ID, description and rank separately from its executa
 
 Two isolated Mac runs of a full The Chase snapshot lost nine fields and three replay log identifiers before the change. The new `ios/tests/check_snapshot_reload.py` passes on immediate save and on save after initializing all three AIs. Initialization expands the AI configuration, so the second comparison uses `--initialized-reference` with the corresponding older engine run. Both retained the expected AI configuration, replay commands, game RNG, facing and objectives. Eleven extracted helper checks passed, including an explicit selection and ambiguous input. The manager compiled for arm64 iOS 17. No AI turn was played in this comparison. `logs/ios-review-20261224/identity60/matched.json` records the verified common input, four binaries, outputs and comparison commands.
 
+## AI turns and reloads · 24 December 2026
+
+A private host observer requested end turn on the human side. A copy of the same The Chase snapshot used deterministic mode. The original and revised AI holders each played twice into turn two. All four runs matched on 15 replay commands, including one recruit, five moves and an attack. The results also matched on all 18 units, the runtime AI configuration apart from labels, gold and RNG. Five uninterrupted and resumed runs into turn three matched on 29 commands, all units, stages, aspects, side gold and 140 RNG calls. These checks cover one scenario and skip the touch End Turn dialog.
+
+The strict immediate-reload check on turn two reported moved engine blocks on sides 2 and 3. Engines, stages and aspects are consumed separately. Their order within each type was stable. A subsequent enemy turn after reload added a second plain C++ engine to each active side in both versions. Keep that finding open. Private evidence is in `logs/ios-review-20261224/turn61`, including `results.json`, `continuation.json` and `review.md`.
+
 ## Plan and next work
 
-1. Compare actual AI turns and the remaining faction, player and child-order differences. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
+1. Trace and prevent repeated plain C++ engines after save and reload. Check faction, player and item-order differences. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the 35 round-trip differences. Check the Recall dialog through the normal interface.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
