@@ -99,6 +99,13 @@ def sub(pattern, repl, count=0, required=True):
 sub(r"id=Default\n", "id=DefaultPhone\n", count=1)
 sub(r'name= _ "theme\^Default"', 'name= _ "theme^Default (Phone)"', count=1)
 
+# Phone-only long-form details route. The action entry comes first so the
+# full live report is easy to reach on a touch device.
+sub(r'(?m)(id=actions-menu\n[ \t]*title=.*\n[ \t]*image=.*\n[ \t]*items=)undo,',
+    r'\1unit_terrain_details,undo,', count=1)
+sub(r'"describeterrain,describeunit,renameunit,"',
+    '"describeterrain,describeunit,unit_terrain_details,renameunit,"', count=1)
+
 # Font macros: +4/+4/+3/+3 points, heights scaled to match.
 for macro, old, new in [
     ("DEFAULT_FONT_NORMAL", 17, 21),

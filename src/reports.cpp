@@ -41,6 +41,7 @@
 #include "whiteboard/manager.hpp"
 
 #include <cassert>
+#include <pango/pango.h>
 #include <ctime>
 #include <iomanip>
 #include <boost/dynamic_bitset.hpp>
@@ -333,11 +334,10 @@ REPORT_GENERATOR(selected_unit_traits, rc)
 	return unit_traits(u);
 }
 
-static config unit_status(const reports::context& rc, const unit* u)
+static config unit_status(const reports::context& rc, const unit* u, const map_location& displayed_unit_hex)
 {
 	if (!u) return config();
 	config res;
-	map_location displayed_unit_hex = rc.screen().displayed_unit_hex();
 	if (rc.map().on_board(displayed_unit_hex) && u->invisible(displayed_unit_hex)) {
 		add_status(res, "misc/invisible.png", N_("invisible: "),
 			N_("This unit is invisible. It cannot be seen or attacked by enemy units."));
@@ -367,12 +367,12 @@ static config unit_status(const reports::context& rc, const unit* u)
 REPORT_GENERATOR(unit_status,rc)
 {
 	const unit *u = get_visible_unit(rc);
-	return unit_status(rc,u);
+	return unit_status(rc, u, rc.screen().displayed_unit_hex());
 }
 REPORT_GENERATOR(selected_unit_status, rc)
 {
 	const unit *u = get_selected_unit(rc);
-	return unit_status(rc, u);
+	return unit_status(rc, u, rc.screen().displayed_unit_hex());
 }
 
 static config unit_alignment(const reports::context& rc, const unit* u, const map_location& hex)
@@ -1621,12 +1621,11 @@ REPORT_GENERATOR(terrain_info, rc)
 	return cfg;
 }
 
-REPORT_GENERATOR(terrain, rc)
+static config terrain_report_at(const reports::context& rc, const map_location& mouseover_hex)
 {
 	const gamemap &map = rc.map();
 	int viewing_side = rc.screen().viewing_side();
 	const team &viewing_team = rc.dc().get_team(viewing_side);
-	map_location mouseover_hex = rc.screen().mouseover_hex();
 	if (!map.on_board(mouseover_hex) || viewing_team.shrouded(mouseover_hex))
 		return config();
 
@@ -1657,6 +1656,11 @@ REPORT_GENERATOR(terrain, rc)
 	}
 
 	return text_report(str.str());
+}
+
+REPORT_GENERATOR(terrain, rc)
+{
+	return terrain_report_at(rc, rc.screen().mouseover_hex());
 }
 
 REPORT_GENERATOR(zoom_level, rc)
@@ -1814,6 +1818,104 @@ config reports::generate_report(const std::string &name, const reports::context&
 	if (j != static_generators.end())
 		return j->second(rc);
 	return config();
+}
+
+// Flatten the static sidebar reports without making user or add-on text
+// part of the dialog markup. Keep inactive labels from the first tooltip line.
+static std::string details_text(const config& report, bool status_icons = false)
+{
+	std::ostringstream result;
+	for(const config& element : report.child_range("element")) {
+		std::string value = element["text"].str();
+		const std::string help = element["help"].str();
+		if(status_icons || help.compare(0, 8, "ability_") == 0 || help.compare(0, 14, "weaponspecial_") == 0) {
+			const std::string tooltip = element["tooltip"].str();
+			if(!tooltip.empty()) {
+				value = tooltip.substr(0, tooltip.find('\n')) + "\n";
+			}
+		}
+		if(value.empty()) {
+			continue;
+		}
+
+		char* plain = nullptr;
+		if(pango_parse_markup(value.c_str(), -1, 0, nullptr, &plain, nullptr, nullptr)) {
+			std::unique_ptr<char, decltype(&g_free)> owned(plain, g_free);
+			result << font::escape_text(owned.get());
+		} else {
+			result << font::escape_text(value);
+		}
+	}
+	std::string text = result.str();
+	while(!text.empty() && text.back() == '\n') {
+		text.pop_back();
+	}
+	return text;
+}
+
+std::string reports::generate_details(const reports::context& rc, const map_location& terrain_hex)
+{
+	std::ostringstream body;
+	const unit* selected = get_selected_unit(rc);
+	if(selected) {
+		// Use the unit's own hex even when a different hex is highlighted.
+		const auto& here = selected->get_location();
+		body << "<b>" << font::escape_text(selected->name().empty() ? selected->type_name() : selected->name()) << "</b>";
+		auto field = [&](const std::string& label, const config& report) {
+			const auto value = details_text(report);
+			if(!value.empty()) {
+				body << '\n' << font::escape_text(label) << " " << value;
+			}
+		};
+		field(_("Type:"), unit_type(selected));
+		field(_("Level:"), unit_level(selected));
+		field(_("Race:"), unit_race(selected));
+		body << '\n' << _("Side: ") << selected->side();
+		field(_("Alignment:"), unit_alignment(rc, selected, here));
+		field(_("Hitpoints:"), unit_hp(rc, selected));
+		field(_("Experience:"), unit_xp(selected));
+		field(_("Moves:"), unit_moves(rc, selected, false));
+		field(_("Defense:"), unit_defense(rc, selected, here));
+		field(_("Traits:"), unit_traits(selected));
+		if(selected->vision() != selected->total_movement()) {
+			body << '\n' << _("vision:") << ' ' << selected->vision();
+		}
+		if(selected->jamming()) {
+			body << '\n' << _("jamming:") << ' ' << selected->jamming();
+		}
+		const auto abilities = details_text(unit_abilities(selected, here));
+		const auto status = details_text(unit_status(rc, selected, here), true);
+		if(!abilities.empty()) body << '\n' << abilities;
+		if(!status.empty()) body << '\n' << status;
+
+		body << "\n\n<b>" << _("Weapons") << "</b>\n"
+			<< _("Attacks: ") << selected->attacks_left(false) << '/' << selected->max_attacks();
+		if(selected->attacks().empty()) {
+			body << '\n' << _("None");
+		}
+		for(const attack_type& attack : selected->attacks()) {
+			const auto types = attack.damage_type();
+			body << "\n\n<b>" << font::escape_text(string_table["range_" + attack.range()]) << " · "
+				<< font::escape_text(string_table["type_" + types.first]);
+			if(!types.second.empty()) {
+				body << ", " << font::escape_text(string_table["type_" + types.second]);
+			}
+			config details;
+			attack_info(rc, attack, details, *selected, here);
+			body << "</b>\n" << details_text(details);
+		}
+	} else {
+		body << _("No visible unit selected.");
+	}
+
+	body << "\n\n<b>" << _("Terrain") << "</b>\n";
+	const auto terrain = terrain_report_at(rc, terrain_hex);
+	if(terrain.empty()) {
+		body << _("No visible terrain at this position.");
+	} else {
+		body << terrain_hex << "  " << font::escape_text(terrain.mandatory_child("element")["text"].str());
+	}
+	return body.str();
 }
 
 const std::set<std::string> &reports::report_list()

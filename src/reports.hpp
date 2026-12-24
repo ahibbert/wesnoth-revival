@@ -17,6 +17,11 @@
 
 #include "display_context.hpp"
 
+#include <functional>
+#include <map>
+#include <memory>
+#include <set>
+#include <string>
 #include <vector>
 
 #include "utils/optional_reference.hpp"
@@ -24,6 +29,7 @@
 //this module is responsible for outputting textual reports of
 //various game and unit statistics
 
+class config;
 class gamemap;
 class team;
 class tod_manager;
@@ -75,6 +81,9 @@ public:
 	void register_generator(const std::string &name, generator *);
 
 	config generate_report(const std::string &name, const context& ct, bool only_static = false);
+
+	/** Snapshot the visible selected unit and terrain at an explicit map hex. */
+	static std::string generate_details(const context& ct, const map_location& terrain_hex);
 
 	const std::set<std::string> &report_list();
 

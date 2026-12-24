@@ -7,6 +7,7 @@ import argparse
 import importlib.util
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -210,6 +211,26 @@ def check_preserved(before, after, screen):
         assert old[key] == new[key], (screen, "unexpected change", key)
 
 
+def check_details_route(root):
+    """Keep the complete live report reachable from both phone menus."""
+    theme = (root / "data/themes/default_phone.cfg").read_text(encoding="utf-8")
+    actions = re.search(r"(?ms)^\s*id=actions-menu\s*$.*?^\s*items=([^\n]+)", theme)
+    context = re.search(r"(?ms)is_context_menu=true(.*?)^\s*\[/menu\]", theme)
+    assert actions and actions.group(1).split(",")[0] == "unit_terrain_details", "details must be the first Actions item"
+    context_items = "".join(re.findall(r'"([^\"]*)"', context.group(1))) if context else ""
+    assert "describeterrain,describeunit,unit_terrain_details," in context_items, "details must sit beside map description commands"
+
+    handler = (root / "src/hotkey/hotkey_handler.cpp").read_text(encoding="utf-8")
+    reports = (root / "src/reports.cpp").read_text(encoding="utf-8")
+    header = (root / "src/reports.hpp").read_text(encoding="utf-8")
+    assert 'unit_terrain_details_id = "unit_terrain_details"' in handler
+    assert "cmd.id == unit_terrain_details_id" in handler and "HOTKEY_NULL" in handler
+    assert 'menu_item["label"] = _("Unit and Terrain Details")' in handler
+    assert "gui2::dialogs::message::close_button" in handler
+    assert "reports::generate_details" in handler and "generate_details" in header
+    assert "terrain_report_at(rc, terrain_hex)" in reports
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--emulator", type=Path, required=True)
@@ -218,6 +239,8 @@ def main():
     parser.add_argument("--json", type=Path)
     args = parser.parse_args()
     engine = load_engine(args.emulator)
+    check_details_route(args.candidate)
+    print("PASS unit and terrain details menu/report route")
     rows = []
     failures = []
     for screen in ((1024,600), (1024,767), (1024,768), (1151,600), (1152,600), (1170,540), (1266,585), (1266,599), (1266,600), (1266,660), (1024,540), (1023,540), (1000,660), (1434,660), (1180,820)):

@@ -36,11 +36,19 @@ The compact header now gives coordinates, terrain and time of day separate rows.
 
 The new test failed on all four compact sizes before the change. All ten sizes and the generator check passed afterwards. Independent review covered six private 1024×540 Mac captures with Arvith selected, over a keep, over a village and without hover at 100% and 150%. Both terrain descriptions fit at 100%. At 150% they need 281 and 288 pixels in a 228-pixel row and end in an ellipsis. These captures do not test touch or multiplayer spectators.
 
-The second weapon remains partly visible at 150%. Specials, vision and status, long names, traits and abilities need coverage. Normal unit help describes a unit type and omits some live values. Keep the quick preview and make the complete current report available by touch, including long terrain names. Respect fog and shroud.
+## Live details · 24 December 2026
+
+The phone theme now puts **Unit and Terrain Details** first in Actions and beside the map description commands in the context menu. A scrollable window keeps the map clear and leaves preview, confirmation and long press unchanged. The report reads the visible selected unit at its own hex. It shows the terrain under the pointer or falls back to the selection. It uses the same attack calculations and village visibility rules as the sidebar. Unit type help remains available separately.
+
+The menu check failed on the old source. The generated theme, all 15 layout checks and four isolated Mac runs passed with the changed C++ sources. At 1024×540, the observer opened the Actions list, clicked the new row, sent two SDL finger swipes, clicked Close and checked the same leader, hex, HP, moves and attacks. Arvith had an 8×4 sword, a 28×2 lance and charge. The bottom of the report showed the full owned village name at 100% and 150%. The keep and no-hover fallback also passed. Separate checks after dismissal covered no selection, off-board terrain, concealed village ownership under fog and concealed terrain under shroud.
+
+An earlier test moved the viewport 9,000 pixels with a helper that bypasses the normal input bounds. That capture was blank. The replacement exercised the touch event handler and reached the correct ends at 191 and 480 pixels. Local evidence is in `logs/ios-review-20261224/sidebar47` under `details49d` and the four `profiles/33-select-*49dmenu*` directories. Each observer stopped after its bounded capture. Each run used a private copy of the campaign fixture and preserved its save hash.
+
+The compact preview still clips the second weapon at large sizes. The long-press route, real-device touch, localized labels, status effects, unusual units, spectators and larger displays need testing. Both Apple packages predate the new C++ and theme.
 
 ## Plan and next work
 
-1. Complete the live unit, weapon and terrain details route. Recheck compact, taller phone and tablet controls and both tutorial parts.
+1. Remove partial weapon rows from the compact preview. Check the long-press details route and conditional reports, then recheck taller phone and tablet controls and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the 35 round-trip differences. Check the Recall dialog through the normal interface.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.

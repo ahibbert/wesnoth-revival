@@ -22,6 +22,8 @@
 #include "game_errors.hpp"
 #include "game_events/menu_item.hpp"
 #include "game_events/wmi_manager.hpp"
+#include "gui/dialogs/message.hpp"
+#include "gettext.hpp"
 #include "preferences/game.hpp"
 #include "game_state.hpp"
 #include "hotkey/hotkey_command.hpp"
@@ -30,6 +32,7 @@
 #include "map/map.hpp"
 #include "play_controller.hpp"
 #include "preferences/display.hpp"
+#include "reports.hpp"
 #include "savegame.hpp"
 #include "saved_game.hpp"
 #include "whiteboard/manager.hpp"
@@ -50,6 +53,7 @@ const std::string play_controller::hotkey_handler::wml_menu_hotkey_prefix = "wml
 
 static const std::string quickload_prefix = "quickload:";
 static const std::string quickreplay_prefix = "quickreplay:";
+static const std::string unit_terrain_details_id = "unit_terrain_details";
 
 play_controller::hotkey_handler::hotkey_handler(play_controller & pc, saved_game & sg)
 	: play_controller_(pc)
@@ -265,6 +269,17 @@ void play_controller::hotkey_handler::scroll_right(bool on)
 bool play_controller::hotkey_handler::do_execute_command(const hotkey::ui_command& cmd, bool press, bool release)
 {
 	DBG_G << "play_controller::do_execute_command: Found command:" << cmd.id;
+	if(cmd.id == unit_terrain_details_id && press) {
+		const auto& screen = play_controller_.get_display();
+		const map_location terrain_hex = play_controller_.get_map().on_board(screen.mouseover_hex())
+			? screen.mouseover_hex() : screen.selected_hex();
+		reports::context context(screen.get_disp_context(), screen, gamestate().tod_manager_,
+			play_controller_.get_whiteboard(), mouse_handler_);
+		const std::string body = reports::generate_details(context, terrain_hex);
+		gui2::show_message(_("Unit and Terrain Details"), body,
+			gui2::dialogs::message::close_button, true);
+		return true;
+	}
 	if(balg::starts_with(cmd.id, quickload_prefix)) {
 		std::string savename = std::string(cmd.id.substr(quickload_prefix.size()));
 		// Load the game by throwing load_game_exception
@@ -490,7 +505,10 @@ void play_controller::hotkey_handler::show_menu(const std::vector<config>& items
 		hotkey::ui_command cmd = hotkey::ui_command(id);
 
 		if(id == "wml" || (can_execute_command(cmd) && (!context_menu || in_context_menu(cmd)))) {
-			items.emplace_back("id", id);
+			config& menu_item = items.emplace_back("id", id);
+			if(id == unit_terrain_details_id) {
+				menu_item["label"] = _("Unit and Terrain Details");
+			}
 		}
 	}
 
