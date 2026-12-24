@@ -1,7 +1,8 @@
-"""Compact phone geometry acceptance; spec space only, not device proof.
+"""Phone geometry acceptance; spec space only, not device proof.
 
 Run from any directory with --emulator pointing to round10-theme_emu.py.
-The baseline and candidate roots must contain data/themes/_initial.cfg.
+Use the pre-reflow baseline from 64fc44cb541. The baseline root needs
+data/themes/_initial.cfg and data/themes/default_phone.cfg from that commit.
 """
 import argparse
 import importlib.util
@@ -58,26 +59,26 @@ def check_compact(result, screen):
             assert x >= 0 and y >= 0 and w > 0 and h > 0 and x+w <= screen[0] and y+h <= screen[1], (nid, rect)
     actions = [objects[n] for n in ("button-nextunit", "button-endturn")]
     assert all(r[2:] == (112, 62) for r in actions), actions
-    assert objects["top-panel"][3] == 78
-    # The stock comparison selects the 800 fallback here. Pin the existing
-    # compact replay offsets instead, moving the whole strip with the band.
-    assert objects["replay-panel"] == (0, 78, screen[0] - 242, 41)
+    band = 112 if screen[0] < 1024 else 78
+    assert objects["top-panel"][3] == band
+    # Keep the WML replay strip attached to the top bar before the native reflow.
+    assert objects["replay-panel"] == (0, band, screen[0] - 242, 41)
     for i, nid in enumerate(("playreplay", "stopreplay", "resetreplay", "nextturn", "nextside", "nextmove")):
-        assert objects["button-" + nid] == (7 + 34*i, 83, 30, 30)
-    assert objects["show-what"] == (222, 87, 100, 10)
-    assert objects["button-continue"] == (337, 87, 100, 10)
-    assert objects["skip-animation"] == (452, 89, 80, 10)
-    assert objects["menu-main"][2:] == (100, 60)
+        assert objects["button-" + nid] == (7 + 34*i, band+5, 30, 30)
+    assert objects["show-what"] == (222, band+9, 100, 10)
+    assert objects["button-continue"] == (337, band+9, 100, 10)
+    assert objects["skip-animation"] == (452, band+11, 80, 10)
+    assert objects["menu-main"][2:] == (100, 54 if screen[0] < 1024 else 60)
     assert not overlap(*actions)
     assert actions[0][1] + actions[0][3] < actions[1][1]
     for nid in ("mini-map", "unit-weapons", "unit-description", "unit-type", "unit-traits", "unit-abilities", "unit-race", "unit-hp", "unit-xp", "unit-moves", "unit-defense"):
         assert all(not overlap(objects[nid], a) for a in actions), (nid, objects[nid], actions)
     assert not overlap(objects["mini-map"], objects["unit-weapons"])
-    assert objects["unit-weapons"][3] >= 72, objects["unit-weapons"]
+    assert objects["unit-weapons"][3] == 72 + screen[1] - 540, objects["unit-weapons"]
 
 
 def check_unit_rows(result, screen):
-    """Guard measured 100% and 150% line heights on the 540-high phone panel."""
+    """Guard measured 100% and 150% line heights on the compact phone panel."""
     active = {}
     for obj in result["objects"]:
         if obj["tag"] not in ("change", "remove"):
@@ -146,10 +147,11 @@ def check_top_variants(result, screen):
               "report_countdown": 138}
     controls = ["menu-main", "actions-menu", "gold-icon", "villages-icon",
                 "units-icon", "upkeep-icon", "income-icon", "icon-sideplaying"]
-    assert active["top-panel"]["device"][3] == 78
+    band = 112 if screen[0] < 1024 else 78
+    assert active["top-panel"]["device"][3] == band
     map_right = active["map-area"]["device"][2]
-    assert active["main-map"]["device"] == active["map-area"]["device"] == (0, 78, map_right, screen[1]-78)
-    assert all(active[n]["device"][2:] == (100, 60) for n in controls[:2])
+    assert active["main-map"]["device"] == active["map-area"]["device"] == (0, band, screen[0]-242, screen[1]-band)
+    assert all(active[n]["device"][2:] == (100, 54 if screen[0] < 1024 else 60) for n in controls[:2])
     assert not any(o["tag"] == "change" and o["id"] == "report_countdown" for o in result["objects"])
     for name, minimum in widths.items():
         assert active[name]["font_size"] == 19
@@ -165,7 +167,7 @@ def check_top_variants(result, screen):
                 obj = active[name]
                 x, y, w, h = obj["device"]
                 assert tuple(obj["spec"]) == tuple(obj["device"])
-                assert y >= 0 and y+h <= 78 and x+w <= map_right
+                assert y >= 0 and y+h <= band and x+w <= map_right
                 box = (x+inset, y, w, h)
                 assert x+inset+w <= map_right, ("safe shift crosses sidebar", inset, name, box)
                 assert not any(overlap(box, o["device"]) for o in sidebar), ("top/sidebar collision", inset, name)
@@ -174,41 +176,8 @@ def check_top_variants(result, screen):
 
 
 def check_preserved(before, after, screen):
-    """Keep sidebar, action targets, narrow HUD and replay behavior intact."""
-    assert (before["resolution"], before["fits"]) == (after["resolution"], after["fits"])
-    def collect(result):
-        return {(o["tag"], o["id"]): o for o in result["objects"]}
-    old, new = collect(before), collect(after)
-    has_bar = screen[0] >= 1024
-    names = {"menu-main", "actions-menu", "turn", "icon-sideplaying", "gold", "villages", "num-units",
-             "status-upkeep", "status-income", "status-battery", "report_countdown",
-             "gold-icon", "villages-icon", "units-icon", "upkeep-icon", "income-icon"}
-    replay = {"replay-panel", "button-playreplay", "button-stopreplay", "button-resetreplay",
-              "button-nextturn", "button-nextside", "button-nextmove", "button-continue", "show-what", "skip-animation"}
-    for key in old.keys() | new.keys():
-        tag, name = key
-        if tag == "change" and (name.startswith("battery-box-") or name == "report_countdown"):
-            assert key not in new
-            continue
-        assert key in old and key in new, key
-        if not has_bar:
-            # This mode always hid battery and relocated the clock. Compare
-            # the new direct timer with its formerly active relocated box.
-            if name == "report_countdown":
-                assert new[key]["device"] == old["change", name]["device"]
-                assert new[key]["font_size"] == old[key]["font_size"]
-                continue
-            if name.startswith("timeout-box-"):
-                continue  # borderless references behind the former hidden slot
-        elif name in replay or (tag == "change" and name == "main-map"):
-            x,y,w,h = old[key]["device"]
-            assert new[key]["device"] == (x,y+13,w,h), key
-            continue
-        elif name in names or name in ("top-panel", "map-area", "main-map"):
-            continue
-        elif name.partition("-box-")[0] in ("turn", "gold", "villages", "units", "upkeep", "income", "battery", "timeout") and "-box-" in name:
-            continue
-        assert old[key] == new[key], (screen, "unexpected change", key)
+    """Tall phone canvases must still use the unmodified base layout."""
+    assert before == after, (screen, "unexpected change to tall phone layout")
 
 
 def check_details_route(root):
@@ -243,11 +212,11 @@ def main():
     print("PASS unit and terrain details menu/report route")
     rows = []
     failures = []
-    for screen in ((1024,600), (1024,767), (1024,768), (1151,600), (1152,600), (1170,540), (1266,585), (1266,599), (1266,600), (1266,660), (1024,540), (1023,540), (1000,660), (1434,660), (1180,820)):
+    for screen in ((800,540), (800,600), (820,768), (1023,599), (1023,768), (1024,600), (1024,767), (1024,768), (1151,600), (1152,600), (1170,540), (1266,585), (1266,599), (1266,600), (1266,660), (1024,540), (1023,540), (1000,660), (1434,660), (1180,820)):
         before = resolve(engine, args.baseline, screen)
         after = resolve(engine, args.candidate, screen)
         row = {"screen": screen, "baseline": before, "candidate": after}
-        if screen[0] >= 1024 and screen[1] < 600:
+        if screen[0] < 1024 or screen[1] < 768:
             try:
                 check_compact(after, screen)
                 check_unit_rows(after, screen)
@@ -257,18 +226,20 @@ def main():
             except AssertionError as err:
                 row["check"] = "FAIL " + str(err)
                 failures.append((screen, str(err)))
-            try:
-                check_compact(before, screen)
-                failures.append((screen, "baseline unexpectedly passed"))
-            except AssertionError:
-                row["baseline_acceptance"] = "FAIL as expected"
+            if screen[0] >= 1024 and screen[1] < 600:
+                # The existing compact variant already fit. Preserve its active geometry.
+                assert before == after, (screen, "changed existing compact layout")
+            else:
+                try:
+                    check_compact(before, screen)
+                except AssertionError:
+                    row["baseline_acceptance"] = "FAIL as expected"
+                else:
+                    failures.append((screen, "baseline unexpectedly passed"))
         else:
             check_preserved(before, after, screen)
-            if screen[0] >= 1024:
-                check_top_variants(after, screen)
-                row["check"] = "PASS measured top rows, unchanged sidebar, replay offset"
-            else:
-                row["check"] = "PASS narrow fallback active controls unchanged; unsupported"
+            check_top_variants(after, screen)
+            row["check"] = "PASS measured top rows and unchanged tall layout"
         rows.append(row)
         print(screen, before["resolution"], "->", after["resolution"], row["check"])
     original = (args.candidate / "data/themes/default_phone.cfg").read_bytes()

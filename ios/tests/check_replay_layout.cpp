@@ -21,21 +21,22 @@ int main()
 	const std::array<int, 3> labels{135, 144, 162};
 
 	const auto phone_540 = calculate(rect{0, 78, 782, 41}, 90);
-	require(phone_540.two_rows, "1024x540 inset layout must use two rows");
+	require(phone_540.rows == 2, "1024x540 inset layout must use two rows");
 	require(phone_540.safe_left == 90, "phone layout must honor safe-area inset");
 	require(phone_540.map_top_delta == phone_540.panel.h - 41,
 		"map shift must exactly match panel height growth");
 
-	const auto phone_800 = calculate(rect{0, 27, 618, 41}, 150);
-	require(phone_800.two_rows, "800x600 fallback must use two rows");
+	const auto phone_800 = calculate(rect{0, 112, 558, 41}, 150);
+	require(phone_800.rows == 3, "800x540 inset layout must use three rows");
 	require(phone_800.labels[0].w >= labels[0] && phone_800.labels[1].w >= labels[1]
 		&& phone_800.labels[2].w >= labels[2], "narrow labels must remain readable");
 
-	const auto phone_600 = calculate(rect{0, 78, 782, 41}, 0);
-	require(phone_600.two_rows, "1024x600 phone layout must use two rows");
+	const auto phone_600 = calculate(rect{0, 78, 782, 41}, 150);
+	require(phone_600.rows == 2,
+		"1024x600 phone layout must preserve two rows");
 
 	const auto ipad = calculate(rect{0, 27, 1184, 41}, 0);
-	require(!ipad.two_rows, "wide iPad layout must use one row");
+	require(ipad.rows == 1, "wide iPad layout must use one row");
 
 	for(const auto* layout : {&phone_540, &phone_800, &phone_600, &ipad}) {
 		for(const auto& icon : layout->icons) {
@@ -48,13 +49,16 @@ int main()
 		}
 	}
 
-	// Sweep the transition between one row and two, including narrow
+	// Sweep the transition between one, two and three rows, including narrow
 	// fallbacks, a left inset, and an already inset panel.
-	for(int width = 618; width <= 1200; ++width) {
+	for(int width = 558; width <= 1200; ++width) {
 		for(int inset = 0; inset <= 150; ++inset) {
 			const int origin = width % 2 ? 0 : 10;
 			const auto layout = calculate(rect{origin, 27, width, 41}, inset);
-			require(layout.panel.h == (layout.two_rows ? 118 : 64), "unexpected panel height");
+			const int room = origin + width - 6 - std::max(inset, origin + 6);
+			const int rows = room >= 825 ? 1 : room >= 453 ? 2 : 3;
+			require(layout.rows == rows && layout.panel.h == 64 + (rows - 1) * 54,
+				"unexpected panel height");
 			std::array<rect, 9> buttons{};
 			std::copy(layout.icons.begin(), layout.icons.end(), buttons.begin());
 			std::copy(layout.labels.begin(), layout.labels.end(), buttons.begin() + 6);

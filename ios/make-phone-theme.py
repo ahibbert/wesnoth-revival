@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Generate data/themes/default_phone.cfg from data/themes/default.cfg.
 
-The phone theme derives from the stock Default theme with legibility changes:
-bigger font macros, a wider sidebar, a much taller top bar with
-finger-sized Menu/Actions buttons, wider top-bar status boxes where the
-bigger numbers need them, a big End Turn button, and the 1024x600
-partial resolution's overrides brought up to the same sizes. Same
-art. A compact 540-high partial reflows the minimap/action cluster and
-uses the shared two-row top bar. It is selected only on phone-sized iOS screens
-(see display.cpp), so the stock theme file is left untouched.
+The phone theme keeps the stock art. Below 768 logical pixels high it
+places the minimap beside the turn controls so the reports above can
+grow with the player's text setting. Narrow windows also stack the
+menus and show three rows of resources. Only phone-sized iOS screens
+select this theme (see display.cpp).
+
+Historical changes, before the responsive layout:
 
 Round 3 (22 Dec 2026), from hands-on feedback on round 2:
 - Round 2 missed that every landscape iPhone actually runs the
@@ -146,7 +145,6 @@ rows = [
     ("timeout", None, "report_countdown", 466, 0, 466, 152, 40),
 ]
 # Edit ordinary objects, not [change] children of the base resolution.
-# Keep their original refs for relative coordinates in the 800 fallback.
 sub(r"\{COUNTDOWN_THEME_STATUS \{DEFAULT_FONT_SMALL\}\}", """[report_countdown]
                 id=report_countdown
                 font_size={DEFAULT_FONT_SMALL}
@@ -161,21 +159,18 @@ def top_rect(nid, rect):
         lambda m: m[1] + '"' + rect + '"', count=1)
 
 boxes = []
-fallback = []
 for name, icon, value, x, iw, vx, vw, y in rows:
     # The nine transparent reference pieces span an additional 8 pixels.
     boxes.append(f"        {{STATUS_BOX_BORDERLESS {x} {y - 2} +{vx + vw - x - 8} +30 {name} top-panel fixed fixed}}")
     if icon:
         top_rect(icon, f"{x},{y + 8},+{iw},+17")
-        fallback.append((icon, f"=+1,=-1,+{iw},+17"))
     top_rect(value, f"{vx},{y},+{vw},+34")
 
 start_top = text.index("        {STATUS_BOX_BORDERLESS ")
 end_top = text.index("        {COUNTDOWN_THEME}", start_top) + len("        {COUNTDOWN_THEME}")
 assert text[start_top:end_top].count("{STATUS_BOX_BORDERLESS ") == 7
 text = text[:start_top] + "\n".join(boxes) + text[end_top:]
-# The clock fits with and without the battery. The 800 variant has its
-# own clock position below, so the runtime rule only removes the battery.
+# Each width reserves the same clock position with or without a battery.
 a = text.index("        # If the device has no battery")
 b = text.index("        [/no_battery]", a)
 text = text[:a] + """        [no_battery]
@@ -183,19 +178,6 @@ text = text[:a] + """        [no_battery]
                 id=battery
             [/remove]
 """ + text[b:]
-
-fallback.append(("status-battery", "=+5,=-3,+80,+18"))
-more = "".join(f"""        [change]
-            id={nid}
-            rect="{rect}"
-        [/change]
-""" for nid, rect in fallback)
-marker = "        {CHANGE_STATUS_BOX +1 =+3 +75 +15 battery  income-box-topright}\n"
-assert text.count(marker) == 1
-text = text.replace(marker, marker + more)
-sub(r"(\[change\]\n            id=report_countdown\n            font_size=\{DEFAULT_FONT_TINY\})",
-    r'\1' + '\n            ref=battery-box-center\n            rect="=+5,=-3,+80,+18"', count=1)
-
 
 # End Turn (base resolution): 168x44 -> 192x62 reference px, nudged to
 # keep its corner anchor.
@@ -243,76 +225,13 @@ sub(r'text= _ "def"\n            rect="\+1,=,\+25,\+14"',
 sub(r'id=unit-defense\n                font_size=\{DEFAULT_FONT_TINY\}\n                rect="=-5,\+0,\+30,\+14"',
     'id=unit-defense\n                font_size={DEFAULT_FONT_TINY}\n                rect="=-5,+0,+54,+14"', count=1)
 
-# --- The 1024x600 partial resolution -----------------------------------
-# This is the resolution every landscape iPhone actually selects
-# (logical height ~660 < 768), and its [change]s override the base
-# resolution. Round 2 did not touch it, so the phone kept the partial's
-# tiny End Turn and shrunken unit-panel rows. Fix the same items here.
-start = text.index("[partialresolution]")
-end = text.index("[/partialresolution]", start) + len("[/partialresolution]")
-block = text[start:end]
-
-def bsub(old, new, count=1):
-    global block
-    n = block.count(old)
-    if n != count:
-        print("PARTIAL BLOCK: expected %d of %r, found %d" % (count, old, n))
-        sys.exit(1)
-    block = block.replace(old, new)
-
-# End Turn: same big button as the base resolution, normal button art.
-bsub("image=button_normal/button_H22", "image=large-button")
-bsub('rect="-140,-24,+80,+22"', 'rect="-198,-68,+192,+62"')
-
-# Unit-panel rows: undo the partial's shrink for the phone theme.
-# Descriptive rows (type/level/alignment/traits/abilities/race/weapons)
-# go to the phone SMALL size with matching row heights...
-block = block.replace("{DEFAULT_FONT_TINY_HEIGHT}", "{DEFAULT_FONT_SMALL_HEIGHT}")
-block = block.replace("{DEFAULT_FONT_TINY}", "{DEFAULT_FONT_SMALL}")
-# ...the HP/XP/MP/def label+value rows go to exactly the base phone
-# theme's sizes (TINY 16 px font, +14 rows, matching the +14 stacking
-# offsets so nothing overlaps)...
-block = block.replace("+{DEFAULT_FONT_REALLYTINY_HEIGHT_SHORTER}", "+14")
-block = block.replace("{DEFAULT_FONT_REALLYTINY}", "{DEFAULT_FONT_TINY}")
-# ...and the unit name keeps the phone NORMAL size.
-bsub("id=unit-description\n            font_size={DEFAULT_FONT_SMALL}",
-     "id=unit-description\n            font_size={DEFAULT_FONT_NORMAL}")
-
-# Unit panel "def" pair (partial [change]s): same widening and
-# round-9 inset as the base resolution above. (At this point in the
-# script the partial's font renames have already run, so the rows
-# read {DEFAULT_FONT_TINY}.)
-bsub('id=label-def\n            font_size={DEFAULT_FONT_TINY}\n            rect="+1,=,+25,+14"',
-     'id=label-def\n            font_size={DEFAULT_FONT_TINY}\n            rect="-22,=,+32,+14"')
-bsub('id=unit-defense\n            font_size={DEFAULT_FONT_TINY}\n            rect="=-5,+0,+30,+14"',
-     'id=unit-defense\n            font_size={DEFAULT_FONT_TINY}\n            rect="=-5,+0,+54,+14"')
-
-# Round 10: the 1024x600 partial pins the XP value's right edge
-# to the XP label's (rect "=,+0,=,+14" = 65 px wide), but the
-# worst-case XP string " 100/100" measures 67 px at the phone
-# TINY size and would ellipsise. Give the value its own width.
-bsub('id=unit-xp\n            font_size={DEFAULT_FONT_TINY}\n            rect="=,+0,=,+14"',
-     'id=unit-xp\n            font_size={DEFAULT_FONT_TINY}\n            rect="=,+0,+84,+14"')
-
-# Minimap toggles (partial): [remove] the six buttons and give their
-# column to the minimap - its left edge moves from +43 (past the
-# button column) to +13, the margin the stock base layout uses, and
-# the width formula (=-8) extends it automatically. [remove]s are
-# processed before [change]s when a partial resolution expands, and
-# this [change] lands after MINIMAP_THEME_600's own mini-map change,
-# so it wins.
-assert block.count("[/partialresolution]") == 1
-removes = "".join(
-    "        [remove]\n            id=minimap-button-%d\n        [/remove]\n" % n
-    for n in range(1, 7))
-block = block.replace(
-    "    [/partialresolution]",
-    removes
-    + "        [change]\n            id=mini-map\n"
-    + '            rect="=+13,=+4,=-8,+158"\n        [/change]\n'
-    + "    [/partialresolution]")
-
-text = text[:start] + block + text[end:]
+# Replace both desktop partials. The engine selects the first matching
+# resolution, so retaining the 600-high partial would mask the reflow.
+start = text.index("    [partialresolution]")
+end = text.index("[/theme]", start)
+assert text[start:end].count("[partialresolution]") == 2
+assert "id=1024x600" in text[start:end] and "id=800x600" in text[start:end]
+text = text[:start] + text[end:]
 
 # Minimap toggles (base resolution): inline the MINIMAP_THEME macro
 # body from _initial.cfg with the [action] blocks stripped. This is
@@ -337,7 +256,7 @@ sub(r"\{MINIMAP_THEME\}", lambda m: minimap_body.rstrip("\n"), count=1)
 compact = """
     [partialresolution]
         id=1024x540-phone
-        inherits=1024x600
+        inherits=1024x768
         width=1024
         height=540
 """
@@ -356,7 +275,7 @@ compact_change("sidebar-panel", "+0,0,1024,540",
                image='"themes/classic/sidebar.png~SCALE(242,700)"')
 compact_change("map-area", "=,+0,+782,540")
 compact_change("minimap-panel", "=+8,-130,+110,+110",
-               ref="sidebar-panel", yanchor="bottom")
+               ref="sidebar-panel", yanchor="bottom", image="themes/classic/minimap-800.png")
 compact_change("mini-map", "=+2,=+2,+106,+106", yanchor="bottom")
 # The original header consists of two 15px text wells and the time-of-day
 # frame. Replace only the compact version with three unbroken rows.
@@ -375,7 +294,7 @@ compact_change("image-tod", "=+8,64,+96,+30", ref="sidebar-panel")
 compact_change("tod-stats", "=+107,64,+54,+30", ref="sidebar-panel", font_size="16")
 compact_change("status-terrain", "=+163,64,+73,+30", ref="sidebar-panel", font_size="16")
 compact_change("button-nextunit", "-118,-136,+112,+62")
-compact_change("button-endturn", "-118,-68,+112,+62")
+compact_change("button-endturn", "-118,-68,+112,+62", image="large-button")
 # Keep HP and XP beside the portrait. Put movement and defence on a
 # shared line below it. A 16px label needs a 30px line at 150% scale.
 # Every row uses a direct reference so translated text and optional
@@ -406,22 +325,44 @@ for field, x, y, width, height, size in (
         attrs["font_size"] = str(size)
     compact_change(field, f"=+{x},{y},+{width},+{height}", **attrs)
 compact += "    [/partialresolution]\n"
+# At width 800 the 242-pixel sidebar and a 150-pixel left inset
+# leave 408 pixels. Stack the menus in the first 100 and use the
+# remaining 308 for three rows. Use absolute positions for the icons
+# and values, just like the wider top bar. The disabled battery slot
+# is removed by the engine below width 1152.
+compact += """
+    [partialresolution]
+        id=800x540-phone
+        inherits=1024x540-phone
+        width=800
+        height=540
+"""
+compact_change("screen", "0,0,800,540")
+compact_change("top-panel", "0,0,+558,+112")
+compact_change("map-area", "=,+0,+558,540")
+compact_change("sidebar-panel", "+0,0,800,540")
+compact_change("menu-main", "0,1,+100,+54", ref="top-panel")
+compact_change("actions-menu", "0,57,+100,+54", ref="top-panel")
+positions = {
+    "turn": (106, 2), "upkeep": (254, 2),
+    "villages": (106, 39), "units": (211, 39), "gold": (304, 39),
+    "income": (106, 76), "timeout": (237, 76),
+}
+for name, icon, value, _, iw, _, vw, _ in rows:
+    if name == "battery":
+        continue
+    x, y = positions[name]
+    if icon:
+        compact_change(icon, f"{x},{y + 8},+{iw},+17")
+        x += iw + 2
+    compact_change(value, f"{x},{y},+{vw},+34")
+compact += "    [/partialresolution]\n"
 text = text.replace("[/theme]", compact + "[/theme]", 1)
 
 header = (
-    "# Revival (iOS): phone variant of the Default theme, generated from\n"
-    "# data/themes/default.cfg by ios/make-phone-theme.py. Same layout and\n"
-    "# art; larger fonts, wider sidebar, taller top bar with finger-sized\n"
-    "# Menu/Actions buttons, bigger End Turn (base and 1024x600 partial\n"
-    "# resolutions). Only selected on phone-sized iOS screens; never\n"
-    "# used elsewhere. Round 5: Next Unit button stacked above End\n"
-    "# Turn. Round 4: minimap toggle buttons removed (the\n"
-    "# minimap itself is unchanged and reclaims their column in the\n"
-    "# partial); def label/value boxes widened. Round 9: top-bar\n"
-    "# status boxes/values widened so worst-case values fit the\n"
-    "# phone font without ellipsizing; def pair inset from the\n"
-    "# sidebar art frame line. Compact 540-high phones use a two-column\n"
-    "# minimap/action cluster and two top status rows.\n\n"
+    "# Revival (iOS): phone variant generated from data/themes/default.cfg\n"
+    "# by ios/make-phone-theme.py. Compact layouts place the minimap beside\n"
+    "# the turn controls. Narrow windows stack the menus and resource rows.\n\n"
 )
 DST.write_bytes((header + text).encode("utf-8"))
 print("wrote", DST)
