@@ -16,6 +16,7 @@
 #define GETTEXT_DOMAIN "wesnoth-lib"
 
 #include "gui/widgets/text_box.hpp"
+#include "revival_keyboard.hpp"
 
 #include "gui/core/log.hpp"
 #include "gui/core/register_widget.hpp"
@@ -136,6 +137,21 @@ void text_box::place(const point& origin, const point& size)
 	set_maximum_length(max_input_length_);
 
 	update_offsets();
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+	if(revival_keyboard_shown_) {
+		revival_keyboard::set_text_input_rect(get_rectangle());
+	}
+#endif
+}
+
+void text_box::set_origin(const point& origin)
+{
+	styled_widget::set_origin(origin);
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+	if(revival_keyboard_shown_) {
+		revival_keyboard::set_text_input_rect(get_rectangle());
+	}
+#endif
 }
 
 void text_box::update_canvas()
@@ -368,6 +384,7 @@ void text_box::signal_handler_left_button_down(const event::ui_event event,
 #if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 	// Revival (iOS): an actual tap into the field is the deliberate-entry gesture that may raise the keyboard.
 	SDL_SetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD, "1");
+	revival_keyboard::set_text_input_rect(get_rectangle());
 	SDL_StartTextInput();
 	revival_keyboard_shown_ = true;
 #endif

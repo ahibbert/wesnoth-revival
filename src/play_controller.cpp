@@ -71,6 +71,10 @@
 #include "video.hpp"
 #include "whiteboard/manager.hpp"
 
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+#include "show_dialog.hpp"
+#endif
+
 #include <functional>
 
 static lg::log_domain log_aitesting("ai/testing");
@@ -323,6 +327,16 @@ void play_controller::init(const config& level)
 		gui2::dialogs::loading_screen::progress(loading_stage::init_display);
 		mouse_handler_.set_gui(gui_.get());
 		menu_handler_.set_gui(gui_.get());
+#if defined(__IPHONEOS__) || defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+		// The theme has its new resolution when redraw observers run. Reposition
+		// an open field without reopening the keyboard or moving a modal dialog.
+		gui_->add_redraw_observer([this](display& owner) {
+			auto& field = menu_handler_.get_textbox();
+			if(&owner == gui_.get() && field.active() && !gui::in_dialog()) {
+				field.update_location(*gui_);
+			}
+		});
+#endif
 
 		LOG_NG << "done initializing display... " << (SDL_GetTicks() - ticks());
 

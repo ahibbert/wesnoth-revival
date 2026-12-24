@@ -15,7 +15,7 @@ for file in inputs:
             checks.append((file,line_number,line))
             found+=1
     assert found, file
-assert len(checks)==23, checks
+assert len(checks)==27, checks
 cache=(args.tree/"src/config_cache.cpp").read_text(encoding="utf8").splitlines()
 line_number,guard=next((n,s) for n,s in enumerate(cache,1) if "MOUSE_TOUCH_EMULATION" in s)
 checks.append(("config_cache.cpp",line_number,guard))

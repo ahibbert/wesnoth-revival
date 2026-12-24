@@ -41,9 +41,15 @@ The prior device executable called a function containing only a return instructi
 
 `python3 -B ios/tests/check_haptics.py` runs six main-thread and worker-thread requests on the Mac with a UIKit stand-in. These passed, including inactive and background cases. The real bridge compiled for both iOS 17 SDK targets and the Mac retained the inert function. See `logs/ios-review-20261224/haptics55`. The complete device link passed the object and binary checks. Confirm an actual hit, miss, opt-out and interrupted battle on hardware.
 
+## Keyboard placement · 24 December 2026
+
+The latest complete package predates this change. A deliberate tap now sends the field bounds to SDL in window points before presenting the keyboard. Layout and origin changes follow the field that requested the keyboard. Composition uses the full field on iOS. Chat, search and command input use the floating box’s final location. The game refreshes that location when the display rebuilds its layout, without starting input again or taking over from a dialog.
+
+The original field tap, field layout, chat open and chat move cases all passed an empty or stale rectangle to SDL. A first revision let an idle field take over. A second revision lacked a caller after chat resized. The final host fixture covered all three regressions. The resized chat bottom changed from 407 to 377 points. `ios/tests/check_keyboard_rect.py` exercises ten geometry cases and checks the call sites. All four affected translation units compiled for Mac and arm64 iOS. AI, Recruit, touch and recovery fixtures passed. Local evidence is under `logs/ios-review-20261224/keyboard56`. Check real keyboard avoidance, dismissal, composition, rotation, hardware input and chat with a modal on both devices.
+
 ## Plan and next work
 
-1. Check on-screen keyboard placement in dialogs and in-game chat, including scaled and offset canvases. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
+1. Rebuild and recheck the unsigned app after the keyboard change. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the 35 round-trip differences. Check the Recall dialog through the normal interface.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.

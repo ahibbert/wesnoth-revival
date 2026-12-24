@@ -25,7 +25,7 @@
 | 12 | Host renders covered recovery prompts and tutorial hero choices. | Exercise sheets, scrolling, dismissal, keyboard overlap and iPad sizing independently. |
 | 13 | Pinch conversion passed viewport boundary checks. | Verify focal point, limits and zoom persistence on glass. |
 | 14 | Release and cancellation passed 32 base and 138 extended touch checks. Map details preserve selection. | Verify tap preview and confirmation, instant move, drag, long press, interruptions and multi-touch without duplicate orders. |
-| 15 | Text input remains unqualified. | Type, edit, cancel, dismiss and return from save, search, chat and editor fields with software and hardware keyboards. |
+| 15 | Host checks cover field placement, chat resize, idle fields, modal isolation and ten coordinate cases. | Type, edit, cancel, dismiss and return from save, search, chat and editor fields with software and hardware keyboards. |
 | 16 | Both Tutorial hero choices reached a first-turn save and reloaded on Mac. | Complete both parts from a clean profile using the displayed touch instructions. |
 | 17 | Local hosting, exit guidance and language controls have host checks. | Check every reachable desktop action and return route on phone and tablet. |
 | 18 | Local file policy and opener route tests passed. | Verify UIKit link, copy export, cancellation, missing destinations and offline errors. |

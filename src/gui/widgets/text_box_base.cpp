@@ -16,6 +16,7 @@
 #define GETTEXT_DOMAIN "wesnoth-lib"
 
 #include "gui/widgets/text_box_base.hpp"
+#include "revival_keyboard.hpp"
 
 #include "cursor.hpp"
 #include "desktop/clipboard.hpp"
@@ -498,7 +499,11 @@ void text_box_base::handle_editing(bool& handled, const std::string& unicode, in
 				rect.x += get_cursor_position(ime_start_point_ + new_len).x;
 				rect.w = get_cursor_position(ime_start_point_).x - rect.x;
 			}
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+			revival_keyboard::set_text_input_rect(get_rectangle());
+#else
 			SDL_SetTextInputRect(&rect);
+#endif
 		}
 
 #ifdef __unix__

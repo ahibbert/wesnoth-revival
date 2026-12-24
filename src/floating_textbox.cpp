@@ -15,6 +15,7 @@
 */
 
 #include "floating_textbox.hpp"
+#include "revival_keyboard.hpp"
 
 #include "display_chat_manager.hpp"
 #include "floating_label.hpp"
@@ -103,6 +104,9 @@ namespace gui{
 			};
 
 			box_->set_location(rect);
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+			revival_keyboard::set_text_input_rect(box_->location());
+#endif
 		}
 
 		if(check_ != nullptr) {
@@ -114,11 +118,6 @@ namespace gui{
 		const std::string& check_label, bool checked, game_display& gui)
 	{
 		close();
-#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
-		// Revival (iOS): opening the chat box is deliberate text entry.
-		SDL_SetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD, "1");
-		SDL_StartTextInput();
-#endif
 
 		label_string_ = label;
 		mode_ = mode;
@@ -132,6 +131,11 @@ namespace gui{
 		box_.reset(new gui::textbox(100,"",true,256,font::SIZE_NORMAL,0.8,0.6));
 
 		update_location(gui);
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+		// Let UIKit see the final field position before it raises the keyboard.
+		SDL_SetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD, "1");
+		SDL_StartTextInput();
+#endif
 	}
 
 	void floating_textbox::tab(const std::set<std::string>& dictionary)

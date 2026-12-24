@@ -176,6 +176,9 @@ public:
 		set_value("");
 	}
 
+	/** Refresh the active iOS text input anchor after moving this field. */
+	void set_origin(const point& origin) override;
+
 protected:
 	/***** ***** ***** ***** layout functions ***** ***** ***** *****/
 
