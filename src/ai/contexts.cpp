@@ -244,6 +244,15 @@ readonly_context_impl::readonly_context_impl(side_context &context, const config
 void readonly_context_impl::on_readonly_context_create() {
 	//init the composite ai engines
 	for(const config &cfg_element : cfg_.child_range("engine")) {
+		if(cfg_element.attribute_count() == 2 && cfg_element.all_children_count() == 0
+				&& cfg_element["engine"] == "cpp" && cfg_element["name"] == "cpp") {
+			// The plain cpp descriptor is also the lazy dispatch engine; don't parse it twice.
+			engine_ptr dispatch_engine = get_engine_by_cfg(cfg_element);
+			if(dispatch_engine && dispatch_engine->get_engine() == "cpp"
+					&& dispatch_engine->get_name() == "cpp" && dispatch_engine->get_id().empty()) {
+				continue;
+			}
+		}
 		engine::parse_engine_from_config(*this,cfg_element,std::back_inserter(engines_));
 	}
 

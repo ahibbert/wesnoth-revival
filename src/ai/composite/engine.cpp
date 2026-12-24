@@ -136,6 +136,9 @@ config engine::to_config() const
 	config cfg;
 	cfg["engine"] = engine_;
 	cfg["name"] = get_name();
+	if(!id_.empty()) {
+		cfg["id"] = id_;
+	}
 	return cfg;
 }
 
