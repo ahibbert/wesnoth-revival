@@ -73,6 +73,13 @@ The latest unsigned **1.18.8 (4)** device build is from `86ebd4c3f21`. All 598 R
 - A new process opened an identical copy via Load, with difficulty enabled and the replay and order toggles disabled. The guard accepted the first answer shown in the earlier campaign dialogue. The first autosave had 170 base plus 282 bonus gold. Arvith and Brena were on the map. Six veterans were in reserve. All eight matched their carried IDs and XP. The scenario stores Baran separately until rescue.
 - Evidence under `logs/ios-review-20261224` includes `dialog64/verify75b.py`, `dialog64/report75.json`, `chase75review.final` and `sidebar47/profiles/d64{play75a,castle75a}`. Use the latter profile’s `AToTB-Guarded Castle-Auto-Save1.gz` with SHA-256 `e55c1161905d084dd8220ab3cd6e90986c0b9ea30c454d9c93802c6da06d9761`. The earlier story clue is in `d64play75a/frames/dialog57.png`. These are 1024×540 Mac host runs with 150% text, accelerated display settings and isolated saves. No device acceptance is implied.
 
+### Guarded Castle rescue
+
+- On the unchanged `load74d` resources, a fresh process opened the previous first-turn save through Load. Six recruits and four recalls matched their replay placements and costs. The earlier on-screen clue identified the third choice for the second guard. The game accepted it. The turn-three autosave retained both answers.
+- Rotharik fell on turn 13. Dannen announced the key. On turn 14 Arvith saw Baran in his cell, and the displayed objective changed to freeing him. The final move went from (7,9) to (5,6), triggering the rescue and victory on turn 15. The 344-command replay held all 15 autosave prefixes, with 88 player moves and 39 attacks. Playback remains a separate check.
+- The report showed 224 gold plus 135 for finishing 15 turns early. The 40% bonus rounded to 144. Return to the Village started with 284 gold. Seven IDs and XP values matched through transfer. Arvith and Baran were on the map with five veterans in reserve.
+- Private evidence includes `dialog64/verify76.py`, `dialog64/report76.json`, `castle76review.final` and `sidebar47/profiles/d64play76a`. The first-turn `AToTB-Return to the Village-Auto-Save1.gz` hash is `fa9e6bd4064424fc975b5c863d04788efc5b55a27ae1aa6a4b364dec628b338d`. This was the beginner campaign on the Mac software renderer at 1024×540 and 150% text. The observer used game paths, tactical waypoints, camera positioning and synthetic input. It opened the Actions menu through the command executor. Physical touch, alternate guard choices, finding Baran before the key and other difficulties remain unverified.
+
 ### Load Game
 
 - On the 1024×540 Mac rendering, selecting The Chase put Load at y=611, 652 and 719 at 100%, 125% and 150% text. Cancel and the options also started below the screen. The iOS package now scales the minimap’s minimum height from 90 to 260 pixels, puts the three options on separate rows and wraps the summary, filenames and dates. The desktop layout, save files, sorting logic and translations are unchanged.
@@ -96,7 +103,7 @@ The Chase places scenery at (10, 1). The signpost has no pickup event. Sighting 
 
 ## Plan and next work
 
-1. Continue Guarded Castle through the next guard, rescue, victory and carryover. Finish Return to the Village and the epilogue. Keep scripted state checks separate from end-to-end play. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
+1. Continue Return to the Village from the verified first turn and finish the epilogue. Check campaign completion, the final replay and return to the title screen. Keep scripted state checks separate from end-to-end play. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue long-campaign carryover, missing-content handling and the remaining checks in the table.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
