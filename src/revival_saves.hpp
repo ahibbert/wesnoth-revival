@@ -56,20 +56,25 @@ inline bool playable_file(const std::string& dir, const std::string& name)
 	}
 }
 
-inline std::optional<savegame::load_game_metadata> choose(intent mode)
+struct continue_choice {
+	std::optional<savegame::load_game_metadata> load;
+	bool warn_older_recovery = false;
+};
+
+inline continue_choice choose_detailed(intent mode)
 {
 	auto local = storage();
-	auto recovery = mode == intent::automatic ? local.claim_auto()
-		: mode == intent::title ? local.peek() : local.select();
-	if(mode == intent::automatic && !recovery) {
-		return std::nullopt;
+	auto recovery = mode == intent::automatic ? revival_recovery::store::selection_result{local.claim_auto(), {}, false}
+		: mode == intent::title ? revival_recovery::store::selection_result{local.peek(), {}, false} : local.select_detailed();
+	if(mode == intent::automatic && !recovery.selected) {
+		return {};
 	}
 
 	// The index already sorts newest first, with deterministic tie breaks.
 	// Player files win ties because their timestamps have second precision.
 	auto index = savegame::save_index_class::default_saves_dir();
 	for(const auto& entry : index->get_saves_list()) {
-		if(recovery && entry.modified() < recovery->saved_at) {
+		if(recovery.selected && entry.modified() < recovery.selected->saved_at) {
 			break;
 		}
 		const auto& name = entry.name();
@@ -87,19 +92,27 @@ inline std::optional<savegame::load_game_metadata> choose(intent mode)
 			continue;
 		}
 		if(mode == intent::automatic) {
-			return std::nullopt;
+			return {};
 		}
 		savegame::load_game_metadata choice{index, name};
 		choice.check_version_on_load = true;
-		return choice;
+		const bool warn = mode == intent::continue_game
+			&& recovery.rejected_current_saved_at
+			&& entry.modified() <= *recovery.rejected_current_saved_at;
+		return {std::move(choice), warn};
 	}
 
-	if(!recovery) {
-		return std::nullopt;
+	if(!recovery.selected) {
+		return {};
 	}
 	savegame::load_game_metadata choice{
-		std::make_shared<savegame::save_index_class>(directory()), recovery->filename};
+		std::make_shared<savegame::save_index_class>(directory()), recovery.selected->filename};
 	choice.check_version_on_load = true;
-	return choice;
+	return {std::move(choice), mode == intent::continue_game && recovery.used_previous};
+}
+
+inline std::optional<savegame::load_game_metadata> choose(intent mode)
+{
+	return choose_detailed(mode).load;
 }
 } // namespace revival_saves

@@ -1147,11 +1147,20 @@ std::string game_launcher::latest_save_name()
 bool game_launcher::load_latest_save()
 {
 #ifdef __IPHONEOS__
-	load_data_ = revival_saves::choose(revival_saves::intent::continue_game);
-	if(load_data_) {
-		return load_game();
+	load_data_.reset();
+	auto selection = revival_saves::choose_detailed(revival_saves::intent::continue_game);
+	if(!selection.load) {
+		gui2::show_error_message(_("No usable recent save was found. Choose Load Game to select another save."));
+		return false;
 	}
-	gui2::show_error_message(_("No usable recent save was found. Choose Load Game to select another save."));
+	if(selection.warn_older_recovery && !cmdline_opts_.nogui
+		&& gui2::show_message(_("Open an earlier save?"),
+			_("The latest recovery save could not be opened. This save may be missing recent moves. Open it anyway?"),
+			gui2::dialogs::message::yes_no_buttons) != gui2::retval::OK) {
+		return false;
+	}
+	load_data_ = std::move(selection.load);
+	return load_game();
 #endif
 	return false;
 }

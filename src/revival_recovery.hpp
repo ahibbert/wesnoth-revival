@@ -171,6 +171,11 @@ class store {
     }
     void remove_owned(const std::filesystem::path& p) const { std::error_code ec; std::filesystem::remove(p, ec); }
 public:
+    struct selection_result {
+        std::optional<snapshot> selected;
+        std::optional<std::int64_t> rejected_current_saved_at;
+        bool used_previous = false;
+    };
     store(std::string directory, validator validate, fault_hook hook = {})
         : dir_(std::move(directory)), validate_(std::move(validate)), hook_(std::move(hook)) {}
     std::string path(const snapshot& s) const { return record_ok(s) ? (dir_ / s.filename).string() : std::string(); }
@@ -185,13 +190,21 @@ public:
         } catch(...) {}
         return {};
     }
-    std::optional<snapshot> select() const noexcept {
+    selection_result select_detailed() const noexcept {
+        selection_result answer;
         try {
-            manifest m; if(!read_manifest(m)) return {};
-            if(valid(m.current, true)) return m.current;
-            if(m.has_previous && valid(m.previous, true)) return m.previous;
+            manifest m; if(!read_manifest(m)) return answer;
+            if(valid(m.current, true)) { answer.selected = m.current; return answer; }
+            answer.rejected_current_saved_at = m.current.saved_at;
+            if(m.has_previous && valid(m.previous, true)) {
+                answer.selected = m.previous;
+                answer.used_previous = true;
+            }
         } catch(...) {}
-        return {};
+        return answer;
+    }
+    std::optional<snapshot> select() const noexcept {
+        return select_detailed().selected;
     }
     result publish(const std::string& bytes, const std::string& suffix, std::int64_t saved_at) noexcept {
         result answer;
