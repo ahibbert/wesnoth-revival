@@ -12,12 +12,12 @@ Prepare an iPhone and iPad candidate for owner acceptance. Keep Wesnoth’s rule
 
 **Hold for qualification.** [The release checklist](ios/QUALIFICATION.md) tracks all 30 assessment items and the remaining work. Earlier observations apply only to the paths and builds tested. Device installs, capability changes and submission require separate authority.
 
-The latest unsigned **1.18.8 (4)** device build is from `03315d9592e`. All 597 Release steps passed. UUID `A48FB048-1E28-3823-8446-088D3AE0E756`, executable SHA-256 `2c4f61da8ce8667556cc2f9cbe35f234287e3d4ef1f2223b0abc2c4b88b0696a`. The bundle declares iOS 17.0, both device families and both landscape orientations. No device run or simulator launch has been established.
+The latest unsigned **1.18.8 (4)** device build is from `6f2520838af`. All 598 Release steps passed. UUID `2DCA66F0-A315-3A21-8C29-5AAFA6207D02`, executable SHA-256 `3f90a738708d3ea856ca653d112f7a2fd256580cbb4e6f79466451d2c07985ab`. The bundle declares iOS 17.0, both device families and both landscape orientations. No device run or simulator launch has been established.
 
 - The new build uses the same 79 checked libraries as the previous build. All 3,822 release objects target arm64 iOS 17.0. The executable is the only change across 20,677 bundle files. The 20,671 runtime resources have digest `db9cd00c9620fa9c510959c9ca54950ea93e0fc1aef62444cb44cba2f49d3bd9`.
 - The revised iOS screen-scale call preserves UIKit’s floating-point result. Both iOS SDKs failed the warning check before the fix. Device, simulator and Mac checks passed afterwards. The actual Release object matches the independently checked arm64 instructions. Verify the displayed DPI on hardware. Screen enumeration remains deprecated.
-- The compiled iCloud directory getter returns an empty string. The download and haptic functions return immediately. Do not infer sync or feedback from a signing profile or a visible preference. The signing documentation now separates profile keys from actual transfers.
-- Private evidence is under `logs/ios-review-20261224`. See `native52/device53` for the build, `package-audit.json`, `floor-linked.json` and `scale.disasm`. See `native53` for the failing and passing scale checks. The older work-root builds and defaults remain unchanged.
+- The compiled iCloud directory getter returns an empty string. The download function returns immediately. The opt-in feedback call now links to UIKit. Physical feedback remains unverified. The signing documentation now separates profile keys from actual transfers.
+- Private evidence is under `logs/ios-review-20261224`. See `native52/device55` for the build, `package-audit.json`, `floor-linked.json` and `scale.disasm`. See `native53` for the failing and passing scale checks. The older work-root builds and defaults remain unchanged.
 
 ## Completed work and limits
 
@@ -29,7 +29,7 @@ The latest unsigned **1.18.8 (4)** device build is from `03315d9592e`. All 597 R
 
 ## Save conflicts · 24 December 2026
 
-The iCloud bridge remains inactive. The latest full app above predates this change. In isolated folders, the old directory merger silently replaced the older of two different saves, ignored equal-time differences and counted failed transfers. The revised merger compares contents first. Conflicts leave both histories in place. A placeholder defers the batch and requests materialization. Each new file publishes exclusively. If a later file fails, the status includes the number already copied.
+The iCloud bridge remains inactive. The latest unsigned device build includes the merge safeguards. In isolated folders, the old directory merger silently replaced the older of two different saves, ignored equal-time differences and counted failed transfers. The revised merger compares contents first. Conflicts leave both histories in place. A placeholder defers the batch and requests materialization. Each new file publishes exclusively. If a later file fails, the status includes the number already copied.
 
 Seven of eight baseline wrapper cases failed before the change. All eight and ten additional cases now pass. Three of four flush-time changes failed in the first repair. A fifth test exposed an in-place change to the same staged file. All five now pass, including replacement of the source or staged file. The standalone C++ checks passed with and without assertions, and the actual filesystem source compiled with the arm64 iOS 17 Release flags. See `logs/ios-review-20261224/cloud54` for `before.log`, `complete.log`, `complete-edges.log` and `flush-{before,inplacebefore,complete}.log`.
 
@@ -39,18 +39,18 @@ The transfer is atomic per file. Earlier completed copies remain on a partial fa
 
 The prior device executable called a function containing only a return instruction. The new iOS-only UIKit bridge requests a light impact on the main thread while the app is active. The preference remains off by default. The attack display still requires a hit. The cloud and geometry branches were left unchanged.
 
-`python3 -B ios/tests/check_haptics.py` runs six main-thread and worker-thread requests on the Mac with a UIKit stand-in. These passed, including inactive and background cases. The real bridge compiled for both iOS 17 SDK targets and the Mac retained the inert function. See `logs/ios-review-20261224/haptics55`. A complete link, a physical hit and miss, opt-out and an interrupted battle still need checking.
+`python3 -B ios/tests/check_haptics.py` runs six main-thread and worker-thread requests on the Mac with a UIKit stand-in. These passed, including inactive and background cases. The real bridge compiled for both iOS 17 SDK targets and the Mac retained the inert function. See `logs/ios-review-20261224/haptics55`. The complete device link passed the object and binary checks. Confirm an actual hit, miss, opt-out and interrupted battle on hardware.
 
 ## Plan and next work
 
-1. Rebuild the unsigned app with the cloud safeguards and opt-in feedback. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
+1. Check on-screen keyboard placement in dialogs and in-game chat, including scaled and offset canvases. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the 35 round-trip differences. Check the Recall dialog through the normal interface.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
 
 ## Blockers and decisions
 
-Hold for qualification. The five scope decisions are settled in the note below. Simulator discovery timed out. The unchanged simulator process was still outstanding after 31 hours at the last passive check. Device access and owner approval for feel and readability are outstanding. Do not install over an owner app, interrupt live play or submit a release. The switcher-only iPad issue remains parked. The separate squad add-on stays local and outside this work.
+Hold for qualification. The five scope decisions are settled in the note below. Simulator discovery timed out. The unchanged simulator process was still outstanding after 32 hours at the last passive check. Device access and owner approval for feel and readability are outstanding. Do not install over an owner app, interrupt live play or submit a release. The switcher-only iPad issue remains parked. The separate squad add-on stays local and outside this work.
 
 ## Coordination
 
