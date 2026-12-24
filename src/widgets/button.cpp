@@ -30,6 +30,7 @@
 #include "sound.hpp"
 #include "wml_separators.hpp"
 
+#include <algorithm>
 #include <boost/algorithm/string/predicate.hpp>
 
 static lg::log_domain log_display("display");
@@ -315,6 +316,13 @@ void button::draw_contents()
 	int textx;
 
 	if (type_ != TYPE_CHECK && type_ != TYPE_RADIO && type_ != TYPE_IMAGE) {
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+		if(type_ == TYPE_PRESS && loc.h > image.h()
+			&& (id() == "button-nextunit" || id() == "button-endturn")) {
+			const int label_width = std::min(textRect_.w, clipArea.w - 2 * offset);
+			textx = loc.x + loc.w / 2 - label_width / 2 + offset;
+		} else
+#endif
 		textx = loc.x + image.w() / 2 - textRect_.w / 2 + offset;
 	} else {
 		clipArea.w += image.w() + checkbox_horizontal_padding_;
