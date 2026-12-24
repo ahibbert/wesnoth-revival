@@ -1,0 +1,55 @@
+# iOS release checks
+
+**Hold for qualification.** These numbers follow the 24 December assessment. The goal is an owner-reviewed candidate for iPhone and iPad. A host check or an unsigned build covers only the path described. Keep isolated test saves separate from owner data. See [the handoff](../HANDOFF.md) for the current revision, evidence locations and decisions.
+
+## Progress and continuity
+
+| ID | Evidence so far | Next check |
+|---|---|---|
+| 01 | Mac recovery opened gzip, bzip2 and plain saves. | Terminate after a background save. Compare the restored turn, undo, units and gold on both devices. Confirm newer manual progress wins. |
+| 02 | Local transaction and quiet-failure checks passed. | Inject low space, failed replacement and interrupted publication in a test container. Preserve the last good snapshot. |
+| 03 | AI and Recruit use a pre-action checkpoint. Host checks covered both paths. | Interrupt combat, story, dialogs, recruit, enemy turns and replay. Compare the next action after restart. |
+| 04 | Seven Continue, seven pending-recovery, four stale-index and nine confirmation cases passed on Mac. | Tap through title recovery with missing content, damaged saves and a newer manual game. |
+| 05 | Cloud is retained. Device build 4 uses the local path. Store signing strips wildcard entitlements. | Verify a supported container and explicit entitlements separately, then transfer phone to tablet and back. Never infer transfer from live resume. |
+| 06 | The dormant merger picks a version by modification time and can lose divergent progress. | Preserve both copies, keep recovery local and verify conflict, cancellation, deletion, placeholder, account-change and retry behavior before activation. |
+| 07 | The iPad switcher-only launch issue remains parked by owner decision. | Keep separate from ordinary launch. Reopen only on owner instruction or evidence of ordinary launch impact. |
+| 08 | Device and simulator packages have been built. Neither establishes a launch. | Verify normal cold start, live return and process-death recovery separately, including offline use. |
+
+## Controls and first play
+
+| ID | Evidence so far | Next check |
+|---|---|---|
+| 09 | The compact phone theme passed all 15 layout cases. | Exercise the smallest supported viewport and its fallback in a real game and replay. |
+| 10 | The iOS safe-area getter compiles. | Measure usable targets against both landscape insets on each device. |
+| 11 | Compact HUD and two attack rows fit Arvith at 1024×540, including 150% text. | Check other units, statuses, translated labels, spectators, turn controls and End Scenario. |
+| 12 | Host renders covered recovery prompts and tutorial hero choices. | Exercise sheets, scrolling, dismissal, keyboard overlap and iPad sizing independently. |
+| 13 | Pinch conversion passed viewport boundary checks. | Verify focal point, limits and zoom persistence on glass. |
+| 14 | Release and cancellation passed 32 base and 138 extended touch checks. Map details preserve selection. | Verify tap preview and confirmation, instant move, drag, long press, interruptions and multi-touch without duplicate orders. |
+| 15 | Text input remains unqualified. | Type, edit, cancel, dismiss and return from save, search, chat and editor fields with software and hardware keyboards. |
+| 16 | Both Tutorial hero choices reached a first-turn save and reloaded on Mac. | Complete both parts from a clean profile using the displayed touch instructions. |
+| 17 | Local hosting, exit guidance and language controls have host checks. | Check every reachable desktop action and return route on phone and tablet. |
+| 18 | Local file policy and opener route tests passed. | Verify UIKit link, copy export, cancellation, missing destinations and offline errors. |
+
+## Scope and playthroughs
+
+| ID | Evidence so far | Next check |
+|---|---|---|
+| 19 | Owner retained the sidebar, online play, cloud, downloads and editor. | Exercise every menu entry and alternate entry. Create, edit, save and reopen a map by touch. |
+| 20 | Online and community content remain unqualified. | Check trust, login, disconnect, reconnect, moderation, interrupted downloads, removal and saves with missing content. Use isolated or explicitly authorised endpoints. |
+| 21 | Seventeen campaign openings reached first-turn Mac saves. A controlled Two Brothers victory carried gold and roster forward. Synced recall and reload preserved Brent. | Exercise the Recall dialog, ordinary victory and defeat, an entire short campaign, a long campaign checkpoint and each advertised opening by touch. |
+| 22 | Mac checks covered earlier saves, undo, redo and playback. A campaign round trip had 35 differences. | Classify each difference. Test upgrades of real progress and a fresh-process reload on device. |
+| 23 | AI checkpoints serialize a full save. Device cost is unmeasured. | Compare cold launch, Continue with 200 saves, combat, AI, save time, pan and zoom, memory, heat and storage through a 45-minute session. |
+| 24 | Scrollable details show complete unit and terrain reports in host checks. Some large sidebar labels still truncate. | Check contrast, accessible alternatives, scaling, long labels, color cues and readability with the owner. |
+| 25 | The reviewed build has a no-op impact bridge. | Check opt-in haptics, silent mode, headphones, interruptions, mixing, volume and preference persistence. |
+
+## Distribution and acceptance
+
+| ID | Evidence so far | Next check |
+|---|---|---|
+| 26 | Local qualifications reuse 1.18.8 (4). Track each by revision, UUID and digest. | Assign the authorised distribution build its own identity. Reconcile source, assets, configuration and symbols. |
+| 27 | A pinned offline restore built successfully at an earlier revision. | Reproduce the exact final source package, including Lua, overlays, tools and licences, with no private inputs. |
+| 28 | Earlier inspection found file and timing imports and no privacy manifest. | Trace actual uses in app and dependencies, review data handling and verify declarations against the finished product. |
+| 29 | Rights and distribution review remains open. | Confirm licences, notices, names, credits, unofficial status and free distribution for the final assets and source. |
+| 30 | Packaging safety and default paths have fixture coverage. | Preserve signing boundaries, recovery products and symbols. Keep existing beta follow-up separate. No release submission is authorised here. |
+
+Repeat affected checks after a change. Before recommending acceptance, resolve every serious issue and record the owner’s disposition of lesser issues. Obtain two clean reviews of the same build from fresh and returning players, then the owner’s assessment of feel and readability on both devices.
