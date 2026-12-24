@@ -7,7 +7,7 @@ finger-sized Menu/Actions buttons, wider top-bar status boxes where the
 bigger numbers need them, a big End Turn button, and the 1024x600
 partial resolution's overrides brought up to the same sizes. Same
 art. A compact 540-high partial reflows the minimap/action cluster and
-wraps top values into two rows. It is selected only on phone-sized iOS screens
+uses the shared two-row top bar. It is selected only on phone-sized iOS screens
 (see display.cpp), so the stock theme file is left untouched.
 
 Round 3 (22 Dec 2026), from hands-on feedback on round 2:
@@ -120,51 +120,75 @@ for macro, old, new in [
 n = sub(r"\+842", "+782")
 print("sidebar split replacements:", n)
 
-# Taller top panel: 27 -> 65 reference px. The Menu and Actions buttons
-# are sized from the panel (rect height "=-4"), so they grow from ~24
-# to ~60 logical px tall - genuinely finger-sized.
-sub(r'rect="=,=,\+782,\+27"', 'rect="=,=,+782,+65"', count=1)
+# The canvas can be 1024 wide with a 242-wide sidebar and a 150-pixel
+# left inset. Keep both rows inside x=632. Only widths >=1152 show a
+# battery. At font scale 150 the engine gives 19-point reports a 34-pixel
+# line box. The clock needs 16 pixels for its icon plus 122 for "12:59 AM".
+sub(r'rect="=,=,\+782,\+27"', 'rect="=,=,+782,+78"', count=1)
+sub(r'rect="=,=\+1,\+100,=-4"', 'rect="=,=+9,+100,+60"', count=1)
 
-# Top-bar status boxes: 15 -> 24 px tall so the bigger numbers fit.
-n = sub(r"(\{STATUS_BOX_BORDERLESS [^\n]*)\+15 ", r"\g<1>+24 ")
-print("status box height replacements:", n)
+# Box name, icon id, value id, icon x/width, value x/width, row top.
+rows = [
+    ("turn", "icon-sideplaying", "turn", 202, 25, 229, 110, 2),
+    ("gold", "gold-icon", "gold", 342, 17, 361, 81, 2),
+    ("villages", "villages-icon", "villages", 445, 17, 464, 78, 2),
+    ("units", "units-icon", "num-units", 545, 17, 564, 66, 2),
+    ("upkeep", "upkeep-icon", "status-upkeep", 202, 25, 229, 108, 40),
+    ("income", "income-icon", "status-income", 342, 25, 369, 86, 40),
+    ("battery", None, "status-battery", 636, 0, 636, 108, 40),
+    ("timeout", None, "report_countdown", 466, 0, 466, 152, 40),
+]
+# Edit ordinary objects, not [change] children of the base resolution.
+# Keep their original refs for relative coordinates in the 800 fallback.
+sub(r"\{COUNTDOWN_THEME_STATUS \{DEFAULT_FONT_SMALL\}\}", """[report_countdown]
+                id=report_countdown
+                font_size={DEFAULT_FONT_SMALL}
+                ref=timeout-box-center
+                rect="=,=-3,+80,+20"
+                xanchor=fixed
+                yanchor=fixed
+            [/report_countdown]""", count=1)
 
-# Centre the status row against the taller buttons: drop it 20 px.
-sub(r"(\{STATUS_BOX_BORDERLESS \+5 )=\+0 (\+95 \+24 turn)",
-    r"\g<1>=+20 \g<2>", count=1)
+def top_rect(nid, rect):
+    sub(r'(?m)^([ \t]+id=' + re.escape(nid) + r'\n(?:[ \t]+[^\[\]\n]*\n)*?[ \t]+rect=)"[^"]+"',
+        lambda m: m[1] + '"' + rect + '"', count=1)
 
-# Widen the status boxes whose values overflow at the bigger font
-# size (round 3 did upkeep/income only; round 9 does all six, sized
-# from measured Lato 19 px string widths so worst cases fit with
-# slack, and each value box ends inside its own status box):
-#   turn "100/100" 74.7 px, gold "10000" 55.1 px,
-#   villages "99/99" 52.7 px, units "9999" 44.1 px,
-#   upkeep "-99 (99)" 70.1 px, income "+9999" 55.1 px.
-# The chain already extends past the top panel's right edge onto the
-# sidebar background upstream; ~100 px more still leaves it ~150 px
-# clear of the minimap at phone landscape size.
-sub(r"(\{STATUS_BOX_BORDERLESS \+5 =\+20 )\+95 (\+24 turn)",
-    r"\g<1>+110 \g<2>", count=1)
-sub(r"(\+3 =\+0 )\+75 (\+24 gold)", r"\g<1>+88 \g<2>", count=1)
-sub(r"(\+3 =\+0 )\+70 (\+24 villages)", r"\g<1>+85 \g<2>", count=1)
-sub(r"(\+3 =\+0 )\+65 (\+24 units)", r"\g<1>+82 \g<2>", count=1)
-sub(r"(\+3 =\+0 )\+85 (\+24 upkeep)", r"\g<1>+110 \g<2>", count=1)
-sub(r"(\+3 =\+0 )\+60 (\+24 income)", r"\g<1>+106 \g<2>", count=1)
+boxes = []
+fallback = []
+for name, icon, value, x, iw, vx, vw, y in rows:
+    # The nine transparent reference pieces span an additional 8 pixels.
+    boxes.append(f"        {{STATUS_BOX_BORDERLESS {x} {y - 2} +{vx + vw - x - 8} +30 {name} top-panel fixed fixed}}")
+    if icon:
+        top_rect(icon, f"{x},{y + 8},+{iw},+17")
+        fallback.append((icon, f"=+1,=-1,+{iw},+17"))
+    top_rect(value, f"{vx},{y},+{vw},+34")
 
-# And the matching value rects inside [status].
-sub(r'rect="\+4,=-2,\+65,\+16"', 'rect="+4,=-2,+80,+16"', count=1)  # turn
-sub(r'ref=gold-icon\n                rect="\+4,=-2,\+55,\+16"',
-    'ref=gold-icon\n                rect="+4,=-2,+65,+16"', count=1)
-sub(r'ref=villages-icon\n                rect="\+4,=-2,\+55,\+16"',
-    'ref=villages-icon\n                rect="+4,=-2,+62,+16"', count=1)
-sub(r'ref=units-icon\n                rect="\+4,=-2,\+55,\+16"',
-    'ref=units-icon\n                rect="+4,=-2,+60,+16"', count=1)
-sub(r'rect="\+4,=-2,\+50,\+16"', 'rect="+4,=-2,+78,+16"', count=1)  # upkeep
-# NOTE: the income pattern needs its ref context - the units sub
-# above has just rewritten the units rect to +60, and a bare +60
-# pattern would match that first.
-sub(r'ref=income-icon\n                rect="\+4,=-2,\+60,\+16"',
-    'ref=income-icon\n                rect="+4,=-2,+74,+16"', count=1)
+start_top = text.index("        {STATUS_BOX_BORDERLESS ")
+end_top = text.index("        {COUNTDOWN_THEME}", start_top) + len("        {COUNTDOWN_THEME}")
+assert text[start_top:end_top].count("{STATUS_BOX_BORDERLESS ") == 7
+text = text[:start_top] + "\n".join(boxes) + text[end_top:]
+# The clock fits with and without the battery. The 800 variant has its
+# own clock position below, so the runtime rule only removes the battery.
+a = text.index("        # If the device has no battery")
+b = text.index("        [/no_battery]", a)
+text = text[:a] + """        [no_battery]
+            [remove]
+                id=battery
+            [/remove]
+""" + text[b:]
+
+fallback.append(("status-battery", "=+5,=-3,+80,+18"))
+more = "".join(f"""        [change]
+            id={nid}
+            rect="{rect}"
+        [/change]
+""" for nid, rect in fallback)
+marker = "        {CHANGE_STATUS_BOX +1 =+3 +75 +15 battery  income-box-topright}\n"
+assert text.count(marker) == 1
+text = text.replace(marker, marker + more)
+sub(r"(\[change\]\n            id=report_countdown\n            font_size=\{DEFAULT_FONT_TINY\})",
+    r'\1' + '\n            ref=battery-box-center\n            rect="=+5,=-3,+80,+18"', count=1)
+
 
 # End Turn (base resolution): 168x44 -> 192x62 reference px, nudged to
 # keep its corner anchor.
@@ -299,7 +323,7 @@ minimap_body = re.sub(r"[ \t]*\[action\]\n.*?\[/action\]\n", "", minimap_body, f
 assert "minimap-button" not in minimap_body
 sub(r"\{MINIMAP_THEME\}", lambda m: minimap_body.rstrip("\n"), count=1)
 
-# Compact phone only: keep the existing >=600 layouts verbatim. Place the
+# Compact phone only: place the
 # square minimap beside the action stack to reclaim its former upper band
 # for full-width reports. The compact action width is 112 logical pixels;
 # actual point-size targets and report overflow still need native review.
@@ -327,10 +351,6 @@ compact_change("mini-map", "=+2,=+2,+106,+106", yanchor="bottom")
 # STATUS_BOX's first panel establishes all subsequent border/centre refs.
 compact_change("terrain-info-box-topleft", "=+7,=+6,+3,+3",
                ref="sidebar-panel")
-# Two status rows keep clock/battery/countdown variants away from the
-# reclaimed sidebar band, including after the native left-inset shift.
-compact_change("turn-box-topleft", "+5,=,+3,+3", ref="actions-menu")
-compact_change("upkeep-box-topleft", "+5,=+30,+3,+3", ref="actions-menu")
 compact_change("button-nextunit", "-118,-136,+112,+62")
 compact_change("button-endturn", "-118,-68,+112,+62")
 # The last eight pixels above the bottom cluster are deliberately clear.

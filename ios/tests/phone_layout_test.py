@@ -57,7 +57,15 @@ def check_compact(result, screen):
             assert x >= 0 and y >= 0 and w > 0 and h > 0 and x+w <= screen[0] and y+h <= screen[1], (nid, rect)
     actions = [objects[n] for n in ("button-nextunit", "button-endturn")]
     assert all(r[2:] == (112, 62) for r in actions), actions
-    assert objects["top-panel"][3] == 65
+    assert objects["top-panel"][3] == 78
+    # The stock comparison selects the 800 fallback here. Pin the existing
+    # compact replay offsets instead, moving the whole strip with the band.
+    assert objects["replay-panel"] == (0, 78, screen[0] - 242, 41)
+    for i, nid in enumerate(("playreplay", "stopreplay", "resetreplay", "nextturn", "nextside", "nextmove")):
+        assert objects["button-" + nid] == (7 + 34*i, 83, 30, 30)
+    assert objects["show-what"] == (222, 87, 100, 10)
+    assert objects["button-continue"] == (337, 87, 100, 10)
+    assert objects["skip-animation"] == (452, 89, 80, 10)
     assert objects["menu-main"][2:] == (100, 60)
     assert not overlap(*actions)
     assert actions[0][1] + actions[0][3] < actions[1][1]
@@ -72,25 +80,76 @@ def check_top_variants(result, screen):
     for obj in result["objects"]:
         if obj["tag"] not in ("change", "remove"):
             active.setdefault(obj["id"], obj)
-    ordinary = [active[n] for n in ("turn", "gold", "villages", "num-units", "status-upkeep", "status-income", "status-battery", "report_countdown")]
-    no_battery_countdown = next(o for o in result["objects"] if o["tag"] == "change" and o["id"] == "report_countdown")
-    variants = (ordinary, [o for o in ordinary if o["id"] not in ("status-battery", "report_countdown")] + [no_battery_countdown])
+    # 19-point Lato with the 150% preference reaches a 34-pixel line.
+    # Widths include the clock/battery images and measured long examples.
+    widths = {"turn": 109, "gold": 80, "villages": 77, "num-units": 64,
+              "status-upkeep": 95, "status-income": 80, "status-battery": 93,
+              "report_countdown": 138}
+    controls = ["menu-main", "actions-menu", "gold-icon", "villages-icon",
+                "units-icon", "upkeep-icon", "income-icon", "icon-sideplaying"]
+    assert active["top-panel"]["device"][3] == 78
     map_right = active["map-area"]["device"][2]
-    sidebar_reports = [o for o in result["objects"] if o["tag"] in ("position", "terrain_info", "terrain", "time_of_day", "tod_stats") and o["font_size"]]
-    # Native theme.cpp's FIXED-spec equality and top-band/right-limit gate.
-    # This is a parametric 0..150 logical-pixel envelope, not a measured inset.
-    for inset in range(151):
-        for variant in variants:
+    assert active["main-map"]["device"] == active["map-area"]["device"] == (0, 78, map_right, screen[1]-78)
+    assert all(active[n]["device"][2:] == (100, 60) for n in controls[:2])
+    assert not any(o["tag"] == "change" and o["id"] == "report_countdown" for o in result["objects"])
+    for name, minimum in widths.items():
+        assert active[name]["font_size"] == 19
+        assert active[name]["device"][2] >= minimum and active[name]["device"][3] >= 34, name
+    sidebar = [o for o in active.values() if o["tag"] in ("position", "terrain_info", "terrain", "time_of_day", "tod_stats") and o["font_size"]]
+    # Below 1152 theme::add_object always removes battery. On wider canvases
+    # check both hardware states. The timer now stays put in both cases.
+    for battery in ([False, True] if screen[0] >= 1152 else [False]):
+        names = controls + [n for n in widths if battery or n != "status-battery"]
+        for inset in range(151):
             shifted = []
-            for obj in variant:
+            for name in names:
+                obj = active[name]
                 x, y, w, h = obj["device"]
-                if tuple(obj["spec"]) == tuple(obj["device"]) and y+h <= 65 and x+w <= map_right:
-                    x += inset
-                rect = (x,y,w,h)
-                assert x+w <= map_right, ("safe shift crosses sidebar", inset, obj["id"], rect)
-                assert not any(overlap(rect, report["device"]) for report in sidebar_reports), ("top/sidebar collision", inset, obj["id"])
-                assert not any(overlap(rect, prior) for prior in shifted), ("top-value collision", inset, obj["id"])
-                shifted.append(rect)
+                assert tuple(obj["spec"]) == tuple(obj["device"])
+                assert y >= 0 and y+h <= 78 and x+w <= map_right
+                box = (x+inset, y, w, h)
+                assert x+inset+w <= map_right, ("safe shift crosses sidebar", inset, name, box)
+                assert not any(overlap(box, o["device"]) for o in sidebar), ("top/sidebar collision", inset, name)
+                assert not any(overlap(box, prior) for prior in shifted), ("top collision", inset, name, box)
+                shifted.append(box)
+
+
+def check_preserved(before, after, screen):
+    """Keep sidebar, action targets, narrow HUD and replay behavior intact."""
+    assert (before["resolution"], before["fits"]) == (after["resolution"], after["fits"])
+    def collect(result):
+        return {(o["tag"], o["id"]): o for o in result["objects"]}
+    old, new = collect(before), collect(after)
+    has_bar = screen[0] >= 1024
+    names = {"menu-main", "actions-menu", "turn", "icon-sideplaying", "gold", "villages", "num-units",
+             "status-upkeep", "status-income", "status-battery", "report_countdown",
+             "gold-icon", "villages-icon", "units-icon", "upkeep-icon", "income-icon"}
+    replay = {"replay-panel", "button-playreplay", "button-stopreplay", "button-resetreplay",
+              "button-nextturn", "button-nextside", "button-nextmove", "button-continue", "show-what", "skip-animation"}
+    for key in old.keys() | new.keys():
+        tag, name = key
+        if tag == "change" and (name.startswith("battery-box-") or name == "report_countdown"):
+            assert key not in new
+            continue
+        assert key in old and key in new, key
+        if not has_bar:
+            # This mode always hid battery and relocated the clock. Compare
+            # the new direct timer with its formerly active relocated box.
+            if name == "report_countdown":
+                assert new[key]["device"] == old["change", name]["device"]
+                assert new[key]["font_size"] == old[key]["font_size"]
+                continue
+            if name.startswith("timeout-box-"):
+                continue  # borderless references behind the former hidden slot
+        elif name in replay or (tag == "change" and name == "main-map"):
+            x,y,w,h = old[key]["device"]
+            assert new[key]["device"] == (x,y+13,w,h), key
+            continue
+        elif name in names or name in ("top-panel", "map-area", "main-map"):
+            continue
+        elif name.partition("-box-")[0] in ("turn", "gold", "villages", "units", "upkeep", "income", "battery", "timeout") and "-box-" in name:
+            continue
+        assert old[key] == new[key], (screen, "unexpected change", key)
 
 
 def main():
@@ -103,7 +162,7 @@ def main():
     engine = load_engine(args.emulator)
     rows = []
     failures = []
-    for screen in ((1170,540), (1266,585), (1266,599), (1266,600), (1266,660), (1024,540), (1023,540), (1000,660), (1434,660), (1180,820)):
+    for screen in ((1024,600), (1024,767), (1024,768), (1151,600), (1152,600), (1170,540), (1266,585), (1266,599), (1266,600), (1266,660), (1024,540), (1023,540), (1000,660), (1434,660), (1180,820)):
         before = resolve(engine, args.baseline, screen)
         after = resolve(engine, args.candidate, screen)
         row = {"screen": screen, "baseline": before, "candidate": after}
@@ -121,8 +180,12 @@ def main():
             except AssertionError:
                 row["baseline_acceptance"] = "FAIL as expected"
         else:
-            assert before == after, (screen, "existing layout changed")
-            row["check"] = "PASS unchanged; narrow unsupported" if screen[0] < 1024 else "PASS unchanged"
+            check_preserved(before, after, screen)
+            if screen[0] >= 1024:
+                check_top_variants(after, screen)
+                row["check"] = "PASS measured top rows, unchanged sidebar, replay offset"
+            else:
+                row["check"] = "PASS narrow fallback active controls unchanged; unsupported"
         rows.append(row)
         print(screen, before["resolution"], "->", after["resolution"], row["check"])
     original = (args.candidate / "data/themes/default_phone.cfg").read_bytes()
