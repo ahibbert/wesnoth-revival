@@ -383,6 +383,7 @@ public:
 	void clear_redraw_observers();
 
 	theme& get_theme() { return theme_; }
+	const theme& get_theme() const { return theme_; }
 	void set_theme(const std::string& new_theme);
 
 	/**

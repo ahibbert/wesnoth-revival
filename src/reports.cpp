@@ -28,6 +28,7 @@
 #include "mouse_events.hpp"
 #include "pathfind/pathfind.hpp"
 #include "picture.hpp"
+#include "play_controller.hpp"
 #include "reports.hpp"
 #include "resources.hpp"
 #include "color.hpp"
@@ -1190,6 +1191,33 @@ REPORT_GENERATOR(unit_weapons, rc)
 	const map_location& displayed_unit_hex = rc.screen().displayed_unit_hex();
 	const map_location& hex = mouseover_hex.valid() ? mouseover_hex : displayed_unit_hex;
 	if (!u) return config();
+
+	// Only the short phone theme has both Next Unit and this 72px well.
+	// At 150% the two weapon lines need 68px without a heading. Keep the
+	// range/type icons and the complete damage line together. Further
+	// attacks, counts and specials remain in Unit and Terrain Details.
+	const auto& layout = rc.screen().get_theme();
+	const auto* box = layout.get_status_item("unit_weapons");
+	if(box && box->get_location().h == 72 && layout.get_action_item("button-nextunit")
+			&& resources::controller && !resources::controller->is_replay()) {
+		config preview;
+		unsigned rows = 0;
+		for(const attack_type& attack : u->attacks()) {
+			config info;
+			attack_info(rc, attack, info, *u, hex);
+			for(const config& element : info.child_range("element")) {
+				preview.add_child("element", element);
+				// The first text element after the icons is damage × strikes and name.
+				if(!element["text"].empty()) {
+					break;
+				}
+			}
+			if(++rows == 2) {
+				break;
+			}
+		}
+		return preview;
+	}
 
 	return unit_weapons(rc, u, hex);
 }

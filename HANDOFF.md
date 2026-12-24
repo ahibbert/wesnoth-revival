@@ -44,11 +44,17 @@ The menu check failed on the old source. The generated theme, all 15 layout chec
 
 An earlier test moved the viewport 9,000 pixels with a helper that bypasses the normal input bounds. That capture was blank. The replacement exercised the touch event handler and reached the correct ends at 191 and 480 pixels. Local evidence is in `logs/ios-review-20261224/sidebar47` under `details49d` and the four `profiles/33-select-*49dmenu*` directories. Each observer stopped after its bounded capture. Each run used a private copy of the campaign fixture and preserved its save hash.
 
-The compact preview still clips the second weapon at large sizes. The long-press route, real-device touch, localized labels, status effects, unusual units, spectators and larger displays need testing. Both Apple packages predate the new C++ and theme.
+## Compact attack preview · 24 December 2026
+
+The 72-pixel phone preview now uses two lines for the first two attacks, including their range and type icons. The full details window keeps all attacks, counts and specials. This choice favours the immediately usable damage and strike values over a heading. The rule matches a 72-pixel weapon box plus Next Unit, a combination unique to this layout among the bundled themes. Larger panels and replay use the previous report path.
+
+Before this change the 100% case fit both weapons. At 150% the second weapon had only four pixels for 21-pixel icons and 34-pixel text. The new `ios/tests/check_weapon_preview.py` caught that exact failure. Fresh 1024×540 Mac captures passed at both scales. At 150% the two text rows start at y=324 and y=358, each 34 pixels high. Both runs also passed the details menu, swipes, dismissal and concealment checks. Local evidence is under `logs/ios-review-20261224/sidebar47` in `preview50-before.log`, `preview50a` and `profiles/33-select-village49menu50a*`.
+
+The long-press route, cases where the displayed and selected units differ, three or more attacks, localized text, conditional status and spectator views still need coverage. Both Apple packages predate the theme and C++ changes. Simulator discovery remains unresolved. The same external simulator process was still outstanding after 31 hours at the last passive check.
 
 ## Plan and next work
 
-1. Remove partial weapon rows from the compact preview. Check the long-press details route and conditional reports, then recheck taller phone and tablet controls and both tutorial parts.
+1. Verify the map context menu and which unit it describes. Test conditional reports, taller phone and tablet controls and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the 35 round-trip differences. Check the Recall dialog through the normal interface.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
