@@ -400,6 +400,16 @@ save_info create_save_info::operator()(const std::string& filename) const
 	return save_info(filename, manager_, modified);
 }
 
+bool has_replay_data(const config& saved)
+{
+	for(const config& replay : saved.child_range("replay")) {
+		if(!replay.empty()) {
+			return true;
+		}
+	}
+	return false;
+}
+
 void extract_summary_from_config(config& cfg_save, config& cfg_summary)
 {
 	auto cfg_snapshot = cfg_save.optional_child("snapshot");
@@ -409,8 +419,7 @@ void extract_summary_from_config(config& cfg_save, config& cfg_summary)
 		? cfg_save.optional_child("replay_start")
 		: cfg_save.optional_child("scenario");
 
-	auto cfg_replay = cfg_save.optional_child("replay");
-	const bool has_replay = cfg_replay && !cfg_replay->empty();
+	const bool has_replay = has_replay_data(cfg_save);
 	const bool has_snapshot = cfg_snapshot && cfg_snapshot->has_child("side");
 
 	cfg_summary["replay"] = has_replay;
@@ -513,6 +522,9 @@ void extract_summary_from_config(config& cfg_save, config& cfg_summary)
 		}
 	}
 
+	// Rebuilding a summary may replace a mapped save with a shrouded or
+	// incomplete one. Never reuse the previous file's map in that case.
+	cfg_summary.remove_attribute("map_data");
 	if(!shrouded) {
 		if(has_snapshot) {
 			if(!cfg_snapshot->find_child("side", "shroud", "yes") && cfg_snapshot->has_attribute("map_data")) {
@@ -520,7 +532,7 @@ void extract_summary_from_config(config& cfg_save, config& cfg_summary)
 			} else {
 				ERR_SAVE << "Not saving map because there is shroud";
 			}
-		} else if(has_replay) {
+		} else if(has_replay && cfg_replay_start) {
 			if(!cfg_replay_start->find_child("side", "shroud", "yes") && cfg_replay_start->has_attribute("map_data")) {
 				cfg_summary["map_data"] = cfg_replay_start["map_data"];
 			} else {

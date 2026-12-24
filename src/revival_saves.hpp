@@ -51,7 +51,8 @@ inline bool playable_file(const std::string& dir, const std::string& name)
 		// Mid-scenario saves contain a side in their snapshot. A scenario
 		// boundary instead has carryover data naming the next scenario.
 		return saved.child_or_empty("snapshot").has_child("side")
-			|| (!saved.has_child("replay") && !saved.child_or_empty("carryover_sides_start")["next_scenario"].empty());
+			|| (!saved.child_or_empty("carryover_sides_start")["next_scenario"].empty()
+				&& !savegame::has_replay_data(saved));
 	} catch(const game::load_game_failed&) {
 		return false;
 	}

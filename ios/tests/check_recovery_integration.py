@@ -58,10 +58,15 @@ struct value {
 };
 struct config {
     std::map<std::string,value> fields;
+    std::vector<config> replays;
+    bool empty()const{return fields.empty()&&replays.empty();}
+    const std::vector<config>& child_range(const std::string& k)const{
+        assert(k=="replay");return replays;
+    }
     value operator[](const std::string& k)const{auto it=fields.find(k);return it==fields.end()?value{}:it->second;}
     bool has_child(const std::string& k)const{
         if(k=="snapshot"||k=="side")return !fields.count("fixture_no_snapshot");
-        return k=="replay"&&fields.count("fixture_replay");
+        return k=="replay"&&!replays.empty();
     }
     bool validate_wml()const{return fields.count("invalid")==0;}
     const config& child_or_empty(const std::string&)const{return *this;}
@@ -111,13 +116,24 @@ void read_save_file(const std::string& dir,const std::string& name,config& cfg,s
     if(dir=="saves")++ordinary_reads;
     std::ifstream in(std::filesystem::path(dir)/name,std::ios::binary);
     std::string bytes;std::getline(in,bytes);
-    cfg.fields.clear();
+    cfg.fields.clear();cfg.replays.clear();
     if(bytes=="valid snapshot"+preferences::ext) {
         cfg.fields["version"]={"1.18.8"};
     } else if(bytes=="replay only"+preferences::ext) {
         cfg.fields["version"]={"1.18.8"};
         cfg.fields["fixture_no_snapshot"]={"yes"};
-        cfg.fields["fixture_replay"]={"yes"};
+        cfg.replays.emplace_back().fields["command"]={"yes"};
+    } else if(bytes.rfind("boundary:",0)==0||bytes.rfind("midgame:",0)==0) {
+        cfg.fields["version"]={"1.18.8"};
+        if(bytes.rfind("boundary:",0)==0) {
+            cfg.fields["fixture_no_snapshot"]={"yes"};
+            cfg.fields["next_scenario"]={"02_The_Chase"};
+        }
+        for(char block:bytes.substr(bytes.find(':')+1)){
+            assert(block=='e'||block=='c');
+            auto& replay=cfg.replays.emplace_back();
+            if(block=='c')replay.fields["command"]={"yes"};
+        }
     } else if(bytes=="unsupported snapshot"+preferences::ext) {
         cfg.fields["version"]={"1.10.0"};
     } else if(bytes=="no version snapshot"+preferences::ext) {
@@ -165,6 +181,8 @@ struct game_launcher{
 patched = (src/"revival_saves.hpp").exists()
 if patched:
     fixture += '#include "revival_recovery.hpp"\n'
+    if 'savegame::has_replay_data(' in (src/"revival_saves.hpp").read_text(encoding="utf8"):
+        fixture += 'namespace savegame {\n'+definition('bool has_replay_data(', 'save_index.cpp')+'}\n'
     fixture += (src/"revival_saves.hpp").read_text(encoding="utf8").split("// BEGIN RECOVERY ADAPTER\n",1)[1]
     fixture += 'namespace savegame {\n'+definition('bool loadgame::is_version_supported(', 'savegame.cpp')+'}\n'
     fixture += r'''
@@ -344,6 +362,26 @@ int main(int argc,char** argv){
     const auto reads_before_title=savegame::ordinary_reads;
     check(launcher.latest_save_name()=="newer"&&savegame::ordinary_reads==reads_before_title,
           "cached positive title hint skips re-reading 200 rejected candidates");
+    index->list.clear();
+    // Empty replay containers accompany some serialized scenario starts.
+    // A later nonempty block still makes the boundary a replay, regardless
+    // of the first block. Midgame snapshots may contain replay commands.
+    for(const std::string blocks:{"","e","ee","c","ec","ce"}) {
+        for(const bool midgame:{false,true}) {
+            const std::string file="transition"+preferences::ext;
+            const std::string shape=std::string(midgame?"midgame:":"boundary:")+blocks;
+            std::ofstream(fs::path("saves")/file,std::ios::binary|std::ios::trunc)<<shape;
+            const bool expected=midgame||blocks.find('c')==std::string::npos;
+            check(revival_saves::playable_file("saves",file)==expected,("current save shape "+shape).c_str());
+            index->list={{file,t,good}};
+            launcher=game_launcher{};
+            const bool opened=launcher.load_latest_save();
+            check(opened==expected && (opened
+                    ? launcher.load_data_&&launcher.load_data_->filename==file&&launcher.load_data_->check_version_on_load
+                    : !launcher.load_data_),
+                  ("Continue shape "+shape).c_str());
+        }
+    }
     index->list.clear();
     const int existing_failures43=failed;
     const auto original_root43=fs::current_path();

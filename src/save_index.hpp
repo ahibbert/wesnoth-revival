@@ -65,6 +65,9 @@ struct save_info_less_time
 	bool operator()(const save_info& a, const save_info& b) const;
 };
 
+/** Check all replay blocks in a full save, including multi-part server replays. */
+bool has_replay_data(const config& saved);
+
 /** Read the complete config information out of a savefile. */
 void read_save_file(const std::string& dir, const std::string& name, config& cfg, std::string* error_log);
 
