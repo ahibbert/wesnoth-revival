@@ -18,6 +18,7 @@
 #include "widgets/button.hpp"
 
 #include "draw.hpp"
+#include "revival_replay_layout.hpp"
 #include "filesystem.hpp"
 #include "game_config.hpp"
 #include "game_errors.hpp"
@@ -314,8 +315,11 @@ void button::draw_contents()
 	SDL_Rect clipArea = loc;
 	const int texty = loc.y + loc.h / 2 - textRect_.h / 2 + offset;
 #if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+	const bool replay_control = loc.h >= 44 && revival_replay_layout::is_control(id());
 	const bool phone_action = type_ == TYPE_PRESS && loc.h > image.h()
-		&& (id() == "button-nextunit" || id() == "button-endturn");
+		&& (id() == "button-nextunit" || id() == "button-endturn" || replay_control);
+#else
+	constexpr bool replay_control = false;
 #endif
 	int textx;
 
@@ -332,7 +336,9 @@ void button::draw_contents()
 		textx = loc.x + image.w() / 2 - textRect_.w / 2 + offset;
 #endif
 	} else {
-		clipArea.w += image.w() + checkbox_horizontal_padding_;
+		if(!replay_control) {
+			clipArea.w += image.w() + checkbox_horizontal_padding_;
+		}
 		textx = loc.x + image.w() + checkbox_horizontal_padding_ / 2;
 	}
 
@@ -345,10 +351,13 @@ void button::draw_contents()
 	}
 
 	SDL_Rect dest = loc;
-	if(type_ != TYPE_PRESS && type_ != TYPE_TURBO) {
+	if(type_ != TYPE_PRESS && type_ != TYPE_TURBO && !(replay_control && type_ == TYPE_IMAGE)) {
 		// Scale other button types to match the base image?
 		dest.w = image_.w();
 		dest.h = image_.h();
+		if(replay_control) {
+			dest.y += (loc.h - dest.h) / 2;
+		}
 	}
 
 	draw::blit(image, dest);
@@ -373,8 +382,10 @@ void button::draw_contents()
 			}
 		}
 
-		dest.w = overlay.w();
-		dest.h = overlay.h();
+		if(!replay_control) {
+			dest.w = overlay.w();
+			dest.h = overlay.h();
+		}
 		draw::blit(overlay, dest);
 	}
 

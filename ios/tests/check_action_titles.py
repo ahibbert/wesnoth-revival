@@ -20,6 +20,7 @@ start = contents.index("void button::draw_contents()")
 draw = contents[start:contents.index("\n}", start)+2]
 fixture = r'''
 #include <algorithm>
+#include "revival_replay_layout.hpp"
 #include <iostream>
 #include <string>
 #include <vector>
@@ -109,6 +110,27 @@ int main(){
         ++checks;
         if(!ok){++failed;std::cout<<"FAIL End Scenario width="<<w<<" draws="<<calls.size()<<"\n";}
     }
+    for(bool enabled:{true,false}) {
+        button replay;
+        replay.type_=button::TYPE_IMAGE; replay.identity="button-playreplay";
+        replay.loc={50,40,56,56}; replay.enabled_=enabled;
+        for(bool overlay:{false,true}) {
+            replay.overlayImage_.live=overlay;
+            replay.draw_contents();
+            ++checks;
+            if(draw::art.w!=(TARGET_OS_IPHONE?56:168)||draw::art.h!=(TARGET_OS_IPHONE?56:44)) ++failed;
+        }
+        replay.type_=button::TYPE_PRESS; replay.identity="button-continue";
+        replay.overlayImage_.live=false; replay.loc={50,40,224,48};
+        replay.textRect_={0,0,120,26}; replay.label_text_="Continue Play";
+        replay.draw_contents();
+        ++checks;
+        if(font::tx+60!=50+(TARGET_OS_IPHONE?112:84)) ++failed;
+        replay.type_=button::TYPE_CHECK; replay.identity="skip-animation";
+        replay.draw_contents();
+        ++checks;
+        if(draw::art.y!=(TARGET_OS_IPHONE?42:40)||draw::art.w!=168||draw::art.h!=44) ++failed;
+    }
     std::cout<<"TARGET_OS_IPHONE="<<TARGET_OS_IPHONE<<" checks="<<checks<<" failures="<<failed<<"\n";
     return failed!=0;
 }
@@ -120,6 +142,6 @@ with tempfile.TemporaryDirectory() as t:
     for target in (0, 1):
         exe = Path(t)/f"draw{target}.exe"
         subprocess.run([os.environ.get("CXX","c++"), "-std=c++17",
-                        "-UTARGET_OS_IPHONE", f"-DTARGET_OS_IPHONE={target}", str(src), "-o", str(exe)], check=True)
+                        "-I", str(root/"src"), "-UTARGET_OS_IPHONE", f"-DTARGET_OS_IPHONE={target}", str(src), "-o", str(exe)], check=True)
         failed |= subprocess.run([str(exe)]).returncode != 0
 raise SystemExit(int(failed))

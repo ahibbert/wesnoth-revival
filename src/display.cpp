@@ -19,6 +19,7 @@
  */
 
 #include "display.hpp"
+#include "revival_replay_layout.hpp"
 
 #include "arrow.hpp"
 #include "color.hpp"
@@ -910,8 +911,8 @@ void display::layout_buttons()
 			// finger-sized button rects in rounds 2-3. On
 			// phone-sized screens, re-apply the theme location last
 			// so phone buttons keep the size (and hit area) the
-			// theme specifies. Desktop and iPad are unchanged.
-			if(phone_sized_screen()) {
+			// theme specifies. Replay controls also use their resolved size on iPad.
+			if(phone_sized_screen() || (loc.h >= 44 && revival_replay_layout::is_control(menu.get_id()))) {
 				b->set_location(loc);
 				PLAIN_LOG << "revival: menu button " << menu.get_id() << " at "
 					<< loc.x << "," << loc.y << " size " << loc.w << "x" << loc.h;
@@ -932,7 +933,7 @@ void display::layout_buttons()
 			// Revival (iOS, round 4): see the menus loop above -
 			// re-apply the theme location after calculate_size() so
 			// phone action buttons keep their theme-specified size.
-			if(phone_sized_screen()) {
+			if(phone_sized_screen() || (loc.h >= 44 && revival_replay_layout::is_control(action.get_id()))) {
 				b->set_location(loc);
 				PLAIN_LOG << "revival: action button " << action.get_id() << " at "
 					<< loc.x << "," << loc.y << " size " << loc.w << "x" << loc.h;

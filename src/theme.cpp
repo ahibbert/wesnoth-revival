@@ -23,6 +23,7 @@
 #include "log.hpp"
 #include "sdl/rect.hpp"
 #include "serialization/string_utils.hpp"
+#include "revival_replay_layout.hpp"
 #include "wml_exception.hpp"
 #include "game_config_view.hpp"
 #include "video.hpp"
@@ -932,6 +933,46 @@ void theme::modify(const config& cfg)
 	for(const config& c : cfg.child_range("add")) {
 		add_object(cur_spec_width_, cur_spec_height_, c);
 	}
+
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+	// The replay panel arrives after the regular HUD has been inset. Only
+	// reflow the standard toolbar, and only when the panel is first added.
+	for(const config& c : cfg.child_range("add")) {
+		const auto panel = c.optional_child("panel");
+		if(!panel || panel.value()["id"] != "replay-panel") {
+			continue;
+		}
+		const auto& ids = revival_replay_layout::control_ids;
+		if(!std::all_of(ids.begin(), ids.end(), [this](const char* id) {
+			return find_element(id).get_id() == id;
+		})) {
+			continue;
+		}
+
+		auto& bar = find_element("replay-panel");
+		const rect area = bar.location(screen_dimensions_);
+		const auto layout = revival_replay_layout::calculate(
+			{area.x, area.y, area.w, area.h}, video::has_window() ? video::safe_area_left() : 0);
+		// Keep the original spec width and bottom. location() applies
+		// stretch anchors when computing the actual viewport dimensions.
+		const rect strip = bar.get_location();
+		const rect map = main_map_.get_location();
+		const int delta = layout.map_top_delta;
+		if(layout.icons.front().w == 0 || map.h <= delta || area.y + area.h != map.y) {
+			continue;
+		}
+		auto place = [](object& obj, int x, int y, int w, int h) {
+			obj.modify_location(_rect{static_cast<std::size_t>(x), static_cast<std::size_t>(y),
+				static_cast<std::size_t>(x + w), static_cast<std::size_t>(y + h)});
+		};
+		place(bar, strip.x, strip.y, strip.w, strip.h + delta);
+		place(main_map_, map.x, map.y + delta, map.w, map.h - delta);
+		for(std::size_t i = 0; i < ids.size(); ++i) {
+			const auto& r = i < layout.icons.size() ? layout.icons[i] : layout.labels[i - layout.icons.size()];
+			place(find_element(ids[i]), r.x, r.y, r.w, r.h);
+		}
+	}
+#endif
 
 	// Remove existent theme objects.
 	for(const config& c : cfg.child_range("remove")) {

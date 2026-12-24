@@ -19,7 +19,7 @@
 
 | ID | Evidence so far | Next check |
 |---|---|---|
-| 09 | The compact phone theme passed 15 layout fixtures. A rendered replay exposed a gap in those tests. Play and Stop are inside the 90 px left inset. Three text controls are only 10 px tall. | Fix the replay toolbar. Check the smallest viewport and fallback in play and replay, including actual device reachability. |
+| 09 | The iOS replay toolbar now uses one or two rows. Five Mac layouts fit all nine controls, including the 800×600 fallback with a 150 px inset. A 1024×540 control sequence exercised every command and restored the live map. Playback still reached victory with all turn starts matched. | Resolve separate top bar and sidebar clipping at 150% on the fallback and tablet layouts. Verify both orientations, translations, physical targets and the restored map on device. |
 | 10 | The iOS safe-area getter compiles. | Measure usable targets against both landscape insets on each device. |
 | 11 | Compact HUD and two attack rows fit Arvith at 1024×540, including 150% text. The iOS Attack layout now fits the selected weapon and retaliation at five host settings. Switching weapons, closing predictions without scrolling and cancelling worked in all five cases. | Check other units, specials, statuses, translations, spectators, touch targets and End Scenario. |
 | 12 | Host renders covered recovery prompts and tutorial hero choices. | Exercise sheets, scrolling, dismissal, keyboard overlap and iPad sizing independently. |
