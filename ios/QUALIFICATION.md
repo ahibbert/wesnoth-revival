@@ -46,7 +46,7 @@
 
 | ID | Evidence so far | Next check |
 |---|---|---|
-| 26 | Local qualifications reuse 1.18.8 (4). Track each by revision, UUID and digest. | Assign the authorised distribution build its own identity. Reconcile source, assets, configuration and symbols. |
+| 26 | Local qualifications reuse 1.18.8 (4). The unsigned build from `86ebd4c3f21` matched all 20,671 runtime resources from `051e2ea9286`. See the handoff for UUID and digest. | Assign the authorised distribution build its own identity. Reconcile source, assets, configuration and symbols. |
 | 27 | A pinned offline restore built successfully at an earlier revision. | Reproduce the exact final source package, including Lua, overlays, tools and licences, with no private inputs. |
 | 28 | Earlier inspection found file and timing imports and no privacy manifest. | Trace actual uses in app and dependencies, review data handling and verify declarations against the finished product. |
 | 29 | Rights and distribution review remains open. | Confirm licences, notices, names, credits, unofficial status and free distribution for the final assets and source. |

@@ -12,12 +12,12 @@ Prepare an iPhone and iPad candidate for owner acceptance. Keep Wesnoth’s rule
 
 **Hold for qualification.** [The release checklist](ios/QUALIFICATION.md) tracks all 30 assessment items and the remaining work. Earlier observations apply only to the paths and builds tested. Device installs, capability changes and submission require separate authority.
 
-The latest unsigned **1.18.8 (4)** device build is from `051e2ea9286`. All 598 Release steps passed. UUID `55DA0D17-C996-3429-B37C-F15124FF0F09`, executable SHA-256 `ff59ce22f7b707871bd6d33b55b142f6eda6f9b7c88e9a06896b42102ea99309`. The bundle declares iOS 17.0, both device families and both landscape orientations. No device run or simulator launch has been established.
+The latest unsigned **1.18.8 (4)** device build is from `86ebd4c3f21`. All 598 Release steps passed. UUID `B518A02A-4489-313A-8EAC-EFEA352BF23B`, executable SHA-256 `993961e2b16bcb436e2239a88f1ae052248e12f4a8fad46bbbfdc32c927f5324`. The bundle declares iOS 17.0, both device families and both landscape orientations. No device run or simulator launch has been established.
 
-- The new build includes the save and AI engine fixes and uses the same 79 checked libraries as the previous build. All 3,822 release objects target arm64 iOS 17.0. The executable is the only change across 20,677 bundle files compared with the build from `e05bda8ec9b`. The 20,671 runtime resources have digest `db9cd00c9620fa9c510959c9ca54950ea93e0fc1aef62444cb44cba2f49d3bd9`.
+- The new build includes the confirmation for Dismiss. Its Recall object matched the independent iOS 17 compilation byte for byte. It uses the same 79 checked libraries as the previous build. All 3,822 release objects target arm64 iOS 17.0. The executable is the only change across 20,677 bundle files compared with the build from `051e2ea9286`. The 20,671 runtime resources have digest `db9cd00c9620fa9c510959c9ca54950ea93e0fc1aef62444cb44cba2f49d3bd9`.
 - The revised iOS screen-scale call preserves UIKit’s floating-point result. Both iOS SDKs failed the warning check before the fix. Device, simulator and Mac checks passed afterwards. The actual Release object matches the independently checked arm64 instructions. Verify the displayed DPI on hardware. Screen enumeration remains deprecated.
 - The compiled iCloud directory getter returns an empty string. The download function returns immediately. The opt-in feedback call now links to UIKit. Physical feedback remains unverified. The signing documentation now separates profile keys from actual transfers.
-- Private evidence is under `logs/ios-review-20261224`. See `native52/device62` for the build, `package-audit.json`, `floor-linked.json` and `scale.disasm`. See `native53` for the failing and passing scale checks. The older work-root builds and defaults remain unchanged.
+- Private evidence is under `logs/ios-review-20261224`. See `native52/device66` for the build, `package-audit.json`, `floor-linked.json` and `scale.disasm`. See `native53` for the failing and passing scale checks. The older work-root builds and defaults remain unchanged.
 
 ## Completed work and limits
 
@@ -48,20 +48,20 @@ The original comparison used two routes into The Chase. A campaign transition go
 |---|---|---|
 | 4 | Three repeated content descriptors and list length. Fixed on read and merge. | Verify a player upgrade on iOS. |
 | 10 | Five units differed in both snapshot and replay start. Unspecified facing uses a separate process generator. Full reloads preserved saved directions. | Check replay presentation. |
-| 5 | Three replay sides and two AI snapshot sides lacked generic fallback objectives. The authored human objectives survived. | Compare rendered objective screens on both entry routes. |
+| 5 | Three replay sides and two AI snapshot sides lacked generic fallback objectives. The authored human objectives survived. | The Chase matched in English on Mac. Verify other scenarios and iOS layouts. |
 | 14 | Each section differed on one local player field and three faction ID and name pairs. Staging fills these fields. A direct rebuild left them empty. | Check online reservations, scripts, formulas and visible labels before deciding whether to change this. |
 | 2 | The Lua save hook iterates persistent tags with `pairs`. Nine isolated saves kept identical item, item counter, used-item and objective payloads while their sequence varied. | Verify the signpost and item interactions after reload. |
 
 ## Plan and next work
 
-1. Refresh the unsigned device build for the Dismiss fix. Test scrolling to later veterans, item interactions and physical touch. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
+1. Test scrolling to later veterans, item interactions and physical touch. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the remaining checks in the table.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
 
 ## Blockers and decisions
 
-Hold for qualification. The five scope decisions are settled in the note below. Simulator discovery timed out. The unchanged simulator process was still outstanding after 33 hours at the last passive check. Device access and owner approval for feel and readability are outstanding. Do not install over an owner app, interrupt live play or submit a release. The switcher-only iPad issue remains parked. The separate squad add-on stays local and outside this work. Preserve its settled design and never add a remote.
+Hold for qualification. The five scope decisions are settled in the note below. Simulator discovery timed out. The unchanged simulator process was still outstanding after 34 hours at the last passive check. Device access and owner approval for feel and readability are outstanding. Do not install over an owner app, interrupt live play or submit a release. The switcher-only iPad issue remains parked. The separate squad add-on stays local and outside this work. Preserve its settled design and never add a remote.
 
 ## Coordination
 
