@@ -351,9 +351,22 @@ compact_change("map-area", "=,+0,+782,540")
 compact_change("minimap-panel", "=+8,-130,+110,+110",
                ref="sidebar-panel", yanchor="bottom")
 compact_change("mini-map", "=+2,=+2,+106,+106", yanchor="bottom")
-# STATUS_BOX's first panel establishes all subsequent border/centre refs.
-compact_change("terrain-info-box-topleft", "=+7,=+6,+3,+3",
-               ref="sidebar-panel")
+# The original header consists of two 15px text wells and the time-of-day
+# frame. Replace only the compact version with three unbroken rows.
+for group in ("terrain-info", "terrain-description", "tod"):
+    for part in ("topleft", "top", "topright", "left", "center", "right", "botleft", "bottom", "botright"):
+        compact += f"        [remove]\n            id={group}-box-{part}\n        [/remove]\n"
+# MINIMAP_THEME declares a spare top-level [terrain] before the real
+# [status][terrain]. Remove the former so [change] updates the report.
+compact += "        [remove]\n            id=terrain-description\n        [/remove]\n"
+compact_change("unit-box-topleft", "=+7,96,+3,+3", ref="sidebar-panel")
+compact_change("status-position", "=+8,0,+208,+34", ref="sidebar-panel")
+# Place the optional observer icon inside the remaining right margin.
+compact_change("observers", "=+220,4,+16,+16", ref="sidebar-panel")
+compact_change("terrain-description", "=+8,34,+228,+30", ref="sidebar-panel")
+compact_change("image-tod", "=+8,64,+96,+30", ref="sidebar-panel")
+compact_change("tod-stats", "=+107,64,+54,+30", ref="sidebar-panel", font_size="16")
+compact_change("status-terrain", "=+163,64,+73,+30", ref="sidebar-panel", font_size="16")
 compact_change("button-nextunit", "-118,-136,+112,+62")
 compact_change("button-endturn", "-118,-68,+112,+62")
 # Keep HP and XP beside the portrait. Put movement and defence on a

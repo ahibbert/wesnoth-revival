@@ -111,6 +111,28 @@ def check_unit_rows(result, screen):
     assert checked["unit-weapons"][2] >= 224
 
 
+def check_terrain_rows(result, screen):
+    """Reserve complete lines for position, terrain and the time-of-day counter."""
+    # The 150% Arvith control needs 153x34 for '32,20 40%,1'.
+    # A keep/village name can still exceed an entire row at large font sizes.
+    limits = {"status-position": (208, 34), "terrain-description": (228, 30),
+              "image-tod": (96, 30), "tod-stats": (54, 30),
+              "status-terrain": (73, 30), "observers": (16, 16)}
+    boxes = {}
+    for name, (width, height) in limits.items():
+        hits = [o for o in result["objects"] if o["id"] == name and o["tag"] not in ("change", "remove")]
+        assert len(hits) == 1, (name, len(hits))
+        rect = hits[0]["device"]
+        x, y, w, h = rect
+        assert w >= width and h >= height, (name, rect)
+        assert screen[0] - 242 <= x and x+w <= screen[0] and 0 <= y and y+h <= 94, (name, rect)
+        for other, box in boxes.items():
+            assert not overlap(rect, box), (name, rect, other, box)
+        boxes[name] = rect
+    portrait, = (o for o in result["objects"] if o["id"] == "unit-image")
+    assert portrait["device"] == (screen[0]-232, 99, 72, 72)
+
+
 def check_top_variants(result, screen):
     active = {}
     for obj in result["objects"]:
@@ -206,6 +228,7 @@ def main():
             try:
                 check_compact(after, screen)
                 check_unit_rows(after, screen)
+                check_terrain_rows(after, screen)
                 check_top_variants(after, screen)
                 row["check"] = "PASS compact regions and status variants/insets 0..150"
             except AssertionError as err:

@@ -14,7 +14,7 @@ The 31 reviewed commits through `4ecdf5897e5` descend from `1d6ad99bdb`. The can
 
 The two arm64 review packages passed the resource comparison across 20,671 files. Both passed 113 objective checks, 31 adversarial checks and the language notice test. The Mac host passed seven Continue cases, seven automatic recovery cases, four stale-index cases and nine warning-dialog interactions. Neither Apple package has run on iOS. The local review build number is still 4.
 
-A controlled victory in A Tale of Two Brothers reached The Chase with 305 gold and Brent on the recall list. The comparison found 35 serialization differences, including NPC facing and objective metadata. The transition used a forced defeat of Mordak. Ordinary combat, executing recall and full campaign completion still need proof.
+A controlled victory in A Tale of Two Brothers reached The Chase with 305 gold and Brent on the recall list. The comparison found 35 serialization differences, including NPC facing and objective metadata. The transition used a forced defeat of Mordak. Ordinary combat, the player-facing Recall dialog and full campaign completion still need proof.
 
 In the canonical checkout, both `python3 -B ios/tests/check_package_safety.py` and `python3 -B ios/tests/check_recovery_integration.py` passed. The `video::has_window()` check matches the original guard exactly. The surrounding Apple-specific block now also checks the macro value. The package fixture verified the default work-root destination.
 
@@ -30,11 +30,17 @@ The compact theme now puts HP and XP beside the portrait and movement and defenc
 
 The new geometry check failed on all four compact sizes before the change. All ten sizes passed after it, including the unchanged larger resolutions, replay positions and narrow fallback checks. Generated WML is reproducible. A private, instrumented Mac renderer used the same Arvith checkpoint at 100% and 150% on 1024×540 and 1170×540. The exact generated theme was rechecked on 1024×540. HP, XP, movement, defence, name, type and level fit for that leader. Independent comparison found zero changed pixels below y=90 in the 242-pixel sidebar between prototype and generated output at both scales. These are bounded host renders, with the observer stopped after captures. The previous Apple packages predate this theme and need rebuilding.
 
-Open issues include the partly visible second weapon at 150%, missing specials, terrain and position clipping, conditional vision and status reports, long names, traits and abilities. The normal unit help shows a type page. It does not expose all the selected veteran’s current stats. Prioritise a touch-accessible way to read the complete live report.
+## Terrain and position · 24 December 2026
+
+The compact header now gives coordinates, terrain and time of day separate rows. The position report needed 153×34 at 150% in the two populated examples. It now has 208×34 instead of 95×16. The observer slot stays inside the sidebar. Portrait and map positions are unchanged.
+
+The new test failed on all four compact sizes before the change. All ten sizes and the generator check passed afterwards. Independent review covered six private 1024×540 Mac captures with Arvith selected, over a keep, over a village and without hover at 100% and 150%. Both terrain descriptions fit at 100%. At 150% they need 281 and 288 pixels in a 228-pixel row and end in an ellipsis. These captures do not test touch or multiplayer spectators.
+
+The second weapon remains partly visible at 150%. Specials, vision and status, long names, traits and abilities need coverage. Normal unit help describes a unit type and omits some live values. Keep the quick preview and make the complete current report available by touch, including long terrain names. Respect fog and shroud.
 
 ## Plan and next work
 
-1. Complete the live unit and weapon details route and fix the position and terrain rows. Recheck compact, taller phone and tablet controls and both tutorial parts.
+1. Complete the live unit, weapon and terrain details route. Recheck compact, taller phone and tablet controls and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the 35 round-trip differences. Check the Recall dialog through the normal interface.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
