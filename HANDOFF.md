@@ -149,14 +149,16 @@ The Chase places scenery at (10, 1). The signpost has no pickup event. Sighting 
 
 ## Plan and next work
 
-1. The phone and tablet HUD and linked build cycle is complete for the tested Mac cases. Long-campaign carryover and fresh-process checkpoint recovery passed scripted state checks, using the separately recorded end-to-end campaign run. Keep later scripted state checks separate from end-to-end play.
+1. **Next chunk: device follow-on.** Aydin confirmed on 25 Dec 2026 at 06:48 that his iPhone is unlocked, plugged into the Mac and explicitly available for testing. Install the current candidate side-by-side through the established signed route; never install over the owner app. Record the exact build and where it was installed. On hardware, verify long-campaign checkpoint load and process-restart recovery, then check displayed DPI, physical touch targets and HUD readability as far as one session allows. No device work was performed in the takeover chunk.
 2. Check longer weapons lists, credits and translations, both tutorial parts and the full phone replay. Refresh the separate simulator build. Exercise live resizing, conditional status, spectators and physical touch targets when available.
 3. Retain online play, cloud, downloads and the editor. Check touch navigation, missing content, interrupted operations, offline errors and recovery using isolated saves. Record consequential interaction choices here.
 4. Recheck release configuration, source package and symbols. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
 
 ## Blockers and decisions
 
-Hold for qualification. The five scope decisions are settled in the note below. Simulator discovery timed out. The unchanged simulator process was still outstanding after 38 hours at the last passive check. Device access and owner approval for feel and readability are outstanding. Do not install over an owner app, interrupt live play or submit a release. The switcher-only iPad issue remains parked. The separate squad add-on stays local and outside this work. Preserve its settled design and never add a remote.
+Hold for qualification. The five scope decisions are settled in the note below. Simulator discovery timed out. The unchanged simulator process was still outstanding after 38 hours at the last passive check. Aydin has made the iPhone available for the bounded device follow-on above. Do not install over an owner app, interrupt live play or submit a release. The switcher-only iPad issue remains parked. The separate squad add-on stays local and outside this work. Preserve its settled design and never add a remote.
+
+The takeover commit `f5420814df5` was submitted for push as Mac Code GUI job `20261224T195729-dd29b061`. At the end of that chunk it had not landed: remote `github/revival/1.18.8-ios` remained at `330558e0b30` while the local branch was one commit ahead. A future session must inspect the existing job and remote head; if the push still has not landed, surface that state instead of blindly submitting another push.
 
 ## Coordination
 
