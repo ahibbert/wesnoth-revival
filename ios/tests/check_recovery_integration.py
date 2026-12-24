@@ -42,8 +42,9 @@ void revival_icloud_sync_saves() {}
 namespace gui2 {
 inline int errors=0, prompts=0, response=1;
 namespace retval { constexpr int OK=1, CANCEL=0; }
-namespace dialogs { namespace message { enum button_style { yes_no_buttons }; } }
-int show_message(const std::string&,const std::string&,dialogs::message::button_style,bool=false,bool=false){++prompts;return response;}
+namespace dialogs {
+bool confirm_older_save(){++prompts;return response==retval::OK;}
+}
 void show_error_message(const std::string&){++errors;}
 }
 namespace game { struct load_game_failed {}; }

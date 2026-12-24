@@ -60,9 +60,10 @@ PATCHES = {
     }),
 }
 
-# The staged audit covers every transformed asset. These two GUI transforms are
+# The staged audit covers every transformed asset. These GUI transforms are
 # deliberately separate from the line-pinned instruction edits above.
 GUI_PATCHES = {
+    "gui/window/message.cfg": "d7a32cbb5ce80bde23f57bf087ef7996985895a6300f6e062e658a041c42c34b",
     "gui/widget/button_default.cfg": "8922b876ffbf119681345062b8502f8c0beb392b797af16dd1d6e469bd925425",
     "campaigns/tutorial/gui/character_selection.cfg": "9ca443ac46a94cd270c1c4376e373d83e0f84258f2a6392d497246c323143864",
 }
@@ -104,6 +105,21 @@ def prepare(app):
         '\t{_GUI_RESOLUTION () 112 160 88 16 6 (22) () 255}\n\n'
         '[/button_definition]\n\n'
     )
+    # Keep the general-purpose buttons and message window intact.
+    # Register the recovery window only in the iOS data loaded by the iOS launcher.
+    layout = Path(__file__).with_name("revival-recovery.cfg").read_bytes()
+    if hashlib.sha256(layout).hexdigest() != "71938d07c32c2e5660fe71e874b15adba4df6dc11094fad08e2ab39f85fecd87":
+        raise SystemExit("Review touch transform: recovery dialog layout changed")
+    message_rel = "gui/window/message.cfg"
+    changes[app / "data" / message_rel] = validated[message_rel].rstrip() + b"\n\n" + layout
+    definition += """[button_definition]
+id = "revival_recovery_choice"
+    description = "Large choices for recovery fallback confirmation."
+
+    {_GUI_RESOLUTION () 128 208 88 32 16 (22) () 255}
+[/button_definition]
+
+"""
     if button_text.count(marker) != 1 or 'id = "revival_tutorial_hero"' in button_text:
         raise SystemExit("Review touch transform: unexpected default button anchor")
     changes[app / "data" / button_rel] = button_text.replace(marker, definition + marker, 1).encode("utf8")

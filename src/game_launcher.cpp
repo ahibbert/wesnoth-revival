@@ -86,6 +86,7 @@
 #include <SDL2/SDL.h> // for SDL_INIT_JOYSTICK, etc
 #ifdef __IPHONEOS__
 #include "revival_saves.hpp"
+#include "revival_recovery_dialog.hpp"
 #endif
 
 #ifdef DEBUG_WINDOW_LAYOUT_GRAPHS
@@ -1154,9 +1155,7 @@ bool game_launcher::load_latest_save()
 		return false;
 	}
 	if(selection.warn_older_recovery && !cmdline_opts_.nogui
-		&& gui2::show_message(_("Open an earlier save?"),
-			_("The latest recovery save could not be opened. This save may be missing recent moves. Open it anyway?"),
-			gui2::dialogs::message::yes_no_buttons) != gui2::retval::OK) {
+		&& !gui2::dialogs::confirm_older_save()) {
 		return false;
 	}
 	load_data_ = std::move(selection.load);

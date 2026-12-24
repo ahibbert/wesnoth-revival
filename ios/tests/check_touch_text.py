@@ -12,7 +12,8 @@ TEXT_FILES = ["tips.cfg", "campaigns/tutorial/utils/utils.cfg",
               "campaigns/tutorial/scenarios/02_Tutorial_part_2.cfg"]
 GUI_FILES = ["gui/widget/button_default.cfg",
              "campaigns/tutorial/gui/character_selection.cfg"]
-FILES = TEXT_FILES + GUI_FILES
+MESSAGE = "gui/window/message.cfg"
+FILES = TEXT_FILES + GUI_FILES + [MESSAGE]
 DESKTOP = re.compile(r"mouse|click|hover|hotkey|keyboard|spacebar|<b>(?:u|n|space|shift|F1)</b>", re.I)
 parser = argparse.ArgumentParser()
 parser.add_argument("--tree", type=Path, default=Path(__file__).resolve().parents[2])
@@ -37,7 +38,7 @@ with TemporaryDirectory(prefix="wesnoth-touch-") as tmp:
         subprocess.run(cmd,check=True)
     contents = {k:(out/k).read_text(encoding="utf8") for k in FILES}
     hits = [(k,n) for k,text in contents.items() for n,line in enumerate(text.splitlines(),1)
-            if not line.lstrip().startswith("#") and DESKTOP.search(line)]
+            if (k != MESSAGE or "label =" in line) and not line.lstrip().startswith("#") and DESKTOP.search(line)]
     assert not hits, f"{len(hits)} desktop-only prompts remain: {hits[:5]}"
     assert 'python3 "$SCRIPT_DIR/prepare-touch-text.py" "$OUT"' in package
     for k in TEXT_FILES:
@@ -61,6 +62,21 @@ with TemporaryDirectory(prefix="wesnoth-touch-") as tmp:
                   '\tdescription = "Tutorial hero selection button."\n\n'
                   '\t{_GUI_RESOLUTION () 112 160 88 16 6 (22) () 255}\n\n'
                   '[/button_definition]\n\n')
+    assert 'id = "revival_recovery"' in contents[MESSAGE], "missing scoped recovery dialog"
+    recovery = (root / "ios/revival-recovery.cfg").read_text(encoding="utf8")
+    assert contents[MESSAGE] == before[MESSAGE].decode("utf8").rstrip() + "\n\n" + recovery
+    assert recovery.count('definition = "revival_recovery_choice"') == 2
+    assert "click_dismiss = false" in recovery
+    for choice in ('id = "ok"', 'id = "cancel"', 'label = _ "Cancel"', 'label = _ "Open Save"'):
+        assert recovery.count(choice) == 1, choice
+    definition += """[button_definition]
+id = "revival_recovery_choice"
+    description = "Large choices for recovery fallback confirmation."
+
+    {_GUI_RESOLUTION () 128 208 88 32 16 (22) () 255}
+[/button_definition]
+
+"""
     assert button_before.count(marker) == 1
     assert contents[button_rel] == button_before.replace(marker, definition + marker, 1)
     selector_before = before[selector_rel].decode("utf8")
@@ -79,7 +95,7 @@ with TemporaryDirectory(prefix="wesnoth-touch-") as tmp:
         "fail closed on mixed partially transformed inputs"
     print("PASS mixed partial-transform guard")
 
-    # Drift in the last GUI input must reject the complete six-file transform
+    # Drift in the last GUI input must reject the complete seven-file transform
     # before writing even the earlier text outputs.
     for k in FILES:
         (out/k).write_bytes(before[k])
@@ -87,4 +103,9 @@ with TemporaryDirectory(prefix="wesnoth-touch-") as tmp:
     snapshot = {k:(out/k).read_bytes() for k in FILES}
     bad = subprocess.run(cmd, capture_output=True)
     assert bad.returncode != 0 and snapshot == {k:(out/k).read_bytes() for k in FILES}, "fail closed on mixed inputs"
-    print("PASS touch text and scoped Tutorial chooser sizing. Original WML structure, exact GUI transforms, upstream files and six-input fail-closed guard verified.")
+    (out/selector_rel).write_bytes(before[selector_rel])
+    (out/MESSAGE).write_bytes(before[MESSAGE] + b"\n# drift\n")
+    snapshot = {k:(out/k).read_bytes() for k in FILES}
+    altered = subprocess.run(cmd, capture_output=True)
+    assert altered.returncode != 0 and snapshot == {k:(out/k).read_bytes() for k in FILES}, "message layout drift changed another file"
+    print("PASS touch text, recovery choices and scoped Tutorial chooser sizing. Original WML structure, exact GUI transforms, upstream files and seven-input fail-closed guard verified.")

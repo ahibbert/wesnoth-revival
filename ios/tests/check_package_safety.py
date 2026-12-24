@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory(prefix='package safety fixture ') as temp:
                    'campaigns/tutorial/scenarios/01_Tutorial_part_1.cfg',
                    'campaigns/tutorial/scenarios/02_Tutorial_part_2.cfg',
                    'gui/widget/button_default.cfg',
-                   'campaigns/tutorial/gui/character_selection.cfg')
+                   'campaigns/tutorial/gui/character_selection.cfg', 'gui/window/message.cfg')
     for rel in touch_files:
         target = src / 'data' / rel
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -48,6 +48,7 @@ with tempfile.TemporaryDirectory(prefix='package safety fixture ') as temp:
     (src / 'packaging/icons/hicolor/512x512/apps/wesnoth-icon.png').write_bytes(b'fake icon')
     shutil.copyfile(tree / 'ios/Info.plist', src / 'ios/Info.plist')
     shutil.copyfile(tree / 'ios/prepare-touch-text.py', src / 'ios/prepare-touch-text.py')
+    shutil.copyfile(tree / 'ios/revival-recovery.cfg', src / 'ios/revival-recovery.cfg')
     script = src / 'ios/package-app.sh'
     script.write_text(script_text, encoding='utf8', newline='\n')
     binary = build / 'wesnoth.app/wesnoth'
@@ -155,6 +156,9 @@ cp "$4" "$6"
         assert (src / 'data' / rel).read_bytes() == original
         assert (success / 'data' / rel).read_bytes() != original
     assert 'Tap Konrad' in (success / 'data' / touch_files[2]).read_text(encoding='utf8')
+    staged_message = (success / 'data/gui/window/message.cfg').read_text(encoding='utf8')
+    assert 'id = "revival_recovery"' in staged_message
+    assert staged_message.count('definition = "revival_recovery_choice"') == 2
     staged_button = (success / 'data' / touch_files[4]).read_text(encoding='utf8')
     staged_selector = (success / 'data' / touch_files[5]).read_text(encoding='utf8')
     assert staged_button.count('id = "revival_tutorial_hero"') == 1
@@ -164,7 +168,7 @@ cp "$4" "$6"
     before = {str(p.relative_to(success)): p.read_bytes() for p in success.rglob('*') if p.is_file()}
     assert run(success).returncode != 0
     assert before == {str(p.relative_to(success)): p.read_bytes() for p in success.rglob('*') if p.is_file()}
-    print('PASS: fresh bundle, four text and two scoped GUI transformations, original inputs, icons and repeat preservation')
+    print('PASS: fresh bundle, four text and three scoped GUI transformations, original inputs, icons and repeat preservation')
     default = base / 'dist/Wesnoth.app'
     assert run(default, default_output=True).returncode == 0
     assert (default / 'wesnoth').is_file()
