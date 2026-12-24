@@ -40,7 +40,8 @@ with tempfile.TemporaryDirectory(prefix='package safety fixture ') as temp:
                    'gui/widget/button_default.cfg',
                    'campaigns/tutorial/gui/character_selection.cfg', 'gui/window/message.cfg',
                    'gui/window/unit_attack.cfg', 'gui/widget/unit_preview_pane.cfg',
-                   'gui/window/attack_predictions.cfg', 'gui/window/game_load.cfg')
+                   'gui/window/attack_predictions.cfg', 'gui/window/game_load.cfg',
+                   'gui/window/outro.cfg')
     for rel in touch_files:
         target = src / 'data' / rel
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -198,11 +199,22 @@ cp "$4" "$6"
         assert sum(line.strip() == f'id = "{widget}"' for line in staged_load.splitlines()) == 1, widget
     assert '{GUI_FORCE_WIDGET_MINIMUM_SIZE 260 260 (' not in staged_load
     assert 'id = "slblSummary"' in staged_load and 'vertical_scrollbar_mode = "auto"' in staged_load
+    staged_outro = (success / 'data/gui/window/outro.cfg').read_text(encoding='utf8')
+    assert 'maximum_width = "(width - 48)"' in staged_outro
+    assert 'maximum_height = "(height - 110)"' in staged_outro
+    assert 'font_size = "(min(48, min(width / 32, height / 19)))"' in staged_outro
+    assert 'y = "((height - 110 - text_height) / 2)"' in staged_outro
+    assert 'text = _ "Press ESC to skip"' not in staged_outro
+    assert staged_outro.count('id = "cancel"') == 1
+    assert 'label = _ "Skip"' in staged_outro
+    assert 'border_size = 20' in staged_outro
+    assert 'definition = "revival_tutorial_hero"' in staged_outro
+    assert 'font_family = "script"' in staged_outro and 'text = "(outro_text)"' in staged_outro
     # A subsequent call cannot silently replace the newly published app.
     before = {str(p.relative_to(success)): p.read_bytes() for p in success.rglob('*') if p.is_file()}
     assert run(success).returncode != 0
     assert before == {str(p.relative_to(success)): p.read_bytes() for p in success.rglob('*') if p.is_file()}
-    print('PASS: fresh bundle, four text and seven scoped GUI transformations, original inputs, icons and repeat preservation')
+    print('PASS: fresh bundle, four text and eight scoped GUI transformations, original inputs, icons and repeat preservation')
     default = base / 'dist/Wesnoth.app'
     assert run(default, default_output=True).returncode == 0
     assert (default / 'wesnoth').is_file()

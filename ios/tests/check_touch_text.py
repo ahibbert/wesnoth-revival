@@ -13,7 +13,8 @@ TEXT_FILES = ["tips.cfg", "campaigns/tutorial/utils/utils.cfg",
 GUI_FILES = ["gui/widget/button_default.cfg",
              "campaigns/tutorial/gui/character_selection.cfg",
              "gui/window/unit_attack.cfg", "gui/widget/unit_preview_pane.cfg",
-             "gui/window/attack_predictions.cfg", "gui/window/game_load.cfg"]
+             "gui/window/attack_predictions.cfg", "gui/window/game_load.cfg",
+             "gui/window/outro.cfg"]
 MESSAGE = "gui/window/message.cfg"
 FILES = TEXT_FILES + GUI_FILES + [MESSAGE]
 DESKTOP = re.compile(r"mouse|click|hover|hotkey|keyboard|spacebar|<b>(?:u|n|space|shift|F1)</b>", re.I)
@@ -87,7 +88,7 @@ id = "revival_recovery_choice"
     assert selector_before.count(button_line) == 2
     assert contents[selector_rel] == selector_before.replace(button_line, addition, 2)
 
-    attack_rel, preview_rel, predictions_rel, load_rel = GUI_FILES[2:]
+    attack_rel, preview_rel, predictions_rel, load_rel = GUI_FILES[2:6]
     attack = contents[attack_rel]
     assert "{GUI_FILLER_ROW HEIGHT=10}" not in attack
     assert attack.count('id = "damage_calculation"') == 1
@@ -144,6 +145,29 @@ id = "revival_recovery_choice"
     assert load_window == expected.replace("wrap = false", "wrap = true", 1)
     assert '{GUI_FORCE_WIDGET_MINIMUM_SIZE 260 260 (' not in load_window
     assert 'id = "slblSummary"' in load_window and 'vertical_scrollbar_mode = "auto"' in load_window
+
+    outro = contents["gui/window/outro.cfg"]
+    assert 'maximum_width = "(width - 48)"' in outro
+    assert 'maximum_height = "(height - 110)"' in outro
+    assert 'font_size = "(min(48, min(width / 32, height / 19)))"' in outro
+    assert 'y = "((height - 110 - text_height) / 2)"' in outro
+    assert 'text = _ "Press ESC to skip"' not in outro
+    assert outro.count('id = "cancel"') == 1
+    assert 'label = _ "Skip"' in outro
+    assert 'border_size = 20' in outro
+    assert 'definition = "revival_tutorial_hero"' in outro
+    assert 'font_family = "script"' in outro and 'text = "(outro_text)"' in outro
+    # Preserve the complete fade and markup. Only change the canvas bounds,
+    # the font scale and the controls at the bottom of this window.
+    original = before["gui/window/outro.cfg"].decode("utf8")
+    def credit_body(layout):
+        return layout[layout.index('font_family = "script"'):layout.index("[/text]")]
+    assert credit_body(outro) == credit_body(original)
+    assert outro.count("[text]") == 1 and outro.count("[button]") == 1
+    assert 'horizontal_alignment = "right"' in outro and 'vertical_alignment = "bottom"' in outro
+    assert 'id = "cancel"' in outro and '{GUI_WINDOW_FULLSCREEN}' in outro
+    # GUI_FORCE_WIDGET_MINIMUM_SIZE cannot override a button's max_height.
+    assert '{_GUI_RESOLUTION () 112 160 88 16 6 (22) () 255}' in contents[button_rel]
     for k in FILES:
         assert before[k] == (root/"data"/k).read_bytes(), k
 
@@ -155,7 +179,7 @@ id = "revival_recovery_choice"
         "fail closed on mixed partially transformed inputs"
     print("PASS mixed partial-transform guard")
 
-    # Drift in any pinned GUI input must reject the complete eleven-file transform
+    # Drift in any pinned GUI input must reject the complete twelve-file transform
     # before writing even the earlier text outputs.
     for k in FILES:
         (out/k).write_bytes(before[k])
@@ -177,4 +201,4 @@ id = "revival_recovery_choice"
         assert altered.returncode != 0 and snapshot == {k:(out/k).read_bytes() for k in FILES}, \
             f"{rel} drift changed another file"
         target.write_bytes(before[rel])
-    print("PASS touch text, recovery choices, Tutorial chooser, attack and Load layouts. Original WML, pinned GUI transforms and eleven-input fail-closed guard verified.")
+    print("PASS touch text, recovery choices, Tutorial chooser, attack, Load and outro layouts. Original WML, pinned GUI transforms and twelve-input fail-closed guard verified.")

@@ -71,6 +71,7 @@ GUI_PATCHES = {
     "gui/widget/unit_preview_pane.cfg": "803d9f95cff168de53328ddb51cbd84910f251261388638133443399cc001b60",
     "gui/window/attack_predictions.cfg": "6d677ddf63ac7db23f7db5158c2efd2b473127896b886d1226afbecdef1368ad",
     "gui/window/game_load.cfg": "987ad8ec8d69f619ff3c6ce0e10f78035844ef1f1cac11ad99b3b62390830ba9",
+    "gui/window/outro.cfg": "0f3216247f0307a604ef29ca7fb39d98dbb39239282c882ffbd7b8cf86c4c073",
 }
 PATCHES.update({rel: (digest, {}) for rel, digest in GUI_PATCHES.items()})
 
@@ -325,6 +326,58 @@ id = "revival_recovery_choice"
         wrapped = f"{cell}{pad}wrap = true{pad}characters_per_line = {limit}"
         load_window = load_window.replace(cell, wrapped, 1)
     changes[app / "data" / load_rel] = load_window.encode("utf8")
+
+    outro_rel = "gui/window/outro.cfg"
+    outro = validated[outro_rel].decode("utf8")
+    # A positive maximum height enables multiline layout. Leave room
+    # below the credits for the same 88px button used by the tutorial.
+    outro = replace_section(
+        outro,
+        'x = 0\n\t\t\t\t\ty = {GUI__TEXT_VERTICALLY_CENTRED}',
+        'font_size = 80',
+        'x = 24\n'
+        '\t\t\t\t\ty = "((height - 110 - text_height) / 2)"\n'
+        '\t\t\t\t\tw = "(width - 48)"\n'
+        '\t\t\t\t\th = "(text_height)"\n'
+        '\t\t\t\t\tmaximum_width = "(width - 48)"\n'
+        '\t\t\t\t\tmaximum_height = "(height - 110)"\n'
+        '\t\t\t\t\tfont_size = "(min(48, min(width / 32, height / 19)))"',
+        outro_rel,
+    )
+    outro = replace_section(
+        outro,
+        '\n\t\t\t\t[text]\n\t\t\t\t\tx = "(screen_width - text_width - 20)"',
+        '\n\t\t\t\t[/text]',
+        '',
+        outro_rel,
+    )
+    skip_button = '''		# The translated skip control remains available to touch users.
+		[grid]
+			[row]
+				grow_factor = 1
+
+				[column]
+					horizontal_alignment = "right"
+					vertical_alignment = "bottom"
+					border = "all"
+					border_size = 20
+
+					[button]
+						id = "cancel"
+						definition = "revival_tutorial_hero"
+						label = _ "Skip"
+					[/button]
+				[/column]
+			[/row]
+		[/grid]'''
+    outro = replace_section(
+        outro,
+        '\t\t# No contents. The only text is drawn in the background by the canvas.\n\t\t[grid]',
+        '\t\t[/grid]',
+        skip_button,
+        outro_rel,
+    )
+    changes[app / "data" / outro_rel] = outro.encode("utf8")
 
     for path, data in changes.items():
         path.write_bytes(data)
