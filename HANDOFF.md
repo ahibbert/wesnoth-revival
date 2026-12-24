@@ -1,8 +1,12 @@
 # Wesnoth Revival
 
-- Codex thread `01a2a47f-ed95-7a73-941a-a63ad64924dc`
+- Codex thread `01a2a99a-661a-76a0-bf5f-6a48fc51c110` (controlling session; migrated 25 Dec 2026)
 - Working directory `/Volumes/Mac-Development/MacMini/wesnoth-revival/src`
 - Branch `revival/1.18.8-ios` on `github`
+
+## Session migration · 25 December 2026
+
+The desktop session `01a2a47f-ed95-7a73-941a-a63ad64924dc` is retired because its thread store retained a stale “live local writer” lock after a full app restart. This session, `01a2a99a-661a-76a0-bf5f-6a48fc51c110`, is the controlling session for this workstream.
 
 ## Revision goal
 
@@ -73,6 +77,12 @@ The latest unsigned **1.18.8 (4)** device build is from `3dc8e6563fa`. All 598 R
 - A new process opened an identical copy via Load, with difficulty enabled and the replay and order toggles disabled. The guard accepted the first answer shown in the earlier campaign dialogue. The first autosave had 170 base plus 282 bonus gold. Arvith and Brena were on the map. Six veterans were in reserve. All eight matched their carried IDs and XP. The scenario stores Baran separately until rescue.
 - Evidence under `logs/ios-review-20261224` includes `dialog64/verify75b.py`, `dialog64/report75.json`, `chase75review.final` and `sidebar47/profiles/d64{play75a,castle75a}`. Use the latter profile’s `AToTB-Guarded Castle-Auto-Save1.gz` with SHA-256 `e55c1161905d084dd8220ab3cd6e90986c0b9ea30c454d9c93802c6da06d9761`. The earlier story clue is in `d64play75a/frames/dialog57.png`. These are 1024×540 Mac host runs with 150% text, accelerated display settings and isolated saves. No device acceptance is implied.
 
+### Long-campaign checkpoint and fresh-process recovery · 25 December 2026
+
+- Rechecked the The Chase to Guarded Castle checkpoint using a state-only verifier, separate from the campaign play driver. The carryover save retained 282 gold and nine identities: Arvith, Brena, Baran and six veterans. The The Chase replay retained its per-turn prefix through 332 commands, including six recalls and six recruits.
+- The recorded fresh Mac process opened the checkpoint from the title-screen Load menu. Its turn-one Guarded Castle autosave retained 452 gold, eight units, Arvith and Brena on-map, and Alwyn, Brent, Cadell, Dannen, Efran and Hann in reserve. Its three-command replay retained the start and guard choice. The loaded checkpoint hash matched the original carryover save.
+- The standalone checker passed against the recorded process receipt and saves. Evidence: `logs/ios-review-20261225/checkpoint1/verify_checkpoint.py` and `checkpoint-report.json`; source records are `logs/ios-review-20261224/dialog64/verify75b.py`, `report75.json` and `sidebar47/profiles/d64{play75a,castle75a}`. The fresh-process game receipt records source `de88ede48507850b1e9efd2a74c7a476fe69da0c`, test binary SHA-256 `7b7d64b6a801bd025b6fcf1d2d8ee52df78484e5849948c5f2c255d22d0c1f9e`, and resource manifest `da9d32019595301740068465286bcdb00f21b38e17468f4cc39c1fd3d02858a7`. The state check reused that completed host run; it did not launch another game process in this chunk. No device was installed or launched.
+
 ### iOS replay controls
 
 - The standard replay toolbar now fits six 56×56 icons and three 48 px high text controls above the map. It uses a single row on wide screens and two on narrower screens. The map starts below the toolbar and keeps its previous bottom edge. Replay controls are positioned after the dynamic theme change, including on iPad. Desktop WML, the no-window guard and packaging defaults are unchanged.
@@ -139,7 +149,7 @@ The Chase places scenery at (10, 1). The signpost has no pickup event. Sighting 
 
 ## Plan and next work
 
-1. The phone and tablet HUD and linked build cycle is complete for the tested Mac cases. Next, test a long-campaign checkpoint with recall and carryover and verify save recovery after a process restart. Keep scripted state checks separate from end-to-end play.
+1. The phone and tablet HUD and linked build cycle is complete for the tested Mac cases. Long-campaign carryover and fresh-process checkpoint recovery passed scripted state checks, using the separately recorded end-to-end campaign run. Keep later scripted state checks separate from end-to-end play.
 2. Check longer weapons lists, credits and translations, both tutorial parts and the full phone replay. Refresh the separate simulator build. Exercise live resizing, conditional status, spectators and physical touch targets when available.
 3. Retain online play, cloud, downloads and the editor. Check touch navigation, missing content, interrupted operations, offline errors and recovery using isolated saves. Record consequential interaction choices here.
 4. Recheck release configuration, source package and symbols. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
