@@ -32,6 +32,9 @@
 #include "serialization/string_utils.hpp"
 #include "serialization/unicode.hpp"
 #include "utils/general.hpp"
+#if defined(__APPLE__) && defined(__MACH__) && defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+#include "revival_cloud.hpp"
+#endif
 
 #include <boost/algorithm/string/replace.hpp>
 #include <boost/filesystem.hpp>
@@ -1837,13 +1840,6 @@ std::string get_addon_id_from_path(const std::string& location)
 void revival_icloud_sync_saves()
 {
 #ifdef WESNOTH_BOOST_OS_IOS
-	// Revival (iOS): two-way, per-file newest-wins merge between the
-	// local saves directory and the app's iCloud ubiquity container
-	// (Documents/saves). Nothing is ever deleted: a file missing on one
-	// side is copied, not treated as a deletion, so a device that has
-	// been offline (or a container that has not downloaded yet) can
-	// never wipe saves. Preferences live outside the saves directory
-	// and are not synced. Any failure leaves local saves untouched.
 	try {
 		const std::string cloud_root = revival_ios::icloud_documents_dir();
 		if(cloud_root.empty()) {
@@ -1856,91 +1852,29 @@ void revival_icloud_sync_saves()
 		{
 			boost::system::error_code ec;
 			bfs::create_directories(cloud_dir, ec);
-		}
-
-		struct save_entry {
-			std::time_t mtime = 0;
-			bool placeholder = false;
-			bfs::path path;
-		};
-		auto scan = [](const bfs::path& dir, bool cloud) {
-			std::map<std::string, save_entry> out;
-			boost::system::error_code ec;
-			for(bfs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
-				if(!bfs::is_regular_file(it->path())) {
-					continue;
-				}
-				std::string name = it->path().filename().string();
-				save_entry e;
-				e.path = it->path();
-				if(cloud && name.size() > 8 && name.front() == '.'
-					&& name.compare(name.size() - 7, 7, ".icloud") == 0) {
-					// Evicted iCloud placeholder: ".<name>.icloud"
-					e.placeholder = true;
-					name = name.substr(1, name.size() - 8);
-				}
-				e.mtime = bfs::last_write_time(it->path(), ec);
-				out[name] = e;
-			}
-			return out;
-		};
-
-		const auto local_files = scan(local_dir, false);
-		const auto cloud_files = scan(cloud_dir, true);
-
-		auto copy_preserving_time = [](const bfs::path& from, const bfs::path& to, std::time_t t) {
-			bfs::path tmp = to;
-			tmp += ".revival-tmp";
-			boost::system::error_code ec;
-			bfs::copy_file(from, tmp, bfs::copy_options::overwrite_existing, ec);
 			if(ec) {
+				PLAIN_LOG << "revival: iCloud save sync failed safely: " << ec.message() << " (0 up, 0 down)";
 				return;
 			}
-			bfs::rename(tmp, to, ec);
-			if(!ec && t > 0) {
-				bfs::last_write_time(to, t, ec);
-			}
-		};
-
-		int uploaded = 0, downloaded = 0, requested = 0;
-
-		// Cloud -> local: newer cloud copies win; local-only files kept.
-		for(const auto& kv : cloud_files) {
-			const std::string& name = kv.first;
-			const save_entry& ce = kv.second;
-			if(ce.placeholder) {
-				// Materialise it; it joins the merge next launch with
-				// its true modification time.
-				revival_ios::icloud_start_download((cloud_dir / name).string());
-				++requested;
-				continue;
-			}
-			const auto li = local_files.find(name);
-			if(li == local_files.end() || ce.mtime > li->second.mtime) {
-				copy_preserving_time(ce.path, local_dir / name, ce.mtime);
-				++downloaded;
-			}
 		}
 
-		// Local -> cloud: upload anything the cloud lacks or has older.
-		// A cloud placeholder means the true cloud version is not
-		// downloaded yet; never overwrite it with a possibly older
-		// local copy — the download requested above resolves it.
-		for(const auto& kv : local_files) {
-			const std::string& name = kv.first;
-			const save_entry& le = kv.second;
-			const auto ci = cloud_files.find(name);
-			if(ci == cloud_files.end()) {
-				copy_preserving_time(le.path, cloud_dir / name, le.mtime);
-				++uploaded;
-			} else if(!ci->second.placeholder && le.mtime > ci->second.mtime) {
-				copy_preserving_time(le.path, cloud_dir / name, le.mtime);
-				++uploaded;
-			}
+		revival_cloud::result merged = revival_cloud::merge_save_directories(local_dir.string(), cloud_dir.string());
+		for(const std::string& name : merged.pending_downloads) {
+			revival_ios::icloud_start_download((cloud_dir / name).string());
 		}
-
-		PLAIN_LOG << "revival: iCloud save sync: " << uploaded << " up, " << downloaded
-				  << " down, " << requested << " downloads requested";
+		const char* outcome = "complete";
+		switch(merged.state) {
+		case revival_cloud::status::merged: break;
+		case revival_cloud::status::pending_download: outcome = "pending downloads"; break;
+		case revival_cloud::status::conflict: outcome = "conflict"; break;
+		case revival_cloud::status::unsafe_entry: outcome = "unsafe entry"; break;
+		case revival_cloud::status::scan_failed: outcome = "scan failed"; break;
+		case revival_cloud::status::copy_failed: outcome = "copy failed"; break;
+		}
+		const bool partial = merged.state != revival_cloud::status::merged && merged.state != revival_cloud::status::pending_download && (merged.uploaded || merged.downloaded);
+		PLAIN_LOG << "revival: iCloud save sync " << (partial ? "partial " : "") << outcome << ": " << merged.uploaded
+				  << " up, " << merged.downloaded << " down"
+				  << (merged.detail.empty() ? "" : std::string(", ") + merged.detail);
 	} catch(const std::exception& e) {
 		PLAIN_LOG << "revival: iCloud save sync failed: " << e.what();
 	}

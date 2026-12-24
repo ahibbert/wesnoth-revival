@@ -5,8 +5,8 @@
 # (ios/sign-and-install.sh):
 #
 #   DEV  (sign-and-install.sh): development profile; entitlements are
-#        passed through from the profile INCLUDING the iCloud keys, so
-#        iCloud save sync works on the test devices.
+#        copied from the profile, including any iCloud keys. The current
+#        device build uses local saves. Cross-device sync is unverified.
 #   STORE (this script): App Store profile; the profile's wildcard
 #        iCloud entitlements are SANITISED OUT before signing (Apple
 #        rejected them with errors 90045/90046/90211 on 22 Dec 2026 —

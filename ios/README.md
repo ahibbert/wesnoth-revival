@@ -128,7 +128,11 @@ Runtime notes:
 - **Local saves.** The device builds inspected on 24 December use the local
   save directory. The platform bridge for iCloud is inactive in this build
   configuration. A profile change alone does not enable tested synchronization.
-  Keep cloud scope and conflict handling under separate owner review.
+  Cloud saves remain in scope. The isolated merge check requires both
+  histories to survive a name conflict and defers transfers when a cloud
+  file is unavailable. A real two-device round trip, conflict resolution,
+  account changes, deletion handling and coordinated transfers remain open.
+  The private recovery directory stays local.
 - **Suspend and resume.** The watch registers after SDL video startup. A fresh
   background transition can request one local recovery save at the next
   eligible gameplay boundary. Returning to foreground or starting another
@@ -150,8 +154,9 @@ Two signing paths exist and they are NOT interchangeable:
 
 - **DEV — `ios/sign-and-install.sh`:** development profile
   (`ios/make-profile.py` / `ios/enable-icloud.py` regenerate it).
-  Entitlements pass through from the profile *including* the iCloud
-  keys, so iCloud save sync works on the test devices.
+  This path copies iCloud keys when present in the profile. The current
+  device build still uses local saves. Verify the bridge, container and
+  actual save transfer on both devices before claiming sync.
 - **STORE — `ios/package-store-ipa.sh`:** App Store profile
   (`ios/make-appstore-profile.py` regenerates it) → TestFlight IPA in
   `~/wesnoth-tf-out/`. The App Store profile's wildcard iCloud

@@ -136,11 +136,8 @@ std::string get_default_prefs_file();
 std::string get_save_index_file();
 std::string get_saves_dir();
 
-/** Revival (iOS): merge the saves directory with the app's iCloud
- *  ubiquity container (per-file newest-wins, never deletes). Called
- *  once per process from get_saves_dir(); also called after the
- *  suspend save is written so it uploads promptly. A no-op off iOS
- *  and whenever iCloud is unavailable. */
+/** Revival (iOS): safely merge non-conflicting save files with the
+ *  app's iCloud ubiquity container when it is available. */
 void revival_icloud_sync_saves();
 std::string get_wml_persist_dir();
 std::string get_intl_dir();

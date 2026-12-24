@@ -11,7 +11,7 @@
 | 03 | AI and Recruit use a pre-action checkpoint. Host checks covered both paths. | Interrupt combat, story, dialogs, recruit, enemy turns and replay. Compare the next action after restart. |
 | 04 | Seven Continue, seven pending-recovery, four stale-index and nine confirmation cases passed on Mac. | Tap through title recovery with missing content, damaged saves and a newer manual game. |
 | 05 | Cloud is retained. Device build 4 uses the local path. Store signing strips wildcard entitlements. | Verify a supported container and explicit entitlements separately, then transfer phone to tablet and back. Never infer transfer from live resume. |
-| 06 | The dormant merger picks a version by modification time and can lose divergent progress. | Preserve both copies, keep recovery local and verify conflict, cancellation, deletion, placeholder, account-change and retry behavior before activation. |
+| 06 | Isolated tests preserve divergent files, defer placeholders and report partial copies. The bridge is still inactive. | Provide explicit conflict copies, coordinate transfers and verify cancellation, deletion, account changes, retries and recovery isolation before activation. |
 | 07 | The iPad switcher-only launch issue remains parked by owner decision. | Keep separate from ordinary launch. Reopen only on owner instruction or evidence of ordinary launch impact. |
 | 08 | Device and simulator packages have been built. Neither establishes a launch. | Verify normal cold start, live return and process-death recovery separately, including offline use. |
 
