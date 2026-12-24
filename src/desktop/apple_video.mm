@@ -51,7 +51,7 @@ namespace apple {
 namespace desktop {
 namespace apple {
 	CGFloat get_scale_factor(int display_index) {
-		NSArray *screens = [UIScreen screens];
+		NSArray<UIScreen *> *screens = [UIScreen screens];
 		if (display_index >= 0 && display_index < static_cast<int>([screens count])) {
 			return [screens[display_index] scale];
 		}

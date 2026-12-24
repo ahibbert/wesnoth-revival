@@ -67,9 +67,15 @@ Unsigned device build **1.18.8 (4)** from `1f8a00b8d40` linked and packaged on t
 - All 20,671 runtime resources match the prior reviewed set except the intended phone theme. The new resource manifest digest is `db9cd00c9620fa9c510959c9ca54950ea93e0fc1aef62444cb44cba2f49d3bd9`.
 - Hold this build. Clang inferred an integer return for `scale` on an untyped array element. The indexed iOS path converts the integer register to double instead of taking UIKit’s floating-point result. The observed caller reports DPI in build information. No effect on the rendered UI has been demonstrated. The SDK also warns about screen enumeration, a deprecated digest API, repeated Lua macro definitions and duplicate linker libraries.
 
+## Screen scale · 24 December 2026
+
+The iOS screen array now carries its UIKit element type. The indexed call returns a floating-point scale just like the main-screen fallback. This corrects the DPI input for Build Information. No change to game layout is claimed.
+
+Both iOS SDKs failed the new warning check before the fix. Run `python3 -B ios/tests/check_apple_scale.py` on the Mac. Device, simulator and Mac checks passed after the fix. Independent arm64 disassembly confirmed that both iOS targets preserve the floating-point result and both bounds checks. Evidence is in `logs/ios-review-20261224/native53`. Screen enumeration still uses the deprecated API. Compare the reported value with the actual screen on hardware.
+
 ## Plan and next work
 
-1. Correct the screen-scale call and repeat the affected device build and package checks. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
+1. Repeat the unsigned device build and package checks with the screen-scale fix. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the 35 round-trip differences. Check the Recall dialog through the normal interface.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
