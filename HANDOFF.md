@@ -58,9 +58,18 @@ To reproduce, select Arvith on (32,20) in Rooting Out a Mage. Open the map menu 
 
 Five isolated 1024×540 host runs passed. The empty village at (35,18) showed terrain only. Mordak at (9,4) showed three weapons, including both magical attacks. With that same tile shrouded, the dialog showed neither unit nor terrain. Opening Actions over the village showed Arvith and the village. The observer entered the menu handler at map coordinates, drove the GUI dropdown and Close with pointer events and sent SDL finger swipes. The iOS hold gesture itself remains a hardware check. All 32 base and 138 extended touch checks and the 15 layout cases passed. Local evidence is in `logs/ios-review-20261224` under `context51-*.log`, `sidebar47/context51a` and `sidebar47/profiles/33-select-*49menu51*`. The profile ending in `allyold` records the original failure.
 
+## Native rebuild · 24 December 2026
+
+Unsigned device build **1.18.8 (4)** from `1f8a00b8d40` linked and packaged on the Mac. This is a qualification build only. The new work is in `logs/ios-review-20261224/native52/device`, including `package-audit.json`, `floor-linked.json` and `dist/Wesnoth.app`. The original work-root products are unchanged.
+
+- All 140 offline dependencies built in isolation. The 79 release archives contain 3,822 arm64 iOS 17.0 objects. All 16 floor checker cases passed. No newer-target linker warnings appeared.
+- Device executable UUID `4590B848-9276-3E03-9A9A-94154D285F02`, SDK 27.3, SHA-256 `e67b778c48dc45c043076c5489c08449b87d1cfe1e4d98e41970b2c70c1068a3`. The package declares both landscape orientations for both device families.
+- All 20,671 runtime resources match the prior reviewed set except the intended phone theme. The new resource manifest digest is `db9cd00c9620fa9c510959c9ca54950ea93e0fc1aef62444cb44cba2f49d3bd9`.
+- Hold this build. Clang inferred an integer return for `scale` on an untyped array element. The indexed iOS path converts the integer register to double instead of taking UIKit’s floating-point result. The observed caller reports DPI in build information. No effect on the rendered UI has been demonstrated. The SDK also warns about screen enumeration, a deprecated digest API, repeated Lua macro definitions and duplicate linker libraries.
+
 ## Plan and next work
 
-1. Refresh the iOS build and package evidence for these changes. Recheck the phone and tablet menus, conditional status, translations, spectators and both tutorial parts. The existing Apple packages predate the sidebar changes.
+1. Correct the screen-scale call and repeat the affected device build and package checks. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the 35 round-trip differences. Check the Recall dialog through the normal interface.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
