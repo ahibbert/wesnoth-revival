@@ -39,7 +39,8 @@ with tempfile.TemporaryDirectory(prefix='package safety fixture ') as temp:
                    'campaigns/tutorial/scenarios/02_Tutorial_part_2.cfg',
                    'gui/widget/button_default.cfg',
                    'campaigns/tutorial/gui/character_selection.cfg', 'gui/window/message.cfg',
-                   'gui/window/unit_attack.cfg', 'gui/widget/unit_preview_pane.cfg')
+                   'gui/window/unit_attack.cfg', 'gui/widget/unit_preview_pane.cfg',
+                   'gui/window/attack_predictions.cfg')
     for rel in touch_files:
         target = src / 'data' / rel
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -179,11 +180,19 @@ cp "$4" "$6"
         assert pane.count('id = "type_details_minimal"') == 1
         assert pane.count('id = "type_profile"') == 1
         assert pane.index('{_GUI_UNIT_PREVIEW_PANE_TYPE_DRAWING}') < pane.index('id = "type_profile"')
+    staged_predictions = (success / 'data/gui/window/attack_predictions.cfg').read_text(encoding='utf8')
+    prediction_window = staged_predictions[staged_predictions.index('[window]'):]
+    prediction_header = prediction_window[:prediction_window.index('{_GUI_DATA_COLUMN')]
+    assert 'id = "title"' in prediction_header and 'id = "cancel"' in prediction_header
+    assert 'label = _ "Close"' in prediction_header and prediction_window.count('id = "cancel"') == 1
+    assert prediction_window.count('{_GUI_DATA_COLUMN') == 2
+    assert '"base_damage"' in staged_predictions and '"chance_to_hit"' in staged_predictions
+    assert '_GUI_HP_GRAPH' in staged_predictions
     # A subsequent call cannot silently replace the newly published app.
     before = {str(p.relative_to(success)): p.read_bytes() for p in success.rglob('*') if p.is_file()}
     assert run(success).returncode != 0
     assert before == {str(p.relative_to(success)): p.read_bytes() for p in success.rglob('*') if p.is_file()}
-    print('PASS: fresh bundle, four text and five scoped GUI transformations, original inputs, icons and repeat preservation')
+    print('PASS: fresh bundle, four text and six scoped GUI transformations, original inputs, icons and repeat preservation')
     default = base / 'dist/Wesnoth.app'
     assert run(default, default_output=True).returncode == 0
     assert (default / 'wesnoth').is_file()

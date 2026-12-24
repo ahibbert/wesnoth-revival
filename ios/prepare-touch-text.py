@@ -6,6 +6,7 @@ Source hashes pin the numbered WML lines. An upstream text or rule change
 requires an explicit rebase instead of a silent partial rewrite.
 """
 import hashlib
+from textwrap import indent
 from pathlib import Path
 import sys
 
@@ -68,6 +69,7 @@ GUI_PATCHES = {
     "campaigns/tutorial/gui/character_selection.cfg": "9ca443ac46a94cd270c1c4376e373d83e0f84258f2a6392d497246c323143864",
     "gui/window/unit_attack.cfg": "a6796076694b83cda00412a1cef174eaf4ae42250e55113019bb9de4909c7535",
     "gui/widget/unit_preview_pane.cfg": "803d9f95cff168de53328ddb51cbd84910f251261388638133443399cc001b60",
+    "gui/window/attack_predictions.cfg": "6d677ddf63ac7db23f7db5158c2efd2b473127896b886d1226afbecdef1368ad",
 }
 PATCHES.update({rel: (digest, {}) for rel, digest in GUI_PATCHES.items()})
 
@@ -267,6 +269,35 @@ id = "revival_recovery_choice"
     for start, replacement in preview_macros.items():
         preview = replace_section(preview, start, "#enddef", replacement, preview_rel)
     changes[app / "data" / preview_rel] = preview.encode("utf8")
+
+    predictions_rel = "gui/window/attack_predictions.cfg"
+    predictions = validated[predictions_rel].decode("utf8")
+    # Move the existing translated controls together inside a nested grid.
+    # The outer grid must still have one column in every row.
+    window_start = predictions.index("[window]")
+    row_start = "\n\t\t\t[row]"
+    row_end = "\n\t\t\t[/row]"
+    window = predictions[window_start:]
+    if window.count(row_start) != 3 or window.count(row_end) != 3:
+        raise SystemExit("Review touch transform: unexpected attack-prediction rows")
+    first = window.index(row_start)
+    body = window.index(row_start, first + 1)
+    last = window.rindex(row_start)
+    end = window.index(row_end, last) + len(row_end)
+    columns = []
+    for row, widget_id in ((window[first:body], "title"), (window[last:end], "cancel")):
+        if row.count("[column]") != 1 or row.count(f'id = "{widget_id}"') != 1:
+            raise SystemExit("Review touch transform: unexpected attack-prediction control")
+        column = row[row.index("[column]"):row.index("[/column]") + len("[/column]")]
+        columns.append(indent("\t" * 4 + column, "\t" * 3))
+    header = (
+        "\n\t\t\t[row]\n\t\t\t\t[column]\n\t\t\t\t\thorizontal_grow = true\n"
+        "\t\t\t\t\t[grid]\n\t\t\t\t\t\t[row]\n"
+        + "\n".join(columns)
+        + "\n\t\t\t\t\t\t[/row]\n\t\t\t\t\t[/grid]\n\t\t\t\t[/column]\n\t\t\t[/row]\n"
+    )
+    predictions = predictions[:window_start] + window[:first] + header + window[body:last] + window[end:]
+    changes[app / "data" / predictions_rel] = predictions.encode("utf8")
 
     for path, data in changes.items():
         path.write_bytes(data)

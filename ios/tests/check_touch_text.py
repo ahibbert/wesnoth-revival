@@ -12,7 +12,8 @@ TEXT_FILES = ["tips.cfg", "campaigns/tutorial/utils/utils.cfg",
               "campaigns/tutorial/scenarios/02_Tutorial_part_2.cfg"]
 GUI_FILES = ["gui/widget/button_default.cfg",
              "campaigns/tutorial/gui/character_selection.cfg",
-             "gui/window/unit_attack.cfg", "gui/widget/unit_preview_pane.cfg"]
+             "gui/window/unit_attack.cfg", "gui/widget/unit_preview_pane.cfg",
+             "gui/window/attack_predictions.cfg"]
 MESSAGE = "gui/window/message.cfg"
 FILES = TEXT_FILES + GUI_FILES + [MESSAGE]
 DESKTOP = re.compile(r"mouse|click|hover|hotkey|keyboard|spacebar|<b>(?:u|n|space|shift|F1)</b>", re.I)
@@ -86,7 +87,7 @@ id = "revival_recovery_choice"
     assert selector_before.count(button_line) == 2
     assert contents[selector_rel] == selector_before.replace(button_line, addition, 2)
 
-    attack_rel, preview_rel = GUI_FILES[2:]
+    attack_rel, preview_rel, predictions_rel = GUI_FILES[2:]
     attack = contents[attack_rel]
     assert "{GUI_FILLER_ROW HEIGHT=10}" not in attack
     assert attack.count('id = "damage_calculation"') == 1
@@ -103,6 +104,28 @@ id = "revival_recovery_choice"
         assert pane.count('id = "type_details_minimal"') == 1
         assert pane.count('id = "type_profile"') == 1
         assert pane.index("{_GUI_UNIT_PREVIEW_PANE_TYPE_DRAWING}") < pane.index('id = "type_profile"')
+    predictions = contents[predictions_rel]
+    window = predictions[predictions.index("[window]"):]
+    header = window[:window.index('{_GUI_DATA_COLUMN')]
+    assert 'id = "title"' in header and 'label = _ "Damage Calculations"' in header
+    assert 'id = "cancel"' in header and 'label = _ "Close"' in header
+    assert window.count('id = "cancel"') == 1
+    assert window.count('{_GUI_DATA_COLUMN') == 2
+    # The outer grid has one column. Keep the two header cells in a nested
+    # grid so the window builder accepts the single-column prediction row.
+    rows = []
+    grids = []
+    for tag in re.findall(r"\[(/?(?:grid|row|column))\]", window):
+        if tag == "grid":
+            grids.append([])
+        elif tag == "row":
+            grids[-1].append(0)
+        elif tag == "column":
+            grids[-1][-1] += 1
+        elif tag == "/grid":
+            rows.append(grids.pop())
+    assert not grids and rows[-1] == [1, 1] and rows[0] == [2], rows
+    assert '"base_damage"' in predictions and '"chance_to_hit"' in predictions and '_GUI_HP_GRAPH' in predictions
     for k in FILES:
         assert before[k] == (root/"data"/k).read_bytes(), k
 
@@ -114,7 +137,7 @@ id = "revival_recovery_choice"
         "fail closed on mixed partially transformed inputs"
     print("PASS mixed partial-transform guard")
 
-    # Drift in any pinned GUI input must reject the complete nine-file transform
+    # Drift in any pinned GUI input must reject the complete ten-file transform
     # before writing even the earlier text outputs.
     for k in FILES:
         (out/k).write_bytes(before[k])
@@ -136,4 +159,4 @@ id = "revival_recovery_choice"
         assert altered.returncode != 0 and snapshot == {k:(out/k).read_bytes() for k in FILES}, \
             f"{rel} drift changed another file"
         target.write_bytes(before[rel])
-    print("PASS touch text, recovery choices, Tutorial chooser and attack layout. Original WML, pinned GUI transforms and nine-input fail-closed guard verified.")
+    print("PASS touch text, recovery choices, Tutorial chooser and attack layouts. Original WML, pinned GUI transforms and ten-input fail-closed guard verified.")

@@ -21,7 +21,7 @@
 |---|---|---|
 | 09 | The compact phone theme passed all 15 layout cases. | Exercise the smallest supported viewport and its fallback in a real game and replay. |
 | 10 | The iOS safe-area getter compiles. | Measure usable targets against both landscape insets on each device. |
-| 11 | Compact HUD and two attack rows fit Arvith at 1024×540, including 150% text. The iOS Attack layout now fits the selected weapon and retaliation at five host settings. Switching weapons, viewing predictions and cancelling worked at 150%. | Check the initially hidden Close in predictions, other units, specials, statuses, translations, spectators and End Scenario. |
+| 11 | Compact HUD and two attack rows fit Arvith at 1024×540, including 150% text. The iOS Attack layout now fits the selected weapon and retaliation at five host settings. Switching weapons, closing predictions without scrolling and cancelling worked in all five cases. | Check other units, specials, statuses, translations, spectators, touch targets and End Scenario. |
 | 12 | Host renders covered recovery prompts and tutorial hero choices. | Exercise sheets, scrolling, dismissal, keyboard overlap and iPad sizing independently. |
 | 13 | Pinch conversion passed viewport boundary checks. | Verify focal point, limits and zoom persistence on glass. |
 | 14 | Release and cancellation passed 32 base and 138 extended touch checks. Map details preserve selection. | Verify tap preview and confirmation, instant move, drag, long press, interruptions and multi-touch without duplicate orders. |
@@ -46,7 +46,7 @@
 
 | ID | Evidence so far | Next check |
 |---|---|---|
-| 26 | Local qualifications reuse 1.18.8 (4). The unsigned build from `86ebd4c3f21` matched all 20,671 runtime resources from `051e2ea9286`. Repackaging for the compact Attack dialog changed only two GUI resources. See the handoff for UUID and digests. | Assign the authorised distribution build its own identity. Reconcile source, assets, configuration and symbols. |
+| 26 | Local qualifications reuse 1.18.8 (4). The unsigned build from `86ebd4c3f21` matched all 20,671 runtime resources from `051e2ea9286`. Repackaging for Attack and Damage Calculations changed only three GUI resources. See the handoff for UUID and digests. | Assign the authorised distribution build its own identity. Reconcile source, assets, configuration and symbols. |
 | 27 | A pinned offline restore built successfully at an earlier revision. | Reproduce the exact final source package, including Lua, overlays, tools and licences, with no private inputs. |
 | 28 | Earlier inspection found file and timing imports and no privacy manifest. | Trace actual uses in app and dependencies, review data handling and verify declarations against the finished product. |
 | 29 | Rights and distribution review remains open. | Confirm licences, notices, names, credits, unofficial status and free distribution for the final assets and source. |
