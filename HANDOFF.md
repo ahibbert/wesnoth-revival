@@ -8,7 +8,7 @@
 
 Prepare an iPhone and iPad candidate for owner acceptance. Keep Wesnoth’s rules, art, campaigns, save compatibility, credits, unofficial status and free distribution. Preserve tap preview and confirmation, instant move, zoom and live resume.
 
-## Current qualification · 24 December 2026
+## Current qualification · 25 December 2026
 
 **Hold for qualification.** [The release checklist](ios/QUALIFICATION.md) tracks all 30 assessment items and the remaining work. Earlier observations apply only to the paths and builds tested. Device installs, capability changes and submission require separate authority.
 
@@ -74,6 +74,12 @@ The latest unsigned **1.18.8 (4)** device build is from `86ebd4c3f21`. All 598 R
 - A new process opened an identical copy via Load, with difficulty enabled and the replay and order toggles disabled. The guard accepted the first answer shown in the earlier campaign dialogue. The first autosave had 170 base plus 282 bonus gold. Arvith and Brena were on the map. Six veterans were in reserve. All eight matched their carried IDs and XP. The scenario stores Baran separately until rescue.
 - Evidence under `logs/ios-review-20261224` includes `dialog64/verify75b.py`, `dialog64/report75.json`, `chase75review.final` and `sidebar47/profiles/d64{play75a,castle75a}`. Use the latter profile’s `AToTB-Guarded Castle-Auto-Save1.gz` with SHA-256 `e55c1161905d084dd8220ab3cd6e90986c0b9ea30c454d9c93802c6da06d9761`. The earlier story clue is in `d64play75a/frames/dialog57.png`. These are 1024×540 Mac host runs with 150% text, accelerated display settings and isolated saves. No device acceptance is implied.
 
+### Return to the Village replay
+
+- A fresh Mac process opened the unchanged final battle replay from the title screen. Show Replay was selected and locked. A synthetic click on Play started the battle. All 518 distinct command positions were observed. Player gold and 253 on-map unit records matched across the twelve turn starts, including side, ID, XP, position and HP. Tairach fell and both brothers survived. The test stopped after the game reached turn-12 victory in linger mode. Only the unchanged input replay remained in the isolated saves directory.
+- **Open control issue.** At 1024×540 and 150% text, the 90 px left inset covers the 30×30 Play and Stop targets at x=7 and x=41. Point of view, Continue Play and Skip animation were only 10 px tall and their labels were cut off. Synthetic clicks can reach coordinates that may be inaccessible on hardware. The existing phone layout fixtures preserve those dimensions and do not establish touch access.
+- See private `dialog64/verify79.py`, `dialog64/report79.json`, `replay79review.final`, `toolbar80plan.final` and `sidebar47/profiles/d64replay79a/frames/ready.png` under `logs/ios-review-20261224`. The original replay SHA-256 is `0a54b35c492925892509b98d57acbbe97c8f13608e5bced5b4c41ea6a81f3b1a`.
+
 ### Campaign credits
 
 - On the original 1024×540 host layout at 150% text, the renderer shortened five of seven English pages. Two pages ran below the screen. The iOS-only packaging step now allows multiline text above a translated Skip button and scales the type to the available space. The first attempt left the button capped at 26 pixels. Reusing the tutorial button style gave it a measured 160×88 target on both layouts.
@@ -82,7 +88,7 @@ The latest unsigned **1.18.8 (4)** device build is from `86ebd4c3f21`. All 598 R
 
 ### Two Brothers finale and completion
 
-- Return to the Village loaded from the verified first turn via the title screen. An allied spearman landed the final attack on turn 12. All twelve autosave histories matched the 518-command replay, which recorded six recruits, four recalls, 56 moves and 27 attacks by the player. Replay playback remains open.
+- Return to the Village loaded from the verified first turn via the title screen. An allied spearman landed the final attack on turn 12. All twelve autosave histories matched the 518-command replay, which recorded six recruits, four recalls, 56 moves and 27 attacks by the player. The later replay check above reached victory.
 - Both journal pages rendered. Scrolling the first exposed the last line. The second fitted without scrolling. The timed credits returned to the title screen and a normal desktop quit saved EASY completion. A fresh process with just those preferences showed the bronze laurel beside Two Brothers. A clean profile showed the blank hex. The original negative check expected an empty string. The independent verifier checked the actual placeholder and all 18 rows.
 - This links all four playable scenarios and the epilogue through isolated Mac saves, retries and scripted input. No phone or tablet playthrough is claimed. At 1024×540 and 150% text the credits truncated the campaign name and a section heading, and gave a keyboard-only hint. See frames `credits5.png` and `credits12.png`.
 - Private evidence under `logs/ios-review-20261224` includes `dialog64/verify77.py`, `dialog64/report77.json`, `village77review.final` and `sidebar47/profiles/d64{play77a,medal77a,clean77a}`. The unedited Epilogue save has SHA-256 `14af695393a84e8382ec1a137680b45dc2db3e5fbd053b38e5e1f503f5468f4e`.
@@ -117,7 +123,7 @@ The Chase places scenery at (10, 1). The signpost has no pickup event. Sighting 
 
 ## Plan and next work
 
-1. Verify replay playback from the final battle, then test a long campaign checkpoint with recall and carryover. Check longer credit sections and translations. Keep scripted state checks separate from end-to-end play. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
+1. Repair replay toolbar reachability across phone, fallback and tablet layouts, then test a long campaign checkpoint with recall and carryover. Check longer credit sections and translations. Keep scripted state checks separate from end-to-end play. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue long-campaign carryover, missing-content handling and the remaining checks in the table.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
