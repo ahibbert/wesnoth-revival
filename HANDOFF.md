@@ -51,13 +51,15 @@ The original comparison used two routes into The Chase. A campaign transition go
 | 10 | Five units differed in both snapshot and replay start. Unspecified facing uses a separate process generator. Full reloads preserved saved directions. | Check replay presentation. |
 | 5 | Three replay sides and two AI snapshot sides lacked generic fallback objectives. The authored human objectives survived. | The Chase matched in English on Mac. Verify other scenarios and iOS layouts. |
 | 14 | Each section differed on one local player field and three faction ID and name pairs. Staging fills these fields. A direct rebuild left them empty. | Check online reservations, scripts, formulas and visible labels before deciding whether to change this. |
-| 2 | The Lua save hook iterates persistent tags with `pairs`. Nine isolated saves kept identical item, item counter, used-item and objective payloads while their sequence varied. | Verify the signpost and item interactions after reload. |
+| 2 | The Lua save hook iterates persistent tags with `pairs`. Nine isolated saves kept identical item, item counter, used-item and objective payloads while their sequence varied. | The Chase item test passed for three orders. Check visually after sighting side three and verify real pickups elsewhere. |
+
+The Chase places scenery at (10, 1). The signpost has no pickup event. Sighting side three reveals that part of the map. Twelve isolated Mac runs used three saves with different tag orders. Each started with one unnamed signpost. A Lua probe added a box and barrel there, removed the box and added a chest. The surviving item order, IDs, next ID, used-item data, and objectives matched between the uninterrupted and reloaded paths and after another reload. The original replay commands stayed unchanged. This checks the item API and saved data. It does not cover visibility, scripted pickups or other campaigns. See `dialog64/report68.json`, `dialog64/controller-j.inc`, `dialog64/verify68.py` and `sidebar47/profiles/d64item68*` under the private evidence root.
 
 ## Plan and next work
 
-1. Check the signpost and item persistence across reload, then ordinary campaign play. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
+1. Play through an ordinary campaign victory and defeat. Keep scripted state checks separate from end-to-end play. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
-3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the remaining checks in the table.
+3. Continue long-campaign carryover, missing-content handling and the remaining checks in the table.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
 
 ## Blockers and decisions
