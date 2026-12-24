@@ -12,12 +12,12 @@ Prepare an iPhone and iPad candidate for owner acceptance. Keep Wesnoth’s rule
 
 **Hold for qualification.** [The release checklist](ios/QUALIFICATION.md) tracks all 30 assessment items and the remaining work. Earlier observations apply only to the paths and builds tested. Device installs, capability changes and submission require separate authority.
 
-The latest unsigned **1.18.8 (4)** device build is from `6f2520838af`. All 598 Release steps passed. UUID `2DCA66F0-A315-3A21-8C29-5AAFA6207D02`, executable SHA-256 `3f90a738708d3ea856ca653d112f7a2fd256580cbb4e6f79466451d2c07985ab`. The bundle declares iOS 17.0, both device families and both landscape orientations. No device run or simulator launch has been established.
+The latest unsigned **1.18.8 (4)** device build is from `3449cff9802`. All 598 Release steps passed. UUID `A353E5E5-5780-396B-A60D-883FCC5702D1`, executable SHA-256 `d8dc0c4ada23ed473a1b349426acf7c359a8cd9f4dff8cd82fe77c83e478b5dd`. The bundle declares iOS 17.0, both device families and both landscape orientations. No device run or simulator launch has been established.
 
 - The new build uses the same 79 checked libraries as the previous build. All 3,822 release objects target arm64 iOS 17.0. The executable is the only change across 20,677 bundle files. The 20,671 runtime resources have digest `db9cd00c9620fa9c510959c9ca54950ea93e0fc1aef62444cb44cba2f49d3bd9`.
 - The revised iOS screen-scale call preserves UIKit’s floating-point result. Both iOS SDKs failed the warning check before the fix. Device, simulator and Mac checks passed afterwards. The actual Release object matches the independently checked arm64 instructions. Verify the displayed DPI on hardware. Screen enumeration remains deprecated.
 - The compiled iCloud directory getter returns an empty string. The download function returns immediately. The opt-in feedback call now links to UIKit. Physical feedback remains unverified. The signing documentation now separates profile keys from actual transfers.
-- Private evidence is under `logs/ios-review-20261224`. See `native52/device55` for the build, `package-audit.json`, `floor-linked.json` and `scale.disasm`. See `native53` for the failing and passing scale checks. The older work-root builds and defaults remain unchanged.
+- Private evidence is under `logs/ios-review-20261224`. See `native52/device56` for the build, `package-audit.json`, `floor-linked.json` and `scale.disasm`. See `native53` for the failing and passing scale checks. The older work-root builds and defaults remain unchanged.
 
 ## Completed work and limits
 
@@ -43,13 +43,13 @@ The prior device executable called a function containing only a return instructi
 
 ## Keyboard placement · 24 December 2026
 
-The latest complete package predates this change. A deliberate tap now sends the field bounds to SDL in window points before presenting the keyboard. Layout and origin changes follow the field that requested the keyboard. Composition uses the full field on iOS. Chat, search and command input use the floating box’s final location. The game refreshes that location when the display rebuilds its layout, without starting input again or taking over from a dialog.
+The latest device package includes the keyboard change. All three field objects reference the input area and the SDL text rectangle setter. A deliberate tap now sends the field bounds to SDL in window points before presenting the keyboard. Layout and origin changes follow the field that requested the keyboard. Composition uses the full field on iOS. Chat, search and command input use the floating box’s final location. The game refreshes that location when the display rebuilds its layout, without starting input again or taking over from a dialog.
 
 The original field tap, field layout, chat open and chat move cases all passed an empty or stale rectangle to SDL. A first revision let an idle field take over. A second revision lacked a caller after chat resized. The final host fixture covered all three regressions. The resized chat bottom changed from 407 to 377 points. `ios/tests/check_keyboard_rect.py` exercises ten geometry cases and checks the call sites. All four affected translation units compiled for Mac and arm64 iOS. AI, Recruit, touch and recovery fixtures passed. Local evidence is under `logs/ios-review-20261224/keyboard56`. Check real keyboard avoidance, dismissal, composition, rotation, hardware input and chat with a modal on both devices.
 
 ## Plan and next work
 
-1. Rebuild and recheck the unsigned app after the keyboard change. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
+1. Investigate the three duplicate content descriptors in the Two Brothers round trip and verify repeated loading against the current source. Refresh the separate simulator build. Recheck phone and tablet controls, conditional status, translations, spectators and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the 35 round-trip differences. Check the Recall dialog through the normal interface.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
