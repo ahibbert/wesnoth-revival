@@ -343,7 +343,10 @@ def compact_change(nid, rect, **attrs):
     compact += "        [/change]\n"
 
 compact_change("screen", "0,0,1024,540")
-compact_change("sidebar-panel", "+0,0,1024,540")
+# draw_panel tiles its texture. Span the full width once so the original
+# 181px edge does not repeat through the stat values.
+compact_change("sidebar-panel", "+0,0,1024,540",
+               image='"themes/classic/sidebar.png~SCALE(242,700)"')
 compact_change("map-area", "=,+0,+782,540")
 compact_change("minimap-panel", "=+8,-130,+110,+110",
                ref="sidebar-panel", yanchor="bottom")
@@ -353,8 +356,35 @@ compact_change("terrain-info-box-topleft", "=+7,=+6,+3,+3",
                ref="sidebar-panel")
 compact_change("button-nextunit", "-118,-136,+112,+62")
 compact_change("button-endturn", "-118,-68,+112,+62")
-# The last eight pixels above the bottom cluster are deliberately clear.
-compact_change("unit-weapons", "=,+0,=,396")
+# Keep HP and XP beside the portrait. Put movement and defence on a
+# shared line below it. A 16px label needs a 30px line at 150% scale.
+# Every row uses a direct reference so translated text and optional
+# statuses cannot shift the next field. Coordinates are sidebar-relative.
+for field, x, y, width, height, size in (
+    ("label-hp", 88, 94, 38, 30, None),
+    ("unit-hp", 126, 94, 110, 30, None),
+    ("label-xp", 88, 124, 38, 30, None),
+    ("unit-xp", 126, 124, 110, 30, None),
+    ("unit-status", 88, 155, 64, 18, None),
+    ("unit-vision", 152, 154, 84, 20, None),
+    ("label-mp", 8, 174, 42, 30, None),
+    ("unit-moves", 50, 174, 72, 30, None),
+    ("label-def", 126, 174, 42, 30, None),
+    ("unit-defense", 168, 174, 68, 30, None),
+    ("unit-description", 8, 204, 167, 34, 19),
+    ("unit-side", 175, 204, 61, 34, None),
+    ("unit-type", 8, 238, 152, 34, None),
+    ("unit-level", 160, 238, 76, 34, None),
+    ("unit-alignment", 8, 272, 140, 26, 14),
+    ("unit-race", 148, 272, 88, 26, 14),
+    ("unit-traits", 8, 298, 112, 26, 14),
+    ("unit-abilities", 120, 298, 116, 26, 14),
+    ("unit-weapons", 8, 324, 228, 72, None),
+):
+    attrs = {"ref": "sidebar-panel"}
+    if size is not None:
+        attrs["font_size"] = str(size)
+    compact_change(field, f"=+{x},{y},+{width},+{height}", **attrs)
 compact += "    [/partialresolution]\n"
 text = text.replace("[/theme]", compact + "[/theme]", 1)
 

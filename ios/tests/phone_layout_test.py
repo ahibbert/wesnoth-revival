@@ -75,6 +75,42 @@ def check_compact(result, screen):
     assert objects["unit-weapons"][3] >= 72, objects["unit-weapons"]
 
 
+def check_unit_rows(result, screen):
+    """Guard measured 100% and 150% line heights on the 540-high phone panel."""
+    active = {}
+    for obj in result["objects"]:
+        if obj["tag"] not in ("change", "remove"):
+            active.setdefault(obj["id"], obj)
+    # Natural Lato line heights measured on the software renderer. Widths
+    # reserve separate labels and values, including 100/100 and 100%.
+    sizes = {
+        "label-hp": (16, 32), "label-xp": (16, 30), "label-mp": (16, 36),
+        "label-def": (16, 34), "unit-hp": (16, 105), "unit-xp": (16, 105),
+        "unit-moves": (16, 72), "unit-defense": (16, 64),
+        "unit-description": (19, 128), "unit-side": (19, 50),
+        "unit-type": (19, 140), "unit-level": (19, 64),
+        "unit-alignment": (14, 130), "unit-race": (14, 80),
+        "unit-traits": (14, 110), "unit-abilities": (14, 110),
+    }
+    heights = {14: (18, 26), 16: (20, 30), 19: (24, 34)}
+    for name, (size, width) in sizes.items():
+        obj = active[name]
+        rect = obj["device"]
+        assert obj["font_size"] == size and rect[2] >= width, (name, obj)
+        for scale, height in zip((100, 150), heights[size]):
+            assert rect[3] >= height, (name, scale, rect, height)
+    checked = {}
+    for name in (*sizes, "unit-status", "unit-vision", "unit-image", "unit-weapons",
+                 "mini-map", "button-endturn", "button-nextunit"):
+        rect = active[name]["device"]
+        x, y, w, h = rect
+        assert screen[0] - 242 <= x and x+w <= screen[0] and y >= 90 and y+h <= screen[1], (name, rect)
+        for other, prior in checked.items():
+            assert not overlap(rect, prior), (name, rect, other, prior)
+        checked[name] = rect
+    assert checked["unit-weapons"][2] >= 224
+
+
 def check_top_variants(result, screen):
     active = {}
     for obj in result["objects"]:
@@ -169,6 +205,7 @@ def main():
         if screen[0] >= 1024 and screen[1] < 600:
             try:
                 check_compact(after, screen)
+                check_unit_rows(after, screen)
                 check_top_variants(after, screen)
                 row["check"] = "PASS compact regions and status variants/insets 0..150"
             except AssertionError as err:

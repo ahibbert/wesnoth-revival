@@ -18,15 +18,23 @@ A controlled victory in A Tale of Two Brothers reached The Chase with 305 gold a
 
 In the canonical checkout, both `python3 -B ios/tests/check_package_safety.py` and `python3 -B ios/tests/check_recovery_integration.py` passed. The `video::has_window()` check matches the original guard exactly. The surrounding Apple-specific block now also checks the macro value. The package fixture verified the default work-root destination.
 
-## Latest evidence · 24 December 2026
+## Recall evidence · 24 December 2026
 
 A private Mac observer exercised the same synced recall command as the player menu. The unchanged control started The Chase on turn 1 with 305 gold. Arvith recalled Brent from (9, 50) to a legal castle hex (8, 50). The save and the fresh-process reload both had 285 gold, one recall command, and one Brent with the original identity, Spearman type, loyal and quick traits, 34 HP, 7 XP, no remaining movement and no attacks. The reload used the earlier binary without the action hook. This covers the engine action and persistence. The Recall dialog, touch selection and ordinary campaign combat still need playtesting.
 
 Use `ios/tests/check_recall_roundtrip.py` with three isolated saves taken before a recall, immediately after and after a fresh reload. Run the script with `--help` for the file order and unit selector. Keep saves and test-only instrumentation out of the shipped app.
 
+## Short phone sidebar · 24 December 2026
+
+The compact theme now puts HP and XP beside the portrait and movement and defence on the next line. At 150% the four values need 30 pixels of height. Their old boxes allowed 14. The sidebar texture now spans the 242-pixel panel once, keeping the old tiled edge out of the values. The map boundary, minimap and action targets stay in place. The name uses 19px and secondary text uses 14px before scaling. Recheck readability and long translations on hardware.
+
+The new geometry check failed on all four compact sizes before the change. All ten sizes passed after it, including the unchanged larger resolutions, replay positions and narrow fallback checks. Generated WML is reproducible. A private, instrumented Mac renderer used the same Arvith checkpoint at 100% and 150% on 1024×540 and 1170×540. The exact generated theme was rechecked on 1024×540. HP, XP, movement, defence, name, type and level fit for that leader. Independent comparison found zero changed pixels below y=90 in the 242-pixel sidebar between prototype and generated output at both scales. These are bounded host renders, with the observer stopped after captures. The previous Apple packages predate this theme and need rebuilding.
+
+Open issues include the partly visible second weapon at 150%, missing specials, terrain and position clipping, conditional vision and status reports, long names, traits and abilities. The normal unit help shows a type page. It does not expose all the selected veteran’s current stats. Prioritise a touch-accessible way to read the complete live report.
+
 ## Plan and next work
 
-1. Fix the short phone sidebar at both text sizes. Keep essential unit values visible and make full weapon information reachable by touch. Check actual renders before choosing the final layout. Recheck both tutorial parts and the tablet controls.
+1. Complete the live unit and weapon details route and fix the position and terrain rows. Recheck compact, taller phone and tablet controls and both tutorial parts.
 2. Retain online play, cloud, downloads and the editor. Test touch navigation, interrupted operations, offline errors and recovery without risking existing saves. Record consequential interaction choices here.
 3. Continue ordinary combat, victory, defeat, long-campaign carryover, missing-content handling and the 35 round-trip differences. Check the Recall dialog through the normal interface.
 4. Recheck the release configuration and source package. Test cold launch, live return, termination, upgrades, offline play, interruptions and sustained performance on agreed hardware. Run fresh new-player and returning-player reviews on one unchanged candidate.
