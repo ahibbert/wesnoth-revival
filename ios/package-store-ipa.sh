@@ -33,8 +33,8 @@
 # MUST run in the GUI session (LaunchAgent): SSH sessions cannot reach
 # the signing keychain on this machine. Prerequisites:
 #   - dist/Wesnoth.app built by ios/package-app.sh
-#   - /tmp/wesnoth-revival-appstore.mobileprovision — regenerate with
-#     ios/make-appstore-profile.py when it expires.
+#   - /tmp/wesnoth-revival-appstore-build6.mobileprovision — the owner
+#     App Store profile with its concrete iCloud container entitlement.
 #
 # Usage: package-store-ipa.sh [build-number]
 #   build-number defaults to the CFBundleVersion already in the
@@ -43,10 +43,10 @@ export HOME=/Users/aydinsareff-hibbert
 set -u
 W=/Volumes/Mac-Development/MacMini/wesnoth-revival
 IOS_DIR=$W/src/ios
-SRC_APP=$W/dist/Wesnoth.app
-PROFILE=/tmp/wesnoth-revival-appstore.mobileprovision
-STAGE=$HOME/wesnoth-tf-stage
-OUTDIR=$HOME/wesnoth-tf-out
+SRC_APP=${WESNOTH_SRC_APP:-$W/dist/Wesnoth.app}
+PROFILE=${WESNOTH_PROFILE:-/tmp/wesnoth-revival-appstore-build6.mobileprovision}
+STAGE=${WESNOTH_STAGE:-$HOME/wesnoth-tf-stage}
+OUTDIR=${WESNOTH_OUTDIR:-$HOME/wesnoth-tf-out}
 BUILD_NUMBER=${1:-}
 PB=/usr/libexec/PlistBuddy
 WORK=$(mktemp -d /tmp/wesnoth-store.XXXXXX)
@@ -119,7 +119,7 @@ cp "$WORK/iconout/AppIcon76x76@2x~ipad.png" "$APP/AppIcon76x76@2x~ipad.png"
 python3 "$IOS_DIR/merge-icon-keys.py" "$PLIST" "$WORK/iconout/partial.plist" \
   || { echo "ERROR: icon key merge failed"; exit 3; }
 
-# --- Entitlements: SANITISE the App Store profile (see header) ---
+# --- Entitlements: use the selected App Store profile as issued ---
 security cms -D -i "$PROFILE" > "$WORK/profile.plist" 2>/dev/null
 IDENTITY=$(python3 - "$WORK" <<'PYEOF'
 import plistlib, hashlib, subprocess, re, sys
@@ -127,15 +127,9 @@ work = sys.argv[1]
 with open(work + "/profile.plist", "rb") as f:
     prof = plistlib.load(f)
 ent = dict(prof["Entitlements"])
-# App Store validation rejects the wildcard iCloud entitlements the
-# API-created profile carries (errors 90045/90046/90211). Drop them
-# for store builds ONLY; the dev path keeps them (see header).
-for k in ["com.apple.developer.ubiquity-container-identifiers",
-          "com.apple.developer.icloud-container-identifiers",
-          "com.apple.developer.icloud-container-development-container-identifiers",
-          "com.apple.developer.icloud-services",
-          "com.apple.developer.ubiquity-kvstore-identifier"]:
-    ent.pop(k, None)
+expected = ["iCloud.com.pebblerocket.wesnothrevival"]
+if ent.get("com.apple.developer.icloud-container-identifiers") != expected:
+    raise SystemExit("selected profile does not carry the concrete owner iCloud container")
 with open(work + "/entitlements.plist", "wb") as f:
     plistlib.dump(ent, f)
 print("entitlement keys kept:", sorted(ent.keys()), file=sys.stderr)
@@ -158,11 +152,17 @@ cp "$PROFILE" "$APP/embedded.mobileprovision"
 /usr/bin/codesign -f -s "$IDENTITY" --entitlements "$WORK/entitlements.plist" "$APP"
 echo "CODESIGN_EXIT=$?"
 /usr/bin/codesign -v "$APP" && echo "VERIFY_OK"
-# The signed bundle must carry NO iCloud entitlements (store path).
-if /usr/bin/codesign -d --entitlements - "$APP" 2>/dev/null | grep -qi icloud; then
-  echo "ERROR: iCloud entitlements present in store build — sanitising failed"; exit 5
-fi
-echo "ENTITLEMENTS_SANITISED_OK"
+/usr/bin/codesign -d --entitlements :- "$APP" > "$WORK/signed-entitlements.plist" 2>/dev/null
+python3 - "$WORK/signed-entitlements.plist" <<'PYEOF'
+import plistlib, sys
+ent = plistlib.load(open(sys.argv[1], "rb"))
+expected = ["iCloud.com.pebblerocket.wesnothrevival"]
+assert ent.get("com.apple.developer.icloud-container-identifiers") == expected, ent
+print("PACKAGED_ICLOUD_CONTAINER_OK", ent["com.apple.developer.icloud-container-identifiers"])
+for key in ("com.apple.developer.icloud-services", "com.apple.developer.ubiquity-container-identifiers",
+            "com.apple.developer.ubiquity-kvstore-identifier"):
+    print(key, repr(ent.get(key, "<absent>")))
+PYEOF
 
 # --- Zip the IPA ---
 VER=$($PB -c "Print :CFBundleShortVersionString" "$PLIST")
@@ -200,6 +200,16 @@ chk("CFBundleIcons stems extension-less", icons.get("CFBundleIconFiles") == ["Ap
 chk("no top-level CFBundleIconFiles", "CFBundleIconFiles" not in p)
 root = app.rsplit("/", 1)[0] + "/"
 chk("Assets.car in bundle", root + "Assets.car" in names)
+notice_root = root + "ThirdPartyNotices/"
+manifest_name = notice_root + "SHA256.json"
+chk("ThirdPartyNotices SHA256 manifest in bundle", manifest_name in names)
+if manifest_name in names:
+    import hashlib, json
+    manifest = json.loads(z.read(manifest_name))
+    chk("all notice files and SHA-256 values match", all(
+        notice_root + name in names and hashlib.sha256(z.read(notice_root + name)).hexdigest() == digest
+        for name, digest in manifest.items()))
+    chk("119 notices included", len(manifest) == 119)
 data = z.read(root + "AppIcon1024.png")
 chk("AppIcon1024 opaque (PNG colortype 2)", data[25] == 2)
 print("AUDIT:", "ALL PASS" if all(ok for _, ok in checks) else "FAILURES PRESENT")
