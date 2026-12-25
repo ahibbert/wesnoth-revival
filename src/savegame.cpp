@@ -495,6 +495,10 @@ bool savegame::save_game(const std::string& filename)
 		// only be available within that specific binary context (when playing another game from
 		// the came campaign, for example).
 		save_index_manager_->rebuild(filename_);
+		// Publish newly written local saves into the ubiquity Documents/saves
+		// directory. The provider can queue uploads while offline; if the
+		// container is unavailable, the next Load Game refresh retries.
+		filesystem::revival_icloud_sync_saves();
 
 		end = SDL_GetTicks();
 		LOG_SAVE << "Milliseconds to save " << filename_ << ": " << end - start;

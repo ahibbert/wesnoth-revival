@@ -7,6 +7,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <zlib.h>
 
 namespace fs = std::filesystem;
 int failures = 0;
@@ -16,6 +17,35 @@ static void put(const fs::path& path, const std::string& value)
 {
 	std::ofstream file(path, std::ios::binary);
 	file << value;
+}
+
+static void put_save(const fs::path& path, const std::string& body)
+{
+	z_stream stream{};
+	if(deflateInit2(&stream, Z_DEFAULT_COMPRESSION, Z_DEFLATED, MAX_WBITS + 16, 8, Z_DEFAULT_STRATEGY) != Z_OK) {
+		throw std::runtime_error("could not initialize synthetic gzip save fixture");
+	}
+	stream.next_in = reinterpret_cast<Bytef*>(const_cast<char*>(body.data()));
+	stream.avail_in = static_cast<uInt>(body.size());
+	std::string compressed;
+	char buffer[4096];
+	int rc = Z_OK;
+	do {
+		stream.next_out = reinterpret_cast<Bytef*>(buffer);
+		stream.avail_out = sizeof(buffer);
+		rc = deflate(&stream, Z_FINISH);
+		if(rc != Z_OK && rc != Z_STREAM_END) { deflateEnd(&stream); throw std::runtime_error("could not compress synthetic save"); }
+		compressed.append(buffer, sizeof(buffer) - stream.avail_out);
+	} while(rc != Z_STREAM_END);
+	deflateEnd(&stream);
+	std::ofstream file(path, std::ios::binary);
+	file.write(compressed.data(), static_cast<std::streamsize>(compressed.size()));
+}
+
+static std::string synthetic_save(int turn, int gold)
+{
+	return "[scenario]\nname=\"iCloud qualification fixture\"\nturn=" + std::to_string(turn)
+		+ "\n[side]\nside=1\ngold=" + std::to_string(gold) + "\n[unit]\nid=Fixture Leader\n[/unit]\n[/side]\n[/scenario]\n";
 }
 
 static std::string get(const fs::path& path)
@@ -53,11 +83,52 @@ int main()
 	}
 	{
 		const auto root = make_case();
-		put(root / "local" / "same", "local"); put(root / "cloud" / "same", "cloud");
-		fs::last_write_time(root / "cloud" / "same", fs::last_write_time(root / "local" / "same"));
-		const auto result = merge_save_directories((root / "local").string(), (root / "cloud").string());
+		put_save(root / "local" / "same.gz", synthetic_save(2, 41)); put_save(root / "cloud" / "same.gz", synthetic_save(5, 73));
+		const std::string local_original = get(root / "local" / "same.gz");
+		const std::string cloud_original = get(root / "cloud" / "same.gz");
+		fs::last_write_time(root / "cloud" / "same.gz", fs::last_write_time(root / "local" / "same.gz"));
+		auto result = merge_save_directories((root / "local").string(), (root / "cloud").string());
+		CHECK(result.state == status::conflict && result.uploaded == 1 && result.downloaded == 1);
+		CHECK(get(root / "local" / "same.gz") == local_original);
+		CHECK(get(root / "cloud" / "same.gz") == cloud_original);
+		CHECK(result.detail.find("iCloud conflict") != std::string::npos);
+		std::cout << "divergent-profile receipt: " << result.detail << "\n";
+		bool local_has_cloud = false, cloud_has_local = false;
+		for(const auto& item : fs::directory_iterator(root / "local")) if(item.path().filename() != "same.gz" && get(item.path()) == get(root / "cloud" / "same.gz")) local_has_cloud = true;
+		for(const auto& item : fs::directory_iterator(root / "cloud")) if(item.path().filename() != "same.gz" && get(item.path()) == get(root / "local" / "same.gz")) cloud_has_local = true;
+		CHECK(local_has_cloud && cloud_has_local);
+		result = merge_save_directories((root / "local").string(), (root / "cloud").string());
+		CHECK(result.state == status::conflict && result.uploaded == 1 && result.downloaded == 1);
+		result = merge_save_directories((root / "local").string(), (root / "cloud").string());
 		CHECK(result.state == status::conflict && result.uploaded == 0 && result.downloaded == 0);
-		CHECK(get(root / "local" / "same") == "local" && get(root / "cloud" / "same") == "cloud");
+		CHECK(local_has_cloud && cloud_has_local);
+		fs::remove_all(root);
+	}
+	{
+		// Pre-container local-only save fixture: first sync copies it into the
+		// cloud container without deleting or modifying the legacy local file.
+		const auto root = make_case();
+		put_save(root / "local" / "Legacy-Campaign-Auto-Save1.gz", synthetic_save(4, 120));
+		const std::string legacy = get(root / "local" / "Legacy-Campaign-Auto-Save1.gz");
+		const auto result = merge_save_directories((root / "local").string(), (root / "cloud").string());
+		CHECK(result.state == status::merged && result.uploaded == 1 && result.downloaded == 0);
+		CHECK(get(root / "local" / "Legacy-Campaign-Auto-Save1.gz") == legacy);
+		CHECK(get(root / "cloud" / "Legacy-Campaign-Auto-Save1.gz") == legacy);
+		fs::remove_all(root);
+	}
+	{
+		// Offline/no-container pass, then reconnect and Load Game refresh retry.
+		const auto root = make_case();
+		put_save(root / "local" / "Offline-Checkpoint.gz", synthetic_save(7, 89));
+		const std::string offline = get(root / "local" / "Offline-Checkpoint.gz");
+		const auto unavailable = merge_save_directories((root / "local").string(), (root / "not-yet-mounted").string());
+		CHECK(unavailable.state == status::scan_failed);
+		CHECK(get(root / "local" / "Offline-Checkpoint.gz") == offline);
+		fs::create_directory(root / "not-yet-mounted");
+		const auto reconnected = merge_save_directories((root / "local").string(), (root / "not-yet-mounted").string());
+		CHECK(reconnected.state == status::merged && reconnected.uploaded == 1);
+		CHECK(get(root / "local" / "Offline-Checkpoint.gz") == offline);
+		CHECK(get(root / "not-yet-mounted" / "Offline-Checkpoint.gz") == offline);
 		fs::remove_all(root);
 	}
 	{
@@ -179,5 +250,10 @@ int main()
 		}
 		fs::remove_all(root);
 	}
-	return failures ? 1 : 0;
+	if(failures) {
+		std::cerr << "revival_cloud_test FAIL: " << failures << " assertion(s)\n";
+		return 1;
+	}
+	std::cout << "revival_cloud_test PASS: migration, divergent-profile preservation, reconnect retry, placeholders, and copy-safety cases\n";
+	return 0;
 }

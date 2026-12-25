@@ -10,8 +10,8 @@
 | 02 | Local transaction and quiet-failure checks passed. | Inject low space, failed replacement and interrupted publication in a test container. Preserve the last good snapshot. |
 | 03 | AI and Recruit use a pre-action checkpoint. Host checks covered both paths. | Interrupt combat, story, dialogs, recruit, enemy turns and replay. Compare the next action after restart. |
 | 04 | Seven Continue, seven pending-recovery, four stale-index and nine confirmation cases passed on Mac. | Tap through title recovery with missing content, damaged saves and a newer manual game. |
-| 05 | Cloud is retained. Device build 4 uses the local path. Store signing strips wildcard entitlements. | Verify a supported container and explicit entitlements separately, then transfer phone to tablet and back. Never infer transfer from live resume. |
-| 06 | Isolated tests preserve divergent files, defer placeholders and report partial copies. The bridge is still inactive. | Provide explicit conflict copies, coordinate transfers and verify cancellation, deletion, account changes, retries and recovery isolation before activation. |
+| 05 | Build 6 carries the concrete iCloud container. Successful saves copy into `Documents/saves`; Load Game refresh retries the merge. Host fixtures verified old local-save migration and offline retry after the container becomes available. No separate iCloud screen exists. Actual Apple-provider upload timing and device-to-device transfer remain unverified. | Confirm same-list behavior and transfer on signed hardware profiles; measure provider completion and account/offline recovery. |
+| 06 | Two synthetic divergent profiles with the same save name preserve both originals and create a named copy of each opposite version on both sides; neither original is overwritten. Placeholders still defer until downloaded. Host fixture passes; no data is silently discarded by the merger. | Verify conflict copies and warning/choice experience on two real signed profiles, then cover deletion and account changes before release acceptance. |
 | 07 | The iPad switcher-only launch issue remains parked by owner decision. | Keep separate from ordinary launch. Reopen only on owner instruction or evidence of ordinary launch impact. |
 | 08 | Device and simulator packages have been built. Neither establishes a launch. | Verify normal cold start, live return and process-death recovery separately, including offline use. |
 
@@ -53,3 +53,24 @@
 | 30 | Packaging safety and default paths have fixture coverage. | Preserve signing boundaries, recovery products and symbols. Keep existing beta follow-up separate. No release submission is authorised here. |
 
 Repeat affected checks after a change. Before recommending acceptance, resolve every serious issue and record the owner’s disposition of lesser issues. Obtain two clean reviews of the same build from fresh and returning players, then the owner’s assessment of feel and readability on both devices.
+
+## iCloud sync qualification · 26 December 2026
+
+### Player-facing access
+
+**Plain answer for Aydin:** “Yes. Open Load Game as usual. iCloud saves appear in that same save list after they arrive on the device; there is no separate iCloud screen or cloud filter. The app syncs saves when it saves and when Load Game refreshes. If iCloud is temporarily unavailable, the save stays on the device and the app retries on a later save or Load Game refresh.”
+
+The Load Game dialog builds its entries from the normal `Wesnoth_1.18/saves` directory. Its directory selector offers the current version and older-version directories; source search found no iCloud row, cloud filter, or separate iCloud dialog. The platform bridge merges the ubiquity container’s `Documents/saves` into that local save directory before the list is built. Download placeholders trigger an iCloud download request and are deferred until their bytes are available. Cloud-provider upload/download completion time is not exposed by the game and was not measured here.
+
+### Fixture results and source changes
+
+- **Pre-build-6 local-only save:** a synthetic gzip save-shaped fixture (`Legacy-Campaign-Auto-Save1.gz`) began only in the local profile. The merger copied identical bytes into the cloud-side fixture directory and kept the local file unchanged. Verdict: it migrates on the first successful sync; it is not stranded or removed. This proves the file-merger path, not that an Apple account uploaded the bytes.
+- **Divergent profiles:** two synthetic profile directories held distinct gzip save payloads under the same basename, with equal timestamps to prevent timestamp-only reasoning. The merger left both originals unchanged and created `same (iCloud conflict e1f22f9f574acb22).gz` and `same (iCloud conflict 26356e67a95a2906).gz` for the opposite versions. It propagated both copies to each side on the next pass; a third pass created no further copies. Verdict: neither version wins and neither is overwritten; both remain separately visible in the same Load Game list. The merger returns `conflict` and logs both generated names. No silent data loss occurred. There is no dedicated conflict dialog.
+- **Offline save then reconnect:** a synthetic local save remained byte-identical when the cloud directory was unavailable (`scan_failed`, zero mutation). Once that directory became available, the next merge copied it to the cloud side with one uploaded file and no duplicate. The implementation retries on a successful save and each Load Game list refresh. There is no network-reachability callback, so reconnect alone while the app stays open does not trigger a merge; iCloud provider upload completion and latency remain unmeasured.
+- **Sync scope:** only save files under `saves/` are merged. Preferences are not included.
+
+The previous once-per-process initialization hook was removed because a temporary unavailable container could otherwise remain invisible until app restart. Sync now runs after a successful save and on every save-list refresh. Same-name divergent saves previously returned a conflict without making the other payload visible in Load Game; the merger now preserves both as named conflict copies on both profiles and reports the conflict. These changes are in `src/filesystem_common.cpp`, `src/save_index.cpp`, `src/savegame.cpp`, and `src/revival_cloud.hpp`.
+
+### Verification and limits
+
+`ios/tests/revival_cloud_test.cpp` passed after compiling with `clang++ -std=c++17 -Wall -Wextra -Werror -Isrc ... -lz`; it covers migration, conflict copies, idempotence, reconnect retry, placeholder deferral, and copy-safety races. `ios/tests/check_recovery_integration.py --tree .` also passed: 50 cases / 281 checks each for gzip, bzip2, and plain save fixtures, with zero added failures. Receipts are under `logs/ios-review-20261226/icloud-qualification/`. No Aydin save, device profile, or live device container was touched. These host fixture results do not establish Apple-provider scheduling, real two-device transfer, or the in-game warning affordance on hardware; those remain device qualification work.

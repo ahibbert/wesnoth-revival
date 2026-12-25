@@ -3,6 +3,7 @@
 
 #include <array>
 #include <cerrno>
+#include <cstdint>
 #include <cstring>
 #include <dirent.h>
 #include <fcntl.h>
@@ -110,6 +111,69 @@ inline bool same_bytes(const std::string& left, const std::string& right)
 	}
 }
 
+template<typename Flush = int (*)(int)>
+inline copy_status copy_new(const std::string& from, const std::string& to,
+	const struct stat& expected, std::string& detail, Flush flush = ::fsync);
+inline bool destination_exists(const std::string& directory, const std::string& name, bool& exists, std::string& detail);
+
+inline bool content_fingerprint(const std::string& path, std::string& output)
+{
+	fd_owner file(::open(path.c_str(), O_RDONLY | O_NOFOLLOW));
+	if(file.get() < 0) return false;
+	uint64_t hash = 14695981039346656037ull;
+	std::array<unsigned char, 16384> buffer{};
+	for(;;) {
+		const ssize_t count = ::read(file.get(), buffer.data(), buffer.size());
+		if(count < 0) { if(errno == EINTR) continue; return false; }
+		if(count == 0) break;
+		for(ssize_t i = 0; i < count; ++i) { hash ^= buffer[static_cast<size_t>(i)]; hash *= 1099511628211ull; }
+	}
+	static constexpr char digits[] = "0123456789abcdef";
+	output.resize(16);
+	for(int i = 15; i >= 0; --i) { output[static_cast<size_t>(i)] = digits[hash & 0xf]; hash >>= 4; }
+	return true;
+}
+
+inline std::string conflict_name(const std::string& name, const std::string& fingerprint, unsigned suffix = 0)
+{
+	const size_t dot = name.find_last_of('.');
+	const size_t split = dot == std::string::npos || dot == 0 ? name.size() : dot;
+	std::string result = name.substr(0, split) + " (iCloud conflict " + fingerprint;
+	if(suffix) result += "-" + std::to_string(suffix);
+	result += ")" + name.substr(split);
+	if(result.size() > 255) {
+		const size_t ext_size = name.size() - split;
+		std::string tag = " (iCloud conflict " + fingerprint;
+		if(suffix) tag += "-" + std::to_string(suffix);
+		tag += ")";
+		if(ext_size + tag.size() >= 255) return tag.substr(1, 255);
+		result = name.substr(0, 255 - ext_size - tag.size()) + tag + name.substr(split);
+	}
+	return result;
+}
+
+inline copy_status copy_conflict_version(const std::string& source_dir, const std::string& target_dir,
+		const std::string& original_name, const struct stat& source_metadata, std::string& copied_name, std::string& detail)
+{
+	std::string fingerprint;
+	if(!content_fingerprint(source_dir + "/" + original_name, fingerprint)) { detail = "cannot fingerprint divergent save: " + original_name; return copy_status::failed; }
+	for(unsigned suffix = 0; suffix < 1000; ++suffix) {
+		const std::string candidate = conflict_name(original_name, fingerprint, suffix);
+		bool exists = false;
+		if(!destination_exists(target_dir, candidate, exists, detail)) return copy_status::failed;
+		if(exists) {
+			if(same_bytes(source_dir + "/" + original_name, target_dir + "/" + candidate)) { copied_name = candidate; return copy_status::conflict; }
+			continue;
+		}
+		const copy_status result = copy_new(source_dir + "/" + original_name, target_dir + "/" + candidate, source_metadata, detail);
+		if(result == copy_status::copied) copied_name = candidate;
+		if(result == copy_status::conflict) continue;
+		return result;
+	}
+	detail = "unable to allocate conflict copy name for " + original_name;
+	return copy_status::failed;
+}
+
 inline bool same_source(const struct stat& current, const struct stat& original)
 {
 	return S_ISREG(current.st_mode) && current.st_dev == original.st_dev
@@ -119,9 +183,9 @@ inline bool same_source(const struct stat& current, const struct stat& original)
 
 // A file may be replaced while its bytes are being flushed. Keep both descriptors
 // open until publication and use the directory entry only while we still own it.
-template<typename Flush = int (*)(int)>
+template<typename Flush>
 inline copy_status copy_new(const std::string& from, const std::string& to,
-	const struct stat& expected, std::string& detail, Flush flush = ::fsync)
+	const struct stat& expected, std::string& detail, Flush flush)
 {
 	fd_owner source(::open(from.c_str(), O_RDONLY | O_NOFOLLOW));
 	if(source.get() < 0) { detail = std::strerror(errno); return copy_status::failed; }
@@ -226,11 +290,19 @@ inline result merge_save_directories(const std::string& local, const std::string
 		if(cloud_item.second.placeholder) outcome.pending_downloads.push_back(cloud_item.first);
 	}
 	if(!outcome.pending_downloads.empty()) { outcome.state = status::pending_download; return outcome; }
+	std::vector<std::string> conflicts;
 	for(const auto& local_item : local_entries) {
 		const auto cloud_item = cloud_entries.find(local_item.first);
 		if(cloud_item != cloud_entries.end() && !cloud_item->second.placeholder &&
 			!same_bytes(local + "/" + local_item.first, cloud + "/" + local_item.first)) {
-			outcome.state = status::conflict; outcome.detail = local_item.first; return outcome;
+			std::string local_copy, cloud_copy, detail;
+			const copy_status keep_cloud = copy_conflict_version(cloud, local, local_item.first, cloud_item->second.metadata, local_copy, detail);
+			if(keep_cloud == copy_status::failed) { outcome.state = status::copy_failed; outcome.detail = detail; return outcome; }
+			if(keep_cloud == copy_status::copied) ++outcome.downloaded;
+			const copy_status keep_local = copy_conflict_version(local, cloud, local_item.first, local_item.second.metadata, cloud_copy, detail);
+			if(keep_local == copy_status::failed) { outcome.state = status::copy_failed; outcome.detail = detail; return outcome; }
+			if(keep_local == copy_status::copied) ++outcome.uploaded;
+			conflicts.push_back(local_item.first + " => " + local_copy + " / " + cloud_copy);
 		}
 	}
 	for(const auto& item : cloud_entries) {
@@ -259,6 +331,10 @@ inline result merge_save_directories(const std::string& local, const std::string
 		const copy_status copied = copy_new(local + "/" + item.first, cloud + "/" + item.first, item.second.metadata, detail);
 		if(copied != copy_status::copied) { outcome.state = copied == copy_status::conflict ? status::conflict : status::copy_failed; outcome.detail = detail; return outcome; }
 		++outcome.uploaded;
+	}
+	if(!conflicts.empty()) {
+		outcome.state = status::conflict;
+		for(const auto& conflict : conflicts) { if(!outcome.detail.empty()) outcome.detail += "; "; outcome.detail += conflict; }
 	}
 	return outcome;
 }
