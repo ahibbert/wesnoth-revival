@@ -31,7 +31,7 @@ static lg::log_domain log_engine("engine");
 
 namespace sp
 {
-bool select_campaign(saved_game& state, jump_to_campaign_info jump_to_campaign)
+bool select_campaign(saved_game& state, jump_to_campaign_info jump_to_campaign, bool headless_driver)
 {
 	while(true) {
 		ng::create_engine create_eng(state);
@@ -91,7 +91,7 @@ bool select_campaign(saved_game& state, jump_to_campaign_info jump_to_campaign)
 			}
 
 			create_eng.set_current_level(std::distance(campaigns.begin(), campaign));
-			difficulty = create_eng.select_campaign_difficulty(jump_to_campaign.difficulty);
+			difficulty = create_eng.select_campaign_difficulty(headless_driver && jump_to_campaign.difficulty < 1 ? 1 : jump_to_campaign.difficulty);
 		}
 
 		state.classification().random_mode = random_mode;
@@ -105,7 +105,7 @@ bool select_campaign(saved_game& state, jump_to_campaign_info jump_to_campaign)
 			}
 
 			// Canceled difficulty dialog, relaunch the campaign selection dialog
-			return select_campaign(state, jump_to_campaign);
+			return select_campaign(state, jump_to_campaign, headless_driver);
 		}
 
 		create_eng.prepare_for_era_and_mods();
@@ -120,6 +120,17 @@ bool select_campaign(saved_game& state, jump_to_campaign_info jump_to_campaign)
 		if(!state.valid()) {
 			ERR_NG << "Cannot load scenario with id=" << state.get_scenario_id();
 			return false;
+		}
+
+		if(headless_driver) {
+			create_eng.get_parameters();
+			create_eng.prepare_for_new_level();
+			ng::connect_engine connect_eng(state, true, nullptr);
+			connect_eng.start_game();
+			for(config& side : state.get_starting_point().child_range("side")) {
+				side["controller"] = "ai";
+			}
+			return true;
 		}
 
 		if(configure_campaign(state, create_eng)) {

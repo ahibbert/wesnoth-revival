@@ -25,7 +25,7 @@ class create_engine;
 
 namespace sp
 {
-bool select_campaign(saved_game& state, jump_to_campaign_info jump_to);
+bool select_campaign(saved_game& state, jump_to_campaign_info jump_to, bool headless_driver = false);
 
 bool configure_campaign(saved_game& state, ng::create_engine& create_eng);
 

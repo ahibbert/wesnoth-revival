@@ -49,6 +49,7 @@
 #include "sound.hpp"                   // for commit_music_changes, etc
 #include "formula/string_utils.hpp" // VGETTEXT
 #include <functional>
+#include <fstream>
 #include "game_version.hpp"        // for version_info
 #include "video.hpp"          // for video::error and video::quit
 #include "wesconfig.h"        // for PACKAGE
@@ -756,6 +757,10 @@ static int do_gameloop(const std::vector<std::string>& args)
 	srand(std::time(nullptr));
 
 	commandline_options cmdline_opts = commandline_options(args);
+	if(cmdline_opts.campaign_driver_report) {
+		std::ofstream report(*cmdline_opts.campaign_driver_report, std::ios::trunc);
+		if(report) report << "{\"status\":\"options-parsed\"}\n";
+	}
 
 	int finished = process_command_args(cmdline_opts);
 	if(finished != -1) {
@@ -827,8 +832,8 @@ static int do_gameloop(const std::vector<std::string>& args)
 		gui2::dialogs::migrate_version_selection::execute();
 	}
 
-	gui2::dialogs::loading_screen::display([&res, &config_manager, &cmdline_opts]() {
-		gui2::dialogs::loading_screen::progress(loading_stage::load_config);
+	auto initialize_game_config = [&res, &config_manager, &cmdline_opts]() {
+		if(!cmdline_opts.campaign_driver_report) gui2::dialogs::loading_screen::progress(loading_stage::load_config);
 		res = config_manager.init_game_config(game_config_manager::NO_FORCE_RELOAD);
 
 		if(res == false) {
@@ -836,7 +841,7 @@ static int do_gameloop(const std::vector<std::string>& args)
 			return;
 		}
 
-		gui2::dialogs::loading_screen::progress(loading_stage::init_fonts);
+		if(!cmdline_opts.campaign_driver_report) gui2::dialogs::loading_screen::progress(loading_stage::init_fonts);
 
 		res = font::load_font_config();
 		if(res == false) {
@@ -845,11 +850,17 @@ static int do_gameloop(const std::vector<std::string>& args)
 		}
 
 		if(!game_config::no_addons && !cmdline_opts.noaddons)  {
-			gui2::dialogs::loading_screen::progress(loading_stage::refresh_addons);
+			if(!cmdline_opts.campaign_driver_report) gui2::dialogs::loading_screen::progress(loading_stage::refresh_addons);
 
 			refresh_addon_version_info_cache();
 		}
-	});
+	};
+	if(cmdline_opts.campaign_driver_report) initialize_game_config();
+	else gui2::dialogs::loading_screen::display(initialize_game_config);
+	if(cmdline_opts.campaign_driver_report) {
+		std::ofstream report(*cmdline_opts.campaign_driver_report, std::ios::trunc);
+		if(report) report << "{\"status\":\"game-config-initialized\",\"ok\":" << (res ? "true" : "false") << "}\n";
+	}
 
 	if(res == false) {
 		return 1;

@@ -801,7 +801,7 @@ bool game_launcher::new_campaign()
 	state_.classification().type = campaign_type::type::scenario;
 	play_replay_ = false;
 
-	return sp::select_campaign(state_, jump_to_campaign_);
+	return sp::select_campaign(state_, jump_to_campaign_, cmdline_opts_.campaign_driver_report.has_value());
 }
 
 std::string game_launcher::jump_to_campaign_id() const
