@@ -929,6 +929,11 @@ static int do_gameloop(const std::vector<std::string>& args)
 			else
 				return 1; // we got an error starting the campaign from command line
 		}
+		// The campaign driver is a one-shot CLI invocation. Do not return to the
+		// interactive titlescreen loop after its controller finishes.
+		if(cmdline_opts.campaign_driver_report) {
+			return 0;
+		}
 
 		// Start directly a multiplayer
 		// Eventually with a specified server

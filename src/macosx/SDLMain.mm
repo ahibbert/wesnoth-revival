@@ -152,7 +152,8 @@ int main (int argc, char **argv)
 		"--version", "-v", "--simple-version", "--help", "-h", "--nogui",
 		"--validate", "-V", "--validate-schema", "--validate-core",
 		"--validate-addon", "--preprocess", "-p", "--unit", "-u",
-		"--diff", "-D", "--patch", "-P", "--render-image", "--screenshot"
+		"--diff", "-D", "--patch", "-P", "--render-image", "--screenshot",
+		"--campaign-driver"
 	};
 	for(int i = 1; i < argc; ++i) {
 		const std::string arg(argv[i]);
