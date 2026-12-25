@@ -1083,10 +1083,10 @@ void game_launcher::launch_game(reload_mode reload)
 			PLAIN_LOG << "headless campaign driver entering campaign_controller::play_game for "
 				<< state_.classification().campaign << "/" << state_.get_scenario_id();
 		}
-		campaign_controller ccontroller(state_);
+		campaign_controller ccontroller(state_, false, cmdline_opts_.campaign_driver_report.value_or(""));
 		const level_result::type result = ccontroller.play_game();
 		if(cmdline_opts_.campaign_driver_report) {
-			std::ofstream report(*cmdline_opts_.campaign_driver_report, std::ios::trunc);
+			std::ofstream report(*cmdline_opts_.campaign_driver_report, std::ios::app);
 			report << "{\"status\":\"controller-returned\",\"campaign\":\""
 				<< state_.classification().campaign << "\",\"scenario\":\""
 				<< state_.get_scenario_id() << "\",\"result\":" << static_cast<int>(result) << "}\n";

@@ -54,11 +54,12 @@ struct mp_game_metadata
 class campaign_controller
 {
 public:
-	campaign_controller(saved_game& state, bool is_unit_test = false)
+	campaign_controller(saved_game& state, bool is_unit_test = false, std::string driver_report = {})
 		: state_(state)
 		, is_unit_test_(is_unit_test)
 		, is_replay_(false)
 		, mp_info_(nullptr)
+		, driver_report_(std::move(driver_report))
 	{
 	}
 
@@ -82,4 +83,5 @@ private:
 	const bool is_unit_test_;
 	bool is_replay_;
 	mp_game_metadata* mp_info_;
+	const std::string driver_report_;
 };

@@ -21,6 +21,9 @@
 
 #include "game_initialization/playcampaign.hpp"
 
+#include <fstream>
+#include <set>
+
 #include "carryover.hpp"
 #include "carryover_show_gold.hpp"
 #include "formula/string_utils.hpp"
@@ -114,6 +117,74 @@ level_result::type campaign_controller::playmp_scenario(end_level_data &end_leve
 
 level_result::type campaign_controller::play_game()
 {
+	config pending_carryover;
+	std::string pending_from;
+	std::string pending_to;
+	bool has_pending_receipt = false;
+	auto json_string = [](const std::string& value) {
+		std::string out = "\"";
+		for(char c : value) {
+			if(c == '\\' || c == '"') out += '\\';
+			if(c == '\n') out += "\\n";
+			else out += c;
+		}
+		return out + "\"";
+	};
+	auto find_side = [](const config& level, const std::string& save_id) -> const config* {
+		for(const config& side : level.child_range("side")) {
+			if(side["save_id"].str() == save_id || side["id"].str() == save_id) return &side;
+		}
+		return nullptr;
+	};
+	auto write_receipt = [&](const config& base, const config& actual) {
+		if(driver_report_.empty() || !has_pending_receipt) return;
+		int gold_out = 0;
+		int gold_expected = 0;
+		int gold_actual = 0;
+		int roster_count = 0;
+		bool roster_match = true;
+		bool gold_match = true;
+		std::vector<std::string> mismatches;
+		for(const config& carried : pending_carryover.child_range("side")) {
+			const std::string save_id = carried["save_id"].str();
+			const int carried_gold = carried["gold"].to_int();
+			gold_out += carried_gold;
+			const config* base_side = find_side(base, save_id);
+			const config* actual_side = find_side(actual, save_id);
+			const int base_gold = base_side ? (*base_side)["gold"].to_int(100) : 100;
+			const int expected = carried["add"].to_bool(false) && carried_gold > 0
+				? base_gold + carried_gold : std::max(base_gold, carried_gold);
+			const int actual_gold = actual_side ? (*actual_side)["gold"].to_int() : -1;
+			gold_expected += expected;
+			gold_actual += actual_gold;
+			if(!actual_side || expected != actual_gold) {
+				gold_match = false;
+				mismatches.push_back("gold:" + save_id + ":expected=" + std::to_string(expected) + ":actual=" + std::to_string(actual_gold));
+			}
+			for(const config& unit : carried.child_range("unit")) {
+				++roster_count;
+				bool found = false;
+				if(actual_side) for(const config& received : actual_side->child_range("unit")) {
+					if(received["id"].str() == unit["id"].str()
+						&& received["type"].str() == unit["type"].str()
+						&& received["experience"].to_int() == unit["experience"].to_int()) { found = true; break; }
+				}
+				if(!found) {
+					roster_match = false;
+					mismatches.push_back("unit:" + unit["id"].str() + ":" + unit["type"].str() + ":xp=" + unit["experience"].str());
+				}
+			}
+		}
+		std::ofstream out(driver_report_, std::ios::app);
+		out << "{\"scenario_from\":" << json_string(pending_from)
+			<< ",\"scenario_to\":" << json_string(pending_to)
+			<< ",\"gold_out\":" << gold_out << ",\"gold_in_expected\":" << gold_expected
+			<< ",\"gold_in_actual\":" << gold_actual << ",\"gold_match\":" << (gold_match ? "true" : "false")
+			<< ",\"roster_count\":" << roster_count << ",\"roster_match\":" << (roster_match ? "true" : "false")
+			<< ",\"mismatches\":[";
+		for(size_t i = 0; i < mismatches.size(); ++i) out << (i ? "," : "") << json_string(mismatches[i]);
+		out << "]}\n";
+	};
 	if(is_replay_) {
 		state_.get_replay().set_pos(0);
 	} else {
@@ -133,7 +204,12 @@ level_result::type campaign_controller::play_game()
 
 			sound::empty_playlist();
 
+			const config successor_base = state_.get_starting_point();
 			state_.expand_carryover();
+			if(has_pending_receipt) {
+				write_receipt(successor_base, state_.get_starting_point());
+				has_pending_receipt = false;
+			}
 
 			// expand_mp_options must be called after expand_carryover because expand_carryover will to set previous
 			// variables if there are already variables in the [scenario]
@@ -199,7 +275,13 @@ level_result::type campaign_controller::play_game()
 			save.save_game_automatic(true);
 		}
 
+		pending_from = state_.get_scenario_id();
 		state_.convert_to_start_save();
+		pending_to = state_.get_scenario_id();
+		if(!driver_report_.empty() && !pending_to.empty()) {
+			pending_carryover = state_.to_config().child_or_empty("carryover_sides_start");
+			has_pending_receipt = true;
+		}
 
 		// If there is no next scenario we're done now.
 		if(state_.get_scenario_id().empty()) {
