@@ -130,6 +130,16 @@ ent = dict(prof["Entitlements"])
 expected = ["iCloud.com.pebblerocket.wesnothrevival"]
 if ent.get("com.apple.developer.icloud-container-identifiers") != expected:
     raise SystemExit("selected profile does not carry the concrete owner iCloud container")
+# ASC rejected two profile-only values during the build 6 upload: the
+# development-container key is not supported in an App Store signature,
+# and the profile's wildcard kvstore value is invalid for an app. Keep
+# the concrete container, services and ubiquity-container array; derive
+# the concrete kvstore identifier from the signed application identifier.
+ent.pop("com.apple.developer.icloud-container-development-container-identifiers", None)
+kv = ent.get("com.apple.developer.ubiquity-kvstore-identifier")
+prefix = prof["TeamIdentifier"][0] + "."
+if kv == prefix + "*":
+    ent["com.apple.developer.ubiquity-kvstore-identifier"] = prefix + "com.pebblerocket.wesnothrevival"
 with open(work + "/entitlements.plist", "wb") as f:
     plistlib.dump(ent, f)
 print("entitlement keys kept:", sorted(ent.keys()), file=sys.stderr)
