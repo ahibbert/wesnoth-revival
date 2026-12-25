@@ -24,6 +24,7 @@
 #include "sdl/rect.hpp"
 #include "serialization/string_utils.hpp"
 #include "revival_replay_layout.hpp"
+#include "revival_ios.hpp"
 #include "wml_exception.hpp"
 #include "game_config_view.hpp"
 #include "video.hpp"
@@ -692,7 +693,7 @@ bool theme::set_resolution(const SDL_Rect& screen)
 	{
 		const int inset = video::safe_area_left();
 		const point out_size = video::has_window() ? video::output_size() : point();
-		if(inset > 0 && out_size.x > 0 && std::min(out_size.x, out_size.y) <= 1400) {
+		if(!revival_ios::is_tablet_device() && inset > 0 && out_size.x > 0 && std::min(out_size.x, out_size.y) <= 1400) {
 			int top_band = 0;
 			int right_limit = screen_dimensions_.w;
 			for(const auto& p : panels_) {

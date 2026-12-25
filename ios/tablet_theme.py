@@ -43,15 +43,50 @@ def render(text, initial, rows, positions):
 
     change("screen", "0,0,1024,720")
     change("top-panel", "=,=,+748,+78")
+    change("menu-main", "=,=,=+100,=+60", ref="top-panel")
+    change("actions-menu", "=+100,=,=+200,=+60", ref="top-panel")
     change("map-area", "=,+0,+748,720")
     change("sidebar-panel", "+0,0,1024,720", image='"themes/classic/sidebar.png~SCALE(276,1024)"')
-    change("minimap-panel", "=+8,6,+154,+154", ref="sidebar-panel",
+    # Keep the minimap next to the turn controls, with the whole cluster
+    # ending on the screen's right and bottom edges.
+    change("minimap-panel", "-422,-154,-268,+0", ref="sidebar-panel",
+           xanchor="right", yanchor="bottom",
            image='"themes/classic/minimap.png~SCALE(154,154)"')
     change("mini-map", "=+2,=+2,+150,+150")
     for i in range(6):
         change(f"minimap-button-{i+1}", f"=+{168 + (i%2)*52},{6 + (i//2)*52},+48,+48",
                ref="sidebar-panel")
-    change("button-endturn", "=+8,-68,+260,+60")
+    change("button-endturn", "-260,-60,+0,+0", xanchor="right", yanchor="bottom")
+    next_unit = '''        [action]
+            id=button-nextunit
+            image=large-button
+            title= _ "Next Unit"
+            items=cycle
+            ref=sidebar-panel
+            rect="-260,-126,+0,-66"
+            xanchor=right
+            yanchor=bottom
+        [/action]
+'''
+    endturn_end = text.index("        [/action]", text.index("id=button-endturn")) + len("        [/action]\n")
+    text = text[:endturn_end] + next_unit + text[endturn_end:]
+
+    # One status row: all values use the same 34 px line box at y=22;
+    # the cells follow a shared grid across the top panel.
+    status = (
+        ("turn", 202, 66, "icon-sideplaying", 17, "turn", 221, 47),
+        ("gold", 268, 66, "gold-icon", 17, "gold", 287, 47),
+        ("villages", 334, 72, "villages-icon", 17, "villages", 353, 53),
+        ("units", 406, 62, "units-icon", 17, "num-units", 425, 43),
+        ("upkeep", 468, 72, "upkeep-icon", 17, "status-upkeep", 487, 53),
+        ("income", 540, 68, "income-icon", 17, "status-income", 559, 49),
+        ("timeout", 608, 72, None, 0, "report_countdown", 608, 72),
+        ("battery", 680, 68, None, 0, "status-battery", 680, 68),
+    )
+    for name, x, _width, icon, icon_width, value, value_x, value_width in status:
+        if icon:
+            change(icon, f"=+{x},=+30,=+{x + icon_width},=+47", ref="top-panel")
+        change(value, f"=+{value_x},=+22,=+{value_x + value_width},=+56", ref="top-panel")
     change("observers", "=+248,168,+20,+20", ref="sidebar-panel")
     change("image-tod", "=+8,226,+114,+30", ref="sidebar-panel")
 
@@ -102,12 +137,14 @@ def render(text, initial, rows, positions):
     compact = partial_change(compact, "screen", "0,0,1024,540")
     compact = partial_change(compact, "sidebar-panel", "+0,0,1024,540")
     compact = partial_change(compact, "map-area", "=,+0,+748,540")
-    compact = partial_change(compact, "minimap-panel", "=+8,-130,+110,+110",
-                             ref="sidebar-panel", yanchor="bottom",
+    compact = partial_change(compact, "minimap-panel", "-264,-110,-154,+0",
+                             ref="sidebar-panel", xanchor="right", yanchor="bottom",
                              image="themes/classic/minimap-800.png")
     compact = partial_change(compact, "mini-map", "=+2,=+2,+106,+106", yanchor="bottom")
-    compact = partial_change(compact, "button-endturn", "=+122,-54,+146,+48",
-                             yanchor="bottom", image="large-button")
+    compact = partial_change(compact, "button-endturn", "-146,-48,+0,+0",
+                             xanchor="right", yanchor="bottom", image="large-button")
+    compact = partial_change(compact, "button-nextunit", "-146,-102,+0,-54",
+                             xanchor="right", yanchor="bottom", image="large-button")
     compact = partial_change(compact, "observers", "=+248,4,+20,+20", ref="sidebar-panel")
     compact = partial_change(compact, "status-position", "=+8,0,+236,+30",
                              ref="sidebar-panel", font_size="16")
@@ -150,8 +187,8 @@ def render(text, initial, rows, positions):
     narrow = partial_change(narrow, "top-panel", "0,0,+524,+112")
     narrow = partial_change(narrow, "map-area", "=,+0,+524,540")
     narrow = partial_change(narrow, "sidebar-panel", "+0,0,800,540")
-    narrow = partial_change(narrow, "menu-main", "0,1,+100,+54", ref="top-panel")
-    narrow = partial_change(narrow, "actions-menu", "0,57,+100,+54", ref="top-panel")
+    narrow = partial_change(narrow, "menu-main", "=,=,=+100,=+54", ref="top-panel")
+    narrow = partial_change(narrow, "actions-menu", "=,=+54,=+100,=+108", ref="top-panel")
     # Match the phone's three resource rows while retaining the tablet map
     # and sidebar widths. The disabled battery slot remains engine-managed.
     for name, icon, value, _, iw, _, vw, _ in rows:
