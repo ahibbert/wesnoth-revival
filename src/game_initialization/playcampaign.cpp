@@ -276,10 +276,14 @@ level_result::type campaign_controller::play_game()
 		}
 
 		pending_from = state_.get_scenario_id();
+		// Match convert_to_start_save's source: the outgoing carryover is
+		// derived from the end-of-scenario snapshot, before materialization into
+		// the successor's starting [side] entries.
+		carryover_info outgoing_carryover(state_.get_starting_point(), true);
+		pending_carryover = outgoing_carryover.to_config();
 		state_.convert_to_start_save();
 		pending_to = state_.get_scenario_id();
 		if(!driver_report_.empty() && !pending_to.empty()) {
-			pending_carryover = state_.to_config().child_or_empty("carryover_sides_start");
 			has_pending_receipt = true;
 		}
 
