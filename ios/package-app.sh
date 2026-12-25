@@ -70,7 +70,13 @@ dirs = [src / "data" / d for d in
         "core ai gui lua multiplayer schema themes languages modifications hardwired test campaigns".split()]
 dirs += [src / d for d in ("fonts", "images", "sounds")]
 files = [src / "ios/Info.plist", src / "ios/prepare-touch-text.py",
+         src / "ios/package-notices.py",
          src / "packaging/icons/hicolor/512x512/apps/wesnoth-icon.png"]
+deps = src.parent / "vcpkg-installed-ios" / "arm64-ios-revival"
+if not (deps / "share").is_dir():
+    fail("missing iOS vcpkg triplet: " + str(deps))
+if not list((deps / "share").glob("*/copyright")):
+    fail("no vcpkg copyright files under " + str(deps / "share"))
 files += [src / "data" / rel for rel in (
     "tips.cfg", "campaigns/tutorial/utils/utils.cfg",
     "campaigns/tutorial/scenarios/01_Tutorial_part_1.cfg",
@@ -132,6 +138,12 @@ python3 "$SCRIPT_DIR/prepare-touch-text.py" "$OUT"
 # Fonts live outside data/ in the source tree; the engine resolves
 # them relative to the game data root, which is the bundle root here.
 cp -R "$SRC_ROOT/fonts" "$OUT/fonts"
+
+# Dependency notices are generated from the exact installed iOS vcpkg
+# triplet for every assembled bundle.
+python3 "$SCRIPT_DIR/package-notices.py" \
+	"$SRC_ROOT/../vcpkg-installed-ios/arm64-ios-revival" \
+	"$OUT/ThirdPartyNotices"
 
 # Images and sounds also live outside data/ in the source tree; the
 # engine resolves them relative to the game data root (the bundle root

@@ -61,6 +61,12 @@ cp -R "$SRC_APP" "$STAGE/Wesnoth.app"
 APP=$STAGE/Wesnoth.app
 PLIST=$APP/Info.plist
 
+# Refresh the notices in the private store staging copy from this source
+# tree's installed iOS vcpkg triplet before signing/archiving.
+python3 "$IOS_DIR/package-notices.py" \
+  "$W/src/../vcpkg-installed-ios/arm64-ios-revival" \
+  "$APP/ThirdPartyNotices" --replace
+
 # --- Info.plist: validator keys (idempotent; they also live in the
 # source plist now, this guards against a stale dist/ bundle) ---
 $PB -c "Delete :UIDeviceFamily" "$PLIST" 2>/dev/null
