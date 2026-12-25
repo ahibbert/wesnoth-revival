@@ -266,10 +266,10 @@ minimap_body = re.sub(r"[ \t]*\[action\]\n.*?\[/action\]\n", "", minimap_body, f
 assert "minimap-button" not in minimap_body
 sub(r"\{MINIMAP_THEME\}", lambda m: minimap_body.rstrip("\n"), count=1)
 
-# Compact phone only: place the
-# square minimap beside the action stack to reclaim its former upper band
-# for full-width reports. The compact action width is 112 logical pixels;
-# actual point-size targets and report overflow still need native review.
+# Compact phone only. This is the Phase 0/1 shell spike: the map uses the
+# full-width play canvas, the status strip is shallower, and the two turn
+# controls move to the lower right. The selected-unit card, contextual action
+# tray, minimap overlay and touch-first dialogs still need GUI2/C++.
 compact = """
     [partialresolution]
         id=1024x540-phone
@@ -373,6 +373,52 @@ for name, icon, value, _, iw, _, vw, _ in rows:
         compact_change(icon, f"{x},{y + 8},+{iw},+17")
         x += iw + 2
     compact_change(value, f"{x},{y},+{vw},+34")
+
+# Phase 0/1 phone shell. Keep the existing iPhone selector and every iPad /
+# desktop theme route unchanged. The map remains the input surface; no
+# non-interactive report overlay covers it or passes taps through.
+compact_change("top-panel", "0,0,+800,+78",
+               image='"themes/classic/menubar.png~SCALE(800,78)"')
+compact_change("map-area", "=,+0,+800,540")
+compact_change("main-map", "=,=,=,=")
+compact_change("menu-main", "0,1,+98,+54", ref="top-panel")
+compact_change("actions-menu", "100,1,+98,+54", ref="top-panel")
+
+# One-line glance values in the upper row and economy values in the lower.
+for name, icon, value, x, iw, vx, vw, y in rows:
+    if name == "battery":
+        continue
+    compact_change(value, f"{vx},{y},+{vw},+34")
+    if icon:
+        compact_change(icon, f"{x},{y + 8},+{iw},+17")
+compact_change("image-tod", "640,2,+96,+34", ref="top-panel", xanchor="fixed", yanchor="fixed")
+compact_change("tod-stats", "738,2,+58,+34", ref="top-panel", xanchor="fixed", yanchor="fixed", font_size="16")
+
+# The first shell stage deliberately has no overlaid report sheet. Keep the
+# full-width map as the only map hit surface and put the navigation controls
+# at the lower right. Selection details and contextual actions require the
+# GUI2/C++ state bridge and are deferred instead of being represented by a
+# non-interactive theme panel that could pass taps through to the map.
+compact_change("button-nextunit", "=+524,-68,+112,+62", ref="screen",
+               xanchor="right", yanchor="bottom")
+compact_change("button-endturn", "=+650,-68,+112,+62", ref="screen",
+               xanchor="right", yanchor="bottom")
+
+# Remove the permanent sidebar and its report/minimap objects. Full reports
+# remain reachable through the existing Unit and Terrain Details menu route.
+for hidden in (
+    "sidebar-panel", "minimap-panel", "mini-map",
+    "unit-box-topleft", "unit-box-top", "unit-box-topright",
+    "unit-box-left", "unit-box-center", "unit-box-right",
+    "unit-box-botleft", "unit-box-bottom", "unit-box-botright",
+    "status-position", "status-terrain", "terrain-description",
+    "unit-image", "label-hp", "unit-hp",
+    "label-xp", "unit-xp", "label-mp", "unit-moves", "label-def",
+    "unit-defense", "unit-status", "unit-vision", "unit-description",
+    "unit-side", "unit-type", "unit-level", "unit-alignment",
+    "unit-race", "unit-traits", "unit-abilities", "unit-weapons",
+):
+    compact += f"        [remove]\n            id={hidden}\n        [/remove]\n"
 compact += "    [/partialresolution]\n"
 text = text.replace("[/theme]", compact + "[/theme]", 1)
 

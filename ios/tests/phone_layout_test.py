@@ -205,10 +205,41 @@ def check_details_route(root):
     assert "terrain_report_at(rc, terrain_hex)" in reports
 
 
+def check_shell_layout(result, screen):
+    active = {}
+    for obj in result["objects"]:
+        if obj["tag"] not in ("change", "remove"):
+            active.setdefault(obj["id"], obj)
+    width, height = screen
+    assert "sidebar-panel" not in active, "phone must not reserve/draw the desktop sidebar"
+    assert "mini-map" not in active and "minimap-panel" not in active, "minimap is deferred to an on-demand surface"
+    for hidden in (
+        "status-position", "terrain-description", "unit-image",
+        "unit-description", "unit-hp", "unit-xp", "unit-moves", "unit-weapons",
+    ):
+        assert hidden not in active, (hidden, "must not sit over the tappable map")
+
+    top = active["top-panel"]["device"]
+    map_rect = active["main-map"]["device"]
+    assert top == (0, 0, width, 78), (screen, top)
+    assert map_rect == (0, 78, width, height - 78), (screen, map_rect)
+
+    controls = {}
+    for name in ("menu-main", "actions-menu", "button-nextunit", "button-endturn"):
+        x, y, w, h = active[name]["device"]
+        assert w >= 44 and h >= 44, (name, active[name]["device"])
+        assert 0 <= x and x + w <= width and 0 <= y and y + h <= height, (name, active[name]["device"])
+        controls[name] = (x, y, w, h)
+    assert not overlap(controls["button-nextunit"], controls["button-endturn"])
+    assert width - (controls["button-endturn"][0] + controls["button-endturn"][2]) >= 8
+    for name in ("turn", "gold", "villages", "num-units", "status-upkeep", "status-income", "image-tod", "tod-stats"):
+        x, y, w, h = active[name]["device"]
+        assert y >= 0 and y + h <= top[3], (name, active[name]["device"], top)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--emulator", type=Path, required=True)
-    parser.add_argument("--baseline", type=Path, required=True)
     parser.add_argument("--candidate", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--json", type=Path)
     args = parser.parse_args()
@@ -216,45 +247,21 @@ def main():
     check_details_route(args.candidate)
     print("PASS unit and terrain details menu/report route")
     rows = []
-    failures = []
-    for screen in ((800,540), (800,600), (820,768), (1023,599), (1023,768), (1024,600), (1024,767), (1024,768), (1151,600), (1152,600), (1170,540), (1266,585), (1266,599), (1266,600), (1266,660), (1024,540), (1023,540), (1000,660), (1434,660), (1180,820)):
-        before = resolve(engine, args.baseline, screen)
-        after = resolve(engine, args.candidate, screen)
-        row = {"screen": screen, "baseline": before, "candidate": after}
-        if screen[0] < 1024 or screen[1] < 768:
-            try:
-                check_compact(after, screen)
-                check_unit_rows(after, screen)
-                check_terrain_rows(after, screen)
-                check_top_variants(after, screen)
-                row["check"] = "PASS compact regions and status variants/insets 0..150"
-            except AssertionError as err:
-                row["check"] = "FAIL " + str(err)
-                failures.append((screen, str(err)))
-            if screen[0] >= 1024 and screen[1] < 600:
-                # The existing compact variant already fit. Preserve its active geometry.
-                check_preserved(before, after, screen)
-            else:
-                try:
-                    check_compact(before, screen)
-                except AssertionError:
-                    row["baseline_acceptance"] = "FAIL as expected"
-                else:
-                    failures.append((screen, "baseline unexpectedly passed"))
-        else:
-            check_preserved(before, after, screen)
-            check_top_variants(after, screen)
-            row["check"] = "PASS measured top rows and unchanged tall layout"
+    for screen in ((390, 844), (402, 874), (800, 540), (800, 600), (874, 402), (844, 390), (956, 440)):
+        result = resolve(engine, args.candidate, screen)
+        check_shell_layout(result, screen)
+        row = {"screen": screen, "resolution": result["resolution"], "check": "PASS full-width map, no sidebar, inset turn controls and compact status"}
         rows.append(row)
-        print(screen, before["resolution"], "->", after["resolution"], row["check"])
+        print(screen, result["resolution"], row["check"])
     original = (args.candidate / "data/themes/default_phone.cfg").read_bytes()
+    tablet = (args.candidate / "data/themes/default_tablet.cfg").read_bytes()
     subprocess.run([sys.executable, str(args.candidate / "ios/make-phone-theme.py")], check=True, capture_output=True)
     assert original == (args.candidate / "data/themes/default_phone.cfg").read_bytes(), "generator not idempotent"
-    print("PASS generator idempotence")
+    assert tablet == (args.candidate / "data/themes/default_tablet.cfg").read_bytes(), "phone generator changed tablet theme"
+    print("PASS generator idempotence and tablet output unchanged")
     if args.json:
         args.json.write_text(json.dumps(rows, indent=2))
-    if failures:
-        raise SystemExit(str(failures))
+    print("PASS phone theme generator idempotence; tablet output unchanged")
 
 
 if __name__ == "__main__":
