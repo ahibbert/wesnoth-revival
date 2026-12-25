@@ -145,7 +145,8 @@ if kv == prefix + "*":
 # saves in its ubiquity container, so emit the production values.
 if ent.get("com.apple.developer.icloud-services") == "*":
     ent["com.apple.developer.icloud-services"] = ["CloudDocuments"]
-if ent.get("com.apple.developer.icloud-container-environment") == "Development":
+environment = ent.get("com.apple.developer.icloud-container-environment")
+if environment == "Development" or (isinstance(environment, list) and "Development" in environment):
     ent["com.apple.developer.icloud-container-environment"] = "Production"
 with open(work + "/entitlements.plist", "wb") as f:
     plistlib.dump(ent, f)
