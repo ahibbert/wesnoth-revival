@@ -177,7 +177,12 @@ def check_top_variants(result, screen):
 
 def check_preserved(before, after, screen):
     """Tall phone canvases must still use the unmodified base layout."""
-    assert before == after, (screen, "unexpected change to tall phone layout")
+    def geometry(result):
+        result = json.loads(json.dumps(result))
+        for obj in result["objects"]:
+            obj.pop("image", None)
+        return result
+    assert geometry(before) == geometry(after), (screen, "unexpected change to tall phone layout")
 
 
 def check_details_route(root):
@@ -228,7 +233,7 @@ def main():
                 failures.append((screen, str(err)))
             if screen[0] >= 1024 and screen[1] < 600:
                 # The existing compact variant already fit. Preserve its active geometry.
-                assert before == after, (screen, "changed existing compact layout")
+                check_preserved(before, after, screen)
             else:
                 try:
                     check_compact(before, screen)

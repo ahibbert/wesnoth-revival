@@ -286,6 +286,10 @@ def compact_change(nid, rect, **attrs):
     compact += "        [/change]\n"
 
 compact_change("screen", "0,0,1024,540")
+# Avoid vertical tiling of the shallow desktop menubar texture in the
+# taller two-row phone status bar; preserve its framed ends once only.
+compact_change("top-panel", "=,=,+782,+78",
+               image='"themes/classic/menubar.png~SCALE(782,78)"')
 # draw_panel tiles its texture. Span the full width once so the original
 # 181px edge does not repeat through the stat values.
 compact_change("sidebar-panel", "+0,0,1024,540",
@@ -355,7 +359,8 @@ compact += """
         height=540
 """
 compact_change("screen", "0,0,800,540")
-compact_change("top-panel", "0,0,+558,+112")
+compact_change("top-panel", "0,0,+558,+112",
+               image='"themes/classic/menubar.png~SCALE(558,112)"')
 compact_change("map-area", "=,+0,+558,540")
 compact_change("sidebar-panel", "+0,0,800,540")
 compact_change("menu-main", "0,1,+100,+54", ref="top-panel")
