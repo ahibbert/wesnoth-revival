@@ -145,13 +145,16 @@ level_result::type campaign_controller::play_game()
 		bool roster_match = true;
 		bool gold_match = true;
 		std::vector<std::string> mismatches;
-		for(const config& carried : pending_carryover.child_range("side")) {
-			const std::string save_id = carried["save_id"].str();
+		for(const config& carried : pending_carryover.child_range("side")) gold_out += carried["gold"].to_int();
+		for(const config& base_side_ref : base.child_range("side")) {
+			const std::string save_id = base_side_ref["save_id"].str().empty()
+				? base_side_ref["id"].str() : base_side_ref["save_id"].str();
+			const config* carried_ptr = find_side(pending_carryover, save_id);
+			const config empty_carried;
+			const config& carried = carried_ptr ? *carried_ptr : empty_carried;
 			const int carried_gold = carried["gold"].to_int();
-			gold_out += carried_gold;
-			const config* base_side = find_side(base, save_id);
 			const config* actual_side = find_side(actual, save_id);
-			const int base_gold = base_side ? (*base_side)["gold"].to_int(100) : 100;
+			const int base_gold = base_side_ref["gold"].to_int(100);
 			const int expected = carried["add"].to_bool(false) && carried_gold > 0
 				? base_gold + carried_gold : std::max(base_gold, carried_gold);
 			const int actual_gold = actual_side ? (*actual_side)["gold"].to_int() : -1;
@@ -206,6 +209,11 @@ level_result::type campaign_controller::play_game()
 
 			const config successor_base = state_.get_starting_point();
 			state_.expand_carryover();
+			if(!driver_report_.empty()) {
+				for(config& side : state_.get_starting_point().child_range("side")) {
+					side["controller"] = "ai";
+				}
+			}
 			if(has_pending_receipt) {
 				write_receipt(successor_base, state_.get_starting_point());
 				has_pending_receipt = false;
