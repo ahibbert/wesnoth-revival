@@ -26,6 +26,8 @@
 #endif
 #if defined(__APPLE__) && TARGET_OS_IPHONE
 #include <SDL2/SDL.h>
+#include <CoreFoundation/CoreFoundation.h>
+#include "log.hpp"
 #include <objc/message.h>
 #include <objc/runtime.h>
 #endif
@@ -194,6 +196,62 @@ void icloud_start_download(const std::string& path)
 	reinterpret_cast<StartDownload>(objc_msgSend)(fm, sel_registerName("startDownloadingUbiquitousItemAtURL:error:"), url, &error);
 }
 
+void icloud_discover_and_download_saves(const std::string& directory)
+{
+	Class query_class = objc_getClass("NSMetadataQuery");
+	Class nsurl_class = objc_getClass("NSURL");
+	Class array_class = objc_getClass("NSArray");
+	Class predicate_class = objc_getClass("NSPredicate");
+	if(!query_class || !nsurl_class || !array_class || !predicate_class || directory.empty()) return;
+
+	id scope = reinterpret_cast<IdSelId>(objc_msgSend)(reinterpret_cast<id>(nsurl_class),
+		sel_registerName("fileURLWithPath:"), ns_string(directory.c_str()));
+	id scopes = reinterpret_cast<IdSelId>(objc_msgSend)(reinterpret_cast<id>(array_class),
+		sel_registerName("arrayWithObject:"), scope);
+	using IdSelBool = id (*)(id, SEL, bool);
+	id predicate = reinterpret_cast<IdSelBool>(objc_msgSend)(reinterpret_cast<id>(predicate_class),
+		sel_registerName("predicateWithValue:"), true);
+	if(!scope || !scopes || !predicate) return;
+	id query = reinterpret_cast<IdSel>(objc_msgSend)(reinterpret_cast<id>(query_class), sel_registerName("alloc"));
+	query = reinterpret_cast<IdSel>(objc_msgSend)(query, sel_registerName("init"));
+	if(!query) return;
+
+	using VoidSelId = void (*)(id, SEL, id);
+	reinterpret_cast<VoidSelId>(objc_msgSend)(query, sel_registerName("setSearchScopes:"), scopes);
+	reinterpret_cast<VoidSelId>(objc_msgSend)(query, sel_registerName("setPredicate:"), predicate);
+	using BoolSel = bool (*)(id, SEL);
+	if(!reinterpret_cast<BoolSel>(objc_msgSend)(query, sel_registerName("startQuery"))) {
+		reinterpret_cast<IdSel>(objc_msgSend)(query, sel_registerName("release"));
+		return;
+	}
+
+	// Initial gathering is asynchronous. Pump only this run loop for a bounded
+	// interval so Load Game never waits indefinitely on account/network state.
+	const CFAbsoluteTime deadline = CFAbsoluteTimeGetCurrent() + 3.0;
+	while(reinterpret_cast<BoolSel>(objc_msgSend)(query, sel_registerName("isGathering"))
+		&& CFAbsoluteTimeGetCurrent() < deadline) {
+		CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.1, true);
+	}
+
+	using CountSel = unsigned long (*)(id, SEL);
+	using IdSelIndex = id (*)(id, SEL, unsigned long);
+	using IdSelId = id (*)(id, SEL, id);
+	const unsigned long count = reinterpret_cast<CountSel>(objc_msgSend)(query, sel_registerName("resultCount"));
+	unsigned requested = 0;
+	for(unsigned long i = 0; i < count; ++i) {
+		id item = reinterpret_cast<IdSelIndex>(objc_msgSend)(query, sel_registerName("resultAtIndex:"), i);
+		id url = reinterpret_cast<IdSelId>(objc_msgSend)(item, sel_registerName("valueForAttribute:"), ns_string("kMDItemURL"));
+		if(!url) continue;
+		const std::string path = ns_to_std_string(reinterpret_cast<IdSel>(objc_msgSend)(url, sel_registerName("path")));
+		if(path.size() <= directory.size() || path.compare(0, directory.size(), directory) != 0 || path[directory.size()] != '/') continue;
+		icloud_start_download(path);
+		++requested;
+	}
+	reinterpret_cast<IdSel>(objc_msgSend)(query, sel_registerName("stopQuery"));
+	reinterpret_cast<IdSel>(objc_msgSend)(query, sel_registerName("release"));
+	PLAIN_LOG << "revival: iCloud metadata discovered " << count << " save items; requested " << requested << " downloads";
+}
+
 } // namespace revival_ios
 
 #else // __IPHONEOS__
@@ -211,6 +269,10 @@ std::string icloud_documents_dir()
 }
 
 void icloud_start_download(const std::string&)
+{
+}
+
+void icloud_discover_and_download_saves(const std::string&)
 {
 }
 

@@ -56,6 +56,12 @@ std::string icloud_documents_dir();
  *  given (real, non-placeholder) path. No-op for local files / off iOS. */
 void icloud_start_download(const std::string& path);
 
+/** Discover save files in an explicit ubiquity Documents subdirectory and
+ * request materialization of every metadata result. This is a bounded
+ * synchronous gather; callers rescan the local mirror afterwards and retry
+ * on the next save-list refresh if downloads are still pending. */
+void icloud_discover_and_download_saves(const std::string& directory);
+
 /** Fire one light impact haptic. No-op off iOS. Callers gate this
  *  behind the revival_combat_haptics preference (default off). */
 void trigger_impact_haptic();

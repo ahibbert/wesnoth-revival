@@ -1858,6 +1858,11 @@ void revival_icloud_sync_saves()
 			}
 		}
 
+		// Directory enumeration only sees the local ubiquity mirror. Discover
+		// remote-only saves through metadata first and request materialization;
+		// the merger below then handles present files and visible placeholders.
+		revival_ios::icloud_discover_and_download_saves(cloud_dir.string());
+
 		revival_cloud::result merged = revival_cloud::merge_save_directories(local_dir.string(), cloud_dir.string());
 		for(const std::string& name : merged.pending_downloads) {
 			revival_ios::icloud_start_download((cloud_dir / name).string());
