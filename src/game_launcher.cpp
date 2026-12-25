@@ -16,6 +16,8 @@
 #include "game_launcher.hpp"
 #include "game_errors.hpp"
 
+#include <fstream>
+
 #include "ai/manager.hpp"          // for manager
 #include "commandline_options.hpp" // for commandline_options
 #include "config.hpp"              // for config, etc
@@ -219,7 +221,7 @@ game_launcher::game_launcher(const commandline_options& cmdline_opts)
 		}
 		preferences::set_draw_delay(fps);
 	}
-	if(cmdline_opts_.nogui || cmdline_opts_.headless_unit_test) {
+	if(cmdline_opts_.nogui || cmdline_opts_.headless_unit_test || cmdline_opts_.campaign_driver_report) {
 		no_sound = true;
 		preferences::disable_preferences_save();
 	}
@@ -338,12 +340,14 @@ bool game_launcher::init_video()
 	if(cmdline_opts_.nogui
 		|| cmdline_opts_.screenshot
 		|| cmdline_opts_.headless_unit_test
+		|| cmdline_opts_.campaign_driver_report
 		|| cmdline_opts_.render_image)
 	{
 		if(!(cmdline_opts_.multiplayer
 			|| cmdline_opts_.screenshot
 			|| cmdline_opts_.plugin_file
 			|| cmdline_opts_.headless_unit_test
+			|| cmdline_opts_.campaign_driver_report
 			|| cmdline_opts_.render_image))
 		{
 			PLAIN_LOG << "--nogui flag is only valid with --multiplayer or --screenshot or --plugin flags";
@@ -1052,9 +1056,7 @@ void game_launcher::launch_game(reload_mode reload)
 		return;
 	}
 
-	gui2::dialogs::loading_screen::display([this, reload]() {
-		gui2::dialogs::loading_screen::progress(loading_stage::load_data);
-
+	const auto load_config = [this, reload]() {
 		if(reload == reload_mode::RELOAD_DATA) {
 			try {
 				game_config_manager::get()->load_game_config_for_game(
@@ -1063,11 +1065,32 @@ void game_launcher::launch_game(reload_mode reload)
 				return;
 			}
 		}
+	};
+	if(cmdline_opts_.campaign_driver_report) load_config();
+	else gui2::dialogs::loading_screen::display([&load_config]() {
+		gui2::dialogs::loading_screen::progress(loading_stage::load_data);
+		load_config();
 	});
 
 	try {
+		if(cmdline_opts_.campaign_driver_report) {
+			std::ofstream report(*cmdline_opts_.campaign_driver_report, std::ios::trunc);
+			if(!report) throw config::error("campaign driver could not open its report path");
+			report << "{\"status\":\"controller-entered\",\"campaign\":\""
+				<< state_.classification().campaign << "\",\"scenario\":\""
+				<< state_.get_scenario_id() << "\"}\n";
+			report.flush();
+			PLAIN_LOG << "headless campaign driver entering campaign_controller::play_game for "
+				<< state_.classification().campaign << "/" << state_.get_scenario_id();
+		}
 		campaign_controller ccontroller(state_);
-		ccontroller.play_game();
+		const level_result::type result = ccontroller.play_game();
+		if(cmdline_opts_.campaign_driver_report) {
+			std::ofstream report(*cmdline_opts_.campaign_driver_report, std::ios::trunc);
+			report << "{\"status\":\"controller-returned\",\"campaign\":\""
+				<< state_.classification().campaign << "\",\"scenario\":\""
+				<< state_.get_scenario_id() << "\",\"result\":" << static_cast<int>(result) << "}\n";
+		}
 		ai::manager::singleton_ = nullptr;
 	} catch(savegame::load_game_exception& e) {
 		load_data_ = std::move(e.data_);

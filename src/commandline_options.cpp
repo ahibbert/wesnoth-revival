@@ -138,6 +138,7 @@ commandline_options::commandline_options(const std::vector<std::string>& args)
 	, test()
 	, unit_test()
 	, headless_unit_test(false)
+	, campaign_driver_report()
 	, noreplaycheck(false)
 	, mptest(false)
 	, usercache_path(false)
@@ -230,6 +231,7 @@ commandline_options::commandline_options(const std::vector<std::string>& args)
 		("campaign-difficulty", po::value<int>(), "The difficulty of the specified campaign (1 to max). If none specified, the campaign difficulty selection widget will appear.")
 		("campaign-scenario", po::value<std::string>(),"The id of the scenario from the specified campaign. The default is the first scenario.")
 		("campaign-skip-story", "Skip [story] tags of the specified campaign.")
+		("campaign-driver", po::value<std::string>(), "run a campaign headlessly and write a driver report to <arg>.")
 		;
 
 	po::options_description display_opts("Display options");
@@ -336,6 +338,10 @@ commandline_options::commandline_options(const std::vector<std::string>& args)
 		campaign_difficulty = vm["campaign-difficulty"].as<int>();
 	if(vm.count("campaign-scenario"))
 		campaign_scenario = vm["campaign-scenario"].as<std::string>();
+	if(vm.count("campaign-driver")) {
+		campaign_driver_report = vm["campaign-driver"].as<std::string>();
+		if(!campaign || campaign->empty()) throw po::validation_error(po::validation_error::invalid_option_value, "campaign-driver", *campaign_driver_report);
+	}
 	if(vm.count("campaign-skip-story"))
 		campaign_skip_story = true;
 	if(vm.count("clock"))

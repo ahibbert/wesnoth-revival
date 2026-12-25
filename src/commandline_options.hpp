@@ -208,6 +208,8 @@ public:
 	std::vector<std::string> unit_test;
 	/** True if --unit is used and --showgui is not present. */
 	bool headless_unit_test;
+	/** Optional machine-readable receipt path for a headless campaign-driver run. */
+	std::optional<std::string> campaign_driver_report;
 	/** True if --noreplaycheck was given on the command line. Dependent on --unit. */
 	bool noreplaycheck;
 	/** True if --mp-test was given on the command line. */
