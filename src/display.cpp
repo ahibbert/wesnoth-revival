@@ -20,6 +20,8 @@
 
 #include "display.hpp"
 #include "revival_replay_layout.hpp"
+#include "revival_device_layout.hpp"
+#include "revival_ios.hpp"
 
 #include "arrow.hpp"
 #include "color.hpp"
@@ -118,11 +120,10 @@ static int get_zoom_levels_index(unsigned int zoom_level)
 	return std::distance(zoom_levels.begin(), iter);
 }
 
-// Revival (iOS): phone-sized screens need bigger hexes than the desktop
-// defaults give them. A phone is identified by the short side of the
-// physical drawable: every current iPhone is <= 1320 px there, while the
-// smallest iPad is 1488 px, so 1400 separates the two families cleanly.
-// Tablets and desktops keep upstream zoom behaviour exactly.
+// Revival (iOS): apply phone zoom/layout rules only on an iPhone with a
+// short drawable side at or below 1400 px. UIKit's device idiom is the
+// family boundary: iPads never become phones when Split View or Stage
+// Manager makes their current window narrow.
 static bool phone_sized_screen()
 {
 	if(!video::has_window()) {
@@ -130,7 +131,7 @@ static bool phone_sized_screen()
 	}
 	const point out = video::output_size();
 	const int short_side = std::min(out.x, out.y);
-	return short_side > 0 && short_side <= 1400;
+	return revival_device_layout::is_phone_layout(revival_ios::is_tablet_device(), short_side);
 }
 
 // Adds the phone-only zoom levels (a mid step at 176 and a new maximum at
@@ -158,7 +159,10 @@ static std::string revival_effective_theme_id(const std::string& requested)
 {
 #if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 	if(requested == "Default" && video::has_window()) {
-		return phone_sized_screen() ? "DefaultPhone" : "DefaultTablet";
+		const bool phone = phone_sized_screen();
+		PLAIN_LOG << "revival: device theme route " << (phone ? "DefaultPhone" : "Default")
+			<< " (iPad=" << (revival_ios::is_tablet_device() ? "yes" : "no") << ')';
+		return phone ? "DefaultPhone" : "Default";
 	}
 #endif
 	return requested;

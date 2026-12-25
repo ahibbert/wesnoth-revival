@@ -60,6 +60,10 @@ void icloud_start_download(const std::string& path);
  *  behind the revival_combat_haptics preference (default off). */
 void trigger_impact_haptic();
 
+/** True when UIKit reports an iPad idiom, independent of the current
+ *  window width or orientation. False off iOS. */
+bool is_tablet_device();
+
 /** Left safe-area inset, in points, of the given UIKit window (pass
  *  the SDL_SysWMinfo uikit window pointer). Zero when the window is
  *  null, the inset cannot be read, or off iOS. In landscape on a

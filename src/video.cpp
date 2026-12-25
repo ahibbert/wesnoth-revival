@@ -686,10 +686,15 @@ void render_screen()
 		} else if(!geo_rebuilt && SDL_GetTicks64() - period_start >= 300) {
 			render_texture_.reset();
 			update_framebuffer();
+			// update_framebuffer creates a blank target texture. Unlike the
+			// normal update_buffers path, this forced recovery did not mark
+			// the game canvas dirty, so only later taps repainted their own
+			// rectangles. Rebuild the complete frame after replacing it.
+			draw_manager::invalidate_all();
 			geo_rebuilt = true;
 			std::ostringstream line;
 			line << "forced framebuffer rebuild window=" << window_size << " output=" << output_size
-				<< " display=" << display_mode.w << 'x' << display_mode.h;
+				<< " display=" << display_mode.w << 'x' << display_mode.h << " full-canvas-invalidated";
 			revival_diag(line.str());
 		} else if(geo_rebuilt) {
 			geo_verified = true;

@@ -57,6 +57,15 @@ void install_suspend_watch() {
 void uninstall_suspend_watch() {
 	if(suspend_watch_registered.exchange(false)) SDL_DelEventWatch(suspend_event_watch, nullptr);
 }
+bool is_tablet_device() {
+	Class device_class = objc_getClass("UIDevice");
+	if(!device_class) return false;
+	using ObjectMethod = id (*)(id, SEL);
+	id device = reinterpret_cast<ObjectMethod>(objc_msgSend)(reinterpret_cast<id>(device_class), sel_registerName("currentDevice"));
+	if(!device) return false;
+	using IntegerMethod = long (*)(id, SEL);
+	return reinterpret_cast<IntegerMethod>(objc_msgSend)(device, sel_registerName("userInterfaceIdiom")) == 1;
+}
 double safe_area_left_points(const void* ui_window) {
 	if(!ui_window) return 0.0;
 	struct EdgeInsets { double top, left, bottom, right; };
@@ -213,5 +222,6 @@ void icloud_start_download(const std::string&)
 namespace revival_ios
 {
 void trigger_impact_haptic() {}
+bool is_tablet_device() { return false; }
 }
 #endif
