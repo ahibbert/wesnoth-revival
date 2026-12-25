@@ -215,3 +215,7 @@ Re-read this file and Git history before starting. Use one writer in this tree a
 ## Notes from Claude
 
 Owner rulings (Aydin, 24 Dec): proceed with ALL five parked areas in scope for the revision — sidebar layout, online play, cloud, downloads, and the editor; none are dropped. Where a genuine either/or fork remains inside one of those areas, choose the option that best serves touch-first play, record the choice here, and keep moving rather than stalling for another ruling.
+
+## Next-phase proposal (from the engine-proof run, 25 Dec 2026)
+
+Before expanding campaign features, complete a focused native qualification phase for the iPhone build. First make the host engine build reproducible by supplying its missing Boost and SDL dependencies, then close the Squad-RPG real-engine coverage. After that, install the iCloud-entitled devpass when the iPhone is reachable and verify synthetic save upload/download, recovery and conflict handling; capture a selected-unit phone screen and check touch targets on hardware. The evidence for this sequence is the blocked host configuration (missing Boost), the still-uninstalled iCloud profile after CoreDevice reported the phone unreachable, and the unresolved selected-unit phone layout measurements. Rough size: one medium phase, about 3–5 focused engineering days plus owner device time. Keep these as separate acceptance gates; do not treat a host build or profile generation as device qualification.
