@@ -140,6 +140,13 @@ kv = ent.get("com.apple.developer.ubiquity-kvstore-identifier")
 prefix = prof["TeamIdentifier"][0] + "."
 if kv == prefix + "*":
     ent["com.apple.developer.ubiquity-kvstore-identifier"] = prefix + "com.pebblerocket.wesnothrevival"
+# ASC additionally rejects wildcard service values and the profile's
+# Development environment on an App Store upload. This app uses document
+# saves in its ubiquity container, so emit the production values.
+if ent.get("com.apple.developer.icloud-services") == "*":
+    ent["com.apple.developer.icloud-services"] = ["CloudDocuments"]
+if ent.get("com.apple.developer.icloud-container-environment") == "Development":
+    ent["com.apple.developer.icloud-container-environment"] = "Production"
 with open(work + "/entitlements.plist", "wb") as f:
     plistlib.dump(ent, f)
 print("entitlement keys kept:", sorted(ent.keys()), file=sys.stderr)
