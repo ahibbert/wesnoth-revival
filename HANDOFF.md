@@ -223,3 +223,37 @@ Before expanding campaign features, complete a focused engine and native qualifi
 ## Squad-RPG engine startup diagnosis · 25 December 2026
 
 The host engine was built in `squad-rpg/.stage-c/engine-build` after installing Homebrew dependencies. Part A follow-up sampled two launch contexts: in the SSH context the main thread is waiting in AppKit `NSApplication.run`; in the GUI LaunchAgent context dyld remained in `open`/`mapFileReadOnly` while loading the external-SSD executable. A 300-second font-cache hypothesis was not confirmed: the sampled run was still alive after 1m46s, and `~/.cache/fontconfig` did not exist. `--version`, `--help`, and `--nogui --validate` did not complete; no Squad-RPG scenario coverage ran. Evidence and full verdict table are in `squad-rpg/evidence/engine-proof/REPORT.md`. The campaign now has `Squad_RPG/LICENCE.txt` declaring Aydin's original content GPL-2.0-or-later. The phone theme, owner profile, W1 packaging notices and build 6 remain separate follow-up work.
+
+## Headless engine invocation · 25 December 2026
+
+The host engine startup hang was caused by the macOS `src/macosx/SDLMain.mm` entrypoint unconditionally starting `[NSApp run]` before handing arguments to `wesnoth_main`. In a non-interactive process, AppKit waited indefinitely before Wesnoth could parse even `--version`. The entrypoint now sends terminal and test arguments directly to `wesnoth_main`; interactive launches retain the Cocoa event-loop lifecycle. Host build in ignored `squad-rpg/.stage-c/engine-build/wesnoth` completed, and `--version` plus `--help` exit 0.
+
+Set the repository root, and use a fresh ignored userdata/output directory for each engine invocation. The campaign `_main.cfg` preprocessor run that passed was:
+
+```sh
+ROOT=/Volumes/Mac-Development/MacMini/wesnoth-revival
+BIN="$ROOT/squad-rpg/.stage-c/engine-build/wesnoth"
+USERDATA="$ROOT/squad-rpg/.stage-c/userdata-preprocess-spine2"
+OUT="$ROOT/squad-rpg/.stage-c/preprocessed-spine2"
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy WESNOTH_NO_LOG_FILE=1 \
+  "$BIN" --preprocess "$ROOT/squad-rpg/Squad_RPG/_main.cfg" "$OUT" \
+  --preprocess-defines=CAMPAIGN_SQUAD_RPG --data-dir "$ROOT/src" \
+  --userdata-dir "$USERDATA"
+```
+
+The engine preprocessor completed with exit 0 and expanded the campaign `_main.cfg`, including the scenario definitions in its original campaign configuration. The spine-load test additionally inserted the nine spine scenario includes, in the requested `05→11→12→13→14→15→16→17→18` order, into a disposable copy of the add-on under a fresh userdata. It then ran a temporary `[test]` load sentinel headlessly:
+
+```sh
+ROOT=/Volumes/Mac-Development/MacMini/wesnoth-revival
+BIN="$ROOT/squad-rpg/.stage-c/engine-build/wesnoth"
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
+FONTCONFIG_PATH="$ROOT/src/fonts" FONTCONFIG_FILE="$ROOT/src/fonts/fonts.conf" \
+PANGOCAIRO_BACKEND=fontconfig WESNOTH_NO_LOG_FILE=1 \
+  "$BIN" --unit 91_Spine_Load \
+  --data-dir "$ROOT/src" \
+  --userdata-dir "$ROOT/squad-rpg/.stage-c/userdata-spine-load-pass"
+```
+
+It returned `PASS TEST (0): 91_Spine_Load`. This proves the engine parsed and loaded those nine scenario WML definitions in the disposable test configuration; it does not claim campaign turn play, carryover transitions or scenario completion. The real campaign T1–T32 unit harness was also exercised incidentally: T1–T31 passed, T32 failed under the engine (log: `squad-rpg/evidence/engine-proof/step1-spine-headless.log`). The host-harness T32 result therefore needs a later engine-focused diagnosis; it is outside this bounded startup/spine-load result. A preprocessor-discovered event-macro nesting issue was fixed in Squad-RPG commit `12e110959fb52720a6668d05690e3a3c32b43ab3`.
+
+Exact logs and the temporary-sentinel recipe are recorded under `squad-rpg/evidence/engine-proof/`. No owner saves were used; every engine invocation used a separate throwaway userdata.

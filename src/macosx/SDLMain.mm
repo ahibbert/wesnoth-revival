@@ -20,7 +20,9 @@
 
 #import "SDL.h"
 #import "SDLMain.h"
+#include <algorithm>
 #include <vector>
+#include <string>
 
 #if MAC_OS_X_VERSION_MAX_ALLOWED < 101200
 #define NSEventTypeKeyDown NSKeyDown
@@ -140,6 +142,26 @@ int main (int argc, char **argv)
 		gArgs.push_back(argv[i]);
 	}
 	gArgs.push_back(nullptr);
+
+	/* Command-line maintenance and test modes are non-interactive. Do not
+	 * start AppKit's event loop for them: in a console/headless process that
+	 * loop waits forever before wesnoth_main can parse --version, --help,
+	 * --nogui, --validate, or the WML unit-test switches. Keep the normal
+	 * Cocoa lifecycle for interactive launches. */
+	static const std::vector<std::string> terminal_options = {
+		"--version", "-v", "--simple-version", "--help", "-h", "--nogui",
+		"--validate", "-V", "--validate-schema", "--validate-core",
+		"--validate-addon", "--preprocess", "-p", "--unit", "-u",
+		"--diff", "-D", "--patch", "-P", "--render-image", "--screenshot"
+	};
+	for(int i = 1; i < argc; ++i) {
+		const std::string arg(argv[i]);
+		const auto equal = arg.find('=');
+		const std::string option = arg.substr(0, equal);
+		if(std::find(terminal_options.begin(), terminal_options.end(), option) != terminal_options.end()) {
+			return wesnoth_main(static_cast<int>(gArgs.size()) - 1, gArgs.data());
+		}
+	}
 
 	[WesnothSDLApplication sharedApplication];
 
