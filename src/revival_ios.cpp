@@ -18,11 +18,11 @@
 
 #include "revival_ios.hpp"
 
-#if defined(__IPHONEOS__)
-#define REVIVAL_LEGACY_IPHONEOS 1
-#endif
 #if defined(__APPLE__)
 #include <TargetConditionals.h>
+#endif
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+#define REVIVAL_LEGACY_IPHONEOS 1
 #endif
 #if defined(__APPLE__) && TARGET_OS_IPHONE
 #include <SDL2/SDL.h>
