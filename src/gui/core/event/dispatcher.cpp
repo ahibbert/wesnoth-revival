@@ -16,6 +16,7 @@
 #define GETTEXT_DOMAIN "wesnoth-lib"
 
 #include "gui/core/event/dispatcher_private.hpp"
+#include "revival_trace.hpp"
 
 #include "gui/core/event/message.hpp"
 #include "gui/core/log.hpp"
@@ -97,6 +98,7 @@ bool dispatcher::fire(const ui_event event, widget& target)
 bool dispatcher::fire(const ui_event event, widget& target, const point& coordinate)
 {
 	assert(is_in_category(event, event_category::mouse));
+	if(event == LEFT_BUTTON_DOWN && !target.id().empty()) revival_trace::log("widget activate " + target.id());
 	return fire_event<event_category::mouse>(event, this, &target, coordinate);
 }
 

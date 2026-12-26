@@ -25,6 +25,7 @@
 #include "serialization/string_utils.hpp"
 #include "revival_replay_layout.hpp"
 #include "revival_ios.hpp"
+#include "revival_trace.hpp"
 #include "wml_exception.hpp"
 #include "game_config_view.hpp"
 #include "video.hpp"
@@ -764,9 +765,12 @@ bool theme::set_resolution(const SDL_Rect& screen)
 			last_spec_w = static_cast<int>(cur_spec_width_);
 			last_spec_h = static_cast<int>(cur_spec_height_);
 			last_inset = inset;
-			PLAIN_LOG << "revival: theme " << cur_theme << " resolution " << cur_spec_width_ << "x" << cur_spec_height_
+			std::ostringstream theme_diagnostic;
+			theme_diagnostic << "revival: theme " << cur_theme << " resolution " << cur_spec_width_ << "x" << cur_spec_height_
 				<< " on screen " << screen_dimensions_.w << "x" << screen_dimensions_.h
 				<< ", safe-area left inset " << inset;
+			PLAIN_LOG << theme_diagnostic.str();
+			revival_trace::log(theme_diagnostic.str());
 			auto resolved_rect = [this](const char* id) {
 				try {
 					const rect& r = find_element(id).location(screen_dimensions_);
@@ -777,11 +781,16 @@ bool theme::set_resolution(const SDL_Rect& screen)
 					return std::string("missing");
 				}
 			};
-			PLAIN_LOG << "revival: resolved HUD rects Menu=" << resolved_rect("menu-main")
+			std::ostringstream rect_diagnostic;
+			rect_diagnostic << "revival: resolved HUD rects Menu=" << resolved_rect("menu-main")
 				<< " Actions=" << resolved_rect("actions-menu")
 				<< " minimap=" << resolved_rect("minimap-panel")
 				<< " NextUnit=" << resolved_rect("button-nextunit")
-				<< " EndTurn=" << resolved_rect("button-endturn");
+				<< " EndTurn=" << resolved_rect("button-endturn")
+				<< " top-panel=" << resolved_rect("top-panel")
+				<< " sidebar=" << resolved_rect("sidebar-panel");
+			PLAIN_LOG << rect_diagnostic.str();
+			revival_trace::log(rect_diagnostic.str());
 		}
 	}
 #endif

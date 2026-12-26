@@ -17,6 +17,7 @@
 
 #include "filesystem.hpp"
 #include "revival_ios.hpp"
+#include "revival_trace.hpp"
 
 #include "display.hpp"
 #include "draw_manager.hpp"
@@ -114,6 +115,8 @@ void init(fake type)
 		throw error("Video initialization failed");
 	}
 	revival_ios::install_suspend_watch();
+	revival_ios::install_trace_watch();
+	revival_trace::init();
 
 	switch(type) {
 	case fake::none:

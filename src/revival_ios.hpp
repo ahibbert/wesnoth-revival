@@ -44,6 +44,10 @@ extern std::atomic<unsigned> foreground_count;
  *  SDL_APP_WILLENTERBACKGROUND. No-op off iOS. Call once at startup. */
 void install_suspend_watch();
 void uninstall_suspend_watch();
+/** Register a low-volume SDL UI diagnostic event trace. */
+void install_trace_watch();
+/** Present the current and rotated trace files for sharing; false if unavailable. */
+bool share_diagnostics();
 /** Register an SDL event watch that flags iOS window geometry changes. */
 void install_geometry_watch();
 

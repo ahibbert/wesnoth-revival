@@ -20,6 +20,7 @@
 #include "game_config.hpp"
 #include "log.hpp"
 #include "revival_ios.hpp"
+#include "revival_trace.hpp"
 #include "video.hpp"
 
 #include <algorithm>
@@ -333,6 +334,30 @@ bool open_local_object(const std::string& path)
 	presentation_in_progress = true;
 	show_directory(controller, root, requested);
 	presentation_in_progress = false;
+	return true;
+}
+
+bool share_diagnostics()
+{
+	UIViewController* controller = active_controller();
+	if(!controller || presentation_in_progress) return false;
+	const std::string current_path = filesystem::get_logs_dir() + "/wesnoth-revival-trace.log";
+	const std::string old_path = filesystem::get_logs_dir() + "/wesnoth-revival-trace.old.log";
+	NSMutableArray<NSURL*>* files = [NSMutableArray array];
+	for(const std::string& path : {current_path, old_path}) {
+		NSString* native_path = [NSString stringWithUTF8String:path.c_str()];
+		if([[NSFileManager defaultManager] fileExistsAtPath:native_path]) [files addObject:[NSURL fileURLWithPath:native_path]];
+	}
+	if(files.count == 0) return false;
+	revival_trace::log("Share diagnostics requested");
+	revival_trace::log("TRACE SHARE EXPORT");
+	UIActivityViewController* share = [[UIActivityViewController alloc] initWithActivityItems:files applicationActivities:nil];
+	UIPopoverPresentationController* popover = share.popoverPresentationController;
+	popover.sourceView = controller.view;
+	popover.sourceRect = CGRectMake(CGRectGetMidX(controller.view.bounds), CGRectGetMidY(controller.view.bounds), 1, 1);
+	presentation_in_progress = true;
+	share.completionWithItemsHandler = ^(__unused UIActivityType type, __unused BOOL completed, __unused NSArray* items, __unused NSError* error) { presentation_in_progress = false; };
+	[controller presentViewController:share animated:YES completion:nil];
 	return true;
 }
 

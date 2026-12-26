@@ -16,6 +16,7 @@
 #define GETTEXT_DOMAIN "wesnoth-lib"
 
 #include "gui/dialogs/game_version_dialog.hpp"
+#include "revival_ios.hpp"
 
 #include "build_info.hpp"
 #include "desktop/clipboard.hpp"
@@ -107,6 +108,8 @@ void game_version::pre_show(window& window)
 
 	button& copy_all = find_widget<button>(&window, "copy_all", false);
 	connect_signal_mouse_left_click(copy_all, std::bind(&game_version::report_copy_callback, this));
+	button& share_button = find_widget<button>(&window, "share_diagnostics", false);
+	connect_signal_mouse_left_click(share_button, std::bind(&game_version::share_diagnostics_callback, this));
 
 	//
 	// Game paths tab.
@@ -251,6 +254,13 @@ void game_version::copy_to_clipboard_callback(const std::string& path)
 void game_version::report_copy_callback()
 {
 	desktop::clipboard::copy_to_clipboard(report_, false);
+}
+
+void game_version::share_diagnostics_callback()
+{
+	if(!revival_ios::share_diagnostics()) {
+		find_widget<button>(get_window(), "share_diagnostics", false).set_tooltip(_("Diagnostics sharing is unavailable right now"));
+	}
 }
 
 void game_version::generate_plain_text_report()

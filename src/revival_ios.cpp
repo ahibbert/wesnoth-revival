@@ -27,7 +27,13 @@
 #if defined(__APPLE__) && TARGET_OS_IPHONE
 #include <SDL2/SDL.h>
 #include <CoreFoundation/CoreFoundation.h>
+#include <chrono>
+#include <mutex>
+#include <string>
+#include <unordered_map>
 #include "log.hpp"
+#include "revival_trace.hpp"
+#include "video.hpp"
 #include <objc/message.h>
 #include <objc/runtime.h>
 #endif
@@ -43,10 +49,36 @@ std::atomic<unsigned> foreground_count{0};
 
 namespace revival_ios { namespace {
 std::atomic<bool> suspend_watch_registered{false};
+std::atomic<bool> trace_watch_registered{false};
+std::mutex motion_mutex;
+std::unordered_map<SDL_FingerID, std::chrono::steady_clock::time_point> last_motion;
 int SDLCALL suspend_event_watch(void*, SDL_Event* event)
 {
 	if(event->type == SDL_APP_WILLENTERBACKGROUND) lifecycle.will_background();
 	if(event->type == SDL_APP_WILLENTERFOREGROUND || event->type == SDL_APP_DIDENTERFOREGROUND) lifecycle.foreground();
+	return 1;
+}
+int SDLCALL trace_event_watch(void*, SDL_Event* event)
+{
+	if(event->type == SDL_FINGERDOWN || event->type == SDL_FINGERUP) {
+		revival_trace::log(std::string("touch ") + (event->type == SDL_FINGERDOWN ? "down" : "up") + " finger=" + std::to_string(event->tfinger.fingerId) + " x=" + std::to_string(event->tfinger.x) + " y=" + std::to_string(event->tfinger.y));
+	} else if(event->type == SDL_FINGERMOTION) {
+		const auto now = std::chrono::steady_clock::now();
+		std::lock_guard<std::mutex> lock(motion_mutex);
+		auto& then = last_motion[event->tfinger.fingerId];
+		if(then.time_since_epoch().count() == 0 || now - then >= std::chrono::milliseconds(150)) {
+			then = now;
+			revival_trace::log("touch motion finger=" + std::to_string(event->tfinger.fingerId) + " x=" + std::to_string(event->tfinger.x) + " y=" + std::to_string(event->tfinger.y));
+		}
+	} else if(event->type == SDL_MOUSEBUTTONDOWN || event->type == SDL_MOUSEBUTTONUP) {
+		revival_trace::log(std::string("mouse ") + (event->type == SDL_MOUSEBUTTONDOWN ? "down" : "up") + " button=" + std::to_string(event->button.button) + " x=" + std::to_string(event->button.x) + " y=" + std::to_string(event->button.y) + " clicks=" + std::to_string(event->button.clicks));
+	} else if(event->type == SDL_WINDOWEVENT && (event->window.event == SDL_WINDOWEVENT_RESIZED || event->window.event == SDL_WINDOWEVENT_SIZE_CHANGED)) {
+		revival_trace::log("window resized " + std::to_string(event->window.data1) + "x" + std::to_string(event->window.data2));
+	} else if(event->type == SDL_APP_DIDENTERFOREGROUND) {
+		revival_trace::log("lifecycle foreground");
+	} else if(event->type == SDL_APP_WILLENTERBACKGROUND) {
+		revival_trace::log("lifecycle background");
+	}
 	return 1;
 }
 } }
@@ -58,6 +90,10 @@ void install_suspend_watch() {
 }
 void uninstall_suspend_watch() {
 	if(suspend_watch_registered.exchange(false)) SDL_DelEventWatch(suspend_event_watch, nullptr);
+}
+void install_trace_watch() {
+	bool expected = false;
+	if(trace_watch_registered.compare_exchange_strong(expected, true)) SDL_AddEventWatch(trace_event_watch, nullptr);
 }
 bool is_tablet_device() {
 	Class device_class = objc_getClass("UIDevice");
@@ -79,6 +115,8 @@ double safe_area_left_points(const void* ui_window) {
 namespace revival_ios {
 void install_suspend_watch() {}
 void uninstall_suspend_watch() {}
+void install_trace_watch() {}
+bool share_diagnostics() { return false; }
 double safe_area_left_points(const void*) { return 0.0; }
 }
 #endif

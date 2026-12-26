@@ -21,6 +21,7 @@
 #define GETTEXT_DOMAIN "wesnoth-lib"
 
 #include "gui/widgets/window_private.hpp"
+#include "revival_trace.hpp"
 
 #include "config.hpp"
 #include "cursor.hpp"
@@ -519,6 +520,7 @@ void window::show_non_modal(/*const unsigned auto_close_timeout*/)
 
 int window::show(const unsigned auto_close_timeout)
 {
+	revival_trace::log("dialog open " + id());
 	// Unhide in any case.
 	hidden_ = false;
 
@@ -615,6 +617,7 @@ int window::show(const unsigned auto_close_timeout)
 
 	// The window may be kept around to be re-shown later. Hide it for now.
 	hide();
+	revival_trace::log("dialog close " + id() + " retval=" + std::to_string(retval_));
 
 	return retval_;
 }

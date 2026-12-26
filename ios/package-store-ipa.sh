@@ -55,7 +55,7 @@ echo "=== PACKAGE STORE IPA START $(date) ==="
 [ -d "$SRC_APP" ] || { echo "ERROR: $SRC_APP missing — run ios/package-app.sh first"; exit 2; }
 [ -f "$PROFILE" ] || { echo "ERROR: $PROFILE missing — run ios/make-appstore-profile.py"; exit 2; }
 
-rm -rf "$STAGE"
+if [ -e "$STAGE" ]; then echo "ERROR: stage already exists; use a fresh unique WESNOTH_STAGE"; exit 2; fi
 mkdir -p "$STAGE" "$OUTDIR"
 cp -R "$SRC_APP" "$STAGE/Wesnoth.app"
 APP=$STAGE/Wesnoth.app
@@ -63,9 +63,11 @@ PLIST=$APP/Info.plist
 
 # Refresh the notices in the private store staging copy from this source
 # tree's installed iOS vcpkg triplet before signing/archiving.
-python3 "$IOS_DIR/package-notices.py" \
-  "$W/src/../vcpkg-installed-ios/arm64-ios-revival" \
-  "$APP/ThirdPartyNotices" --replace
+if [ ! -d "$APP/ThirdPartyNotices" ]; then
+  python3 "$IOS_DIR/package-notices.py" \
+    "$W/src/../vcpkg-installed-ios/arm64-ios-revival" \
+    "$APP/ThirdPartyNotices"
+fi
 
 # --- Info.plist: validator keys (idempotent; they also live in the
 # source plist now, this guards against a stale dist/ bundle) ---
@@ -191,7 +193,7 @@ mkdir -p "$STAGE/ipa/Payload"
 # link and stores real contents, and the internal disk is too small
 # for two staged copies of a ~540 MB bundle.
 ln -s "$APP" "$STAGE/ipa/Payload/Wesnoth.app"
-rm -f "$IPA"
+if [ -e "$IPA" ]; then echo "ERROR: IPA already exists; use a fresh unique WESNOTH_OUTDIR"; exit 2; fi
 cd "$STAGE/ipa" && /usr/bin/zip -r -q "$IPA" Payload
 echo "ZIP_EXIT=$?"
 ls -la "$IPA"

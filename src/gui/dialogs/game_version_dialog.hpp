@@ -94,6 +94,7 @@ private:
 	 * Callback function for the dialog-wide copy-to-clipboard button.
 	 */
 	void report_copy_callback();
+	void share_diagnostics_callback();
 
 	/**
 	 * Callback function for copy-to-clipboard action buttons.

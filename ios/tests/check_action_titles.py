@@ -58,7 +58,7 @@ struct button {
     TYPE type_=TYPE_PRESS;
     STATE state_=NORMAL;
     SDL_Rect loc{}, textRect_{};
-    bool enabled_=true, tablet_minimap_=false;
+    bool enabled_=true, tablet_minimap_=false, phone_minimal_icon_only_=false;
     int checkbox_horizontal_padding_=6, font_size_=14;
     texture image_,activeImage_,pressedImage_,pressedActiveImage_,touchedImage_,pressedDisabledImage_,disabledImage_;
     texture overlayImage_{false},overlayDisabledImage_,overlayPressedImage_,overlayActiveImage_,overlayPressedDisabledImage_;
