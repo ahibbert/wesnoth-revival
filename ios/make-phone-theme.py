@@ -345,6 +345,10 @@ for field, x, y, width, height, size in (
     if size is not None:
         attrs["font_size"] = str(size)
     compact_change(field, f"=+{x},{y},+{width},+{height}", **attrs)
+compact += """        [remove]
+            id=actions-menu
+        [/remove]
+"""
 compact += "    [/partialresolution]\n"
 # At width 800 the 242-pixel sidebar and a 150-pixel left inset
 # leave 408 pixels. Stack the menus in the first 100 and use the
@@ -364,7 +368,6 @@ compact_change("top-panel", "0,0,+558,+112",
 compact_change("map-area", "=,+0,+558,540")
 compact_change("sidebar-panel", "+0,0,800,540")
 compact_change("menu-main", "0,1,+100,+54", ref="top-panel")
-compact_change("actions-menu", "0,57,+100,+54", ref="top-panel")
 for name, icon, value, _, iw, _, vw, _ in rows:
     if name == "battery":
         continue
@@ -382,7 +385,6 @@ compact_change("top-panel", "0,0,+800,+78",
 compact_change("map-area", "=,+0,+800,540")
 compact_change("main-map", "=,=,=,=")
 compact_change("menu-main", "0,1,+98,+54", ref="top-panel")
-compact_change("actions-menu", "100,1,+98,+54", ref="top-panel")
 
 # One-line glance values in the upper row and economy values in the lower.
 for name, icon, value, x, iw, vx, vw, y in rows:

@@ -213,6 +213,7 @@ def check_shell_layout(result, screen):
     width, height = screen
     assert "sidebar-panel" not in active, "phone must not reserve/draw the desktop sidebar"
     assert "mini-map" not in active and "minimap-panel" not in active, "minimap is deferred to an on-demand surface"
+    assert "actions-menu" not in active, "phone must not expose the global Actions dropdown"
     for hidden in (
         "status-position", "terrain-description", "unit-image",
         "unit-description", "unit-hp", "unit-xp", "unit-moves", "unit-weapons",
@@ -225,11 +226,13 @@ def check_shell_layout(result, screen):
     assert map_rect == (0, 78, width, height - 78), (screen, map_rect)
 
     controls = {}
-    for name in ("menu-main", "actions-menu", "button-nextunit", "button-endturn"):
+    for name in ("menu-main", "button-nextunit", "button-endturn"):
         x, y, w, h = active[name]["device"]
         assert w >= 44 and h >= 44, (name, active[name]["device"])
         assert 0 <= x and x + w <= width and 0 <= y and y + h <= height, (name, active[name]["device"])
         controls[name] = (x, y, w, h)
+    assert controls["menu-main"][0:2] == (0, 1)
+    assert controls["menu-main"][2] >= 98 and controls["menu-main"][3] >= 54
     assert not overlap(controls["button-nextunit"], controls["button-endturn"])
     assert width - (controls["button-endturn"][0] + controls["button-endturn"][2]) >= 8
     for name in ("turn", "gold", "villages", "num-units", "status-upkeep", "status-income", "image-tod", "tod-stats"):
@@ -250,7 +253,16 @@ def main():
     for screen in ((390, 844), (402, 874), (800, 540), (800, 600), (874, 402), (844, 390), (956, 440)):
         result = resolve(engine, args.candidate, screen)
         check_shell_layout(result, screen)
-        row = {"screen": screen, "resolution": result["resolution"], "check": "PASS full-width map, no sidebar, inset turn controls and compact status"}
+        active = {obj["id"]: obj for obj in result["objects"]
+                  if obj["id"] and obj["tag"] not in ("change", "remove")}
+        row = {
+            "screen": screen,
+            "resolution": result["resolution"],
+            "actions_dropdown": "absent",
+            "time_of_day": active["image-tod"]["device"],
+            "time_of_day_percent": active["tod-stats"]["device"],
+            "check": "PASS full-width map, menu-only top strip, TOD in strip, turn controls",
+        }
         rows.append(row)
         print(screen, result["resolution"], row["check"])
     original = (args.candidate / "data/themes/default_phone.cfg").read_bytes()
