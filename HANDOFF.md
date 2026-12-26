@@ -530,3 +530,15 @@ Sidebar internal rects at 1434x660, in (x,y,w,h): terrain-description (1212,34,2
 Verification passed: `ios/tests/phone_layout_test.py --emulator ../round10-theme_emu.py`, `ios/tests/check_tablet_hud.py --theme-only`, `ios/tests/check_ios_menu.py --tree .` (19 iOS and 7 desktop checks), `git diff --check`, and iOS Ninja target `wesnoth`. Desktop and tablet theme hashes remain exactly `cd076e46f77a9acd7a684a73c5f25cc2df0929ab812be9b3120f7cb5c3af3a7e` and `1968ee5172f2a78d24b97e1b426e9d635ac046755bdcdb9483b29f825ccb9c8e`. Evidence: `logs/ios-review-20261227/phone-loop-round2/phone-layout.log`, `layout.json`, `tablet-hud.log`, `ios-menu.log`, `compile.log`, and `theme-sha256.txt`.
 
 This is host-resolved geometry and test evidence, not a rendered-capture or on-device appearance claim. No package or upload was made; build 21 remains the coordinator's next step.
+
+## Aydin sharpened requirements — build-20 phone play · 27 December 2026 (06:41 AEDT, with screenshot)
+
+Verbatim, recorded at his direction as acceptance criteria sharpening Round-0 defects 1 and 2:
+
+> "Ok so top bar info is looking good but outside the bar is dark, is it possible to have the map extend into the black spaces?"
+
+> "For some reason menu button is still there and settings icon is in a very weird spot?"
+
+Interpretation recorded: (1) the map must extend FULL-BLEED into the areas beside and behind the top bar — the bar is a floating content-width element over the map, no full-width black strip remains. (2) The blue Menu plate and the word "Menu" go entirely — ONLY the gear icon on its own, anchored top-left clear of the cutout (a proper corner anchor, not mid-edge); in build 20 the gear was a small badge on the plate corner and the two read as competing elements.
+
+Coordinator mapping (geometry, 1434x660): his screenshot is build 20. Round 1 (eb99cbcdf30) already removed the plate entirely (transparent base, glyph only, native renderer gate) and made the map fill (0,0,1204,660) behind the floating counter panel. Round 2 (75e9be50057) re-anchors the gear: hit target (130,42,88,88) docked under the counter panel left end, glyph 72x72 at (138,50) — the first position clear of the (0,0,118,118) cutout box, attached to the bar cluster rather than floating mid-edge. Both criteria go to the round-2 reviewer explicitly.
