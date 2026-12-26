@@ -153,8 +153,11 @@ static void apply_phone_zoom_levels()
 	LOG_DP << "phone-sized display detected: zoom levels extended, maximum zoom is now " << MaxZoom;
 }
 
-// Select the phone or tablet gameplay theme by UIKit idiom. Headless
-// sessions, the editor, cutscenes and explicit alternatives keep their
+// Select the phone gameplay theme by UIKit idiom. Every other iOS
+// device keeps the requested theme: DefaultTablet is retired at
+// Aydin's direction (26 Dec 2026), so iPads load the standard Default
+// theme again, exactly as in builds 11 and earlier. Headless sessions,
+// the editor, cutscenes and explicit alternatives keep their
 // requested theme.
 static std::string revival_effective_theme_id(const std::string& requested)
 {
@@ -162,8 +165,8 @@ static std::string revival_effective_theme_id(const std::string& requested)
 	if(requested == "Default" && video::has_window()) {
 		const bool tablet = revival_ios::is_tablet_device();
 		const bool phone = !tablet && phone_sized_screen();
-		const std::string id = phone ? "DefaultPhone" : (tablet ? "DefaultTablet" : "Default");
-		const std::string file = phone ? "default_phone.cfg" : (tablet ? "default_tablet.cfg" : "default.cfg");
+		const std::string id = phone ? "DefaultPhone" : "Default";
+		const std::string file = phone ? "default_phone.cfg" : "default.cfg";
 		const std::string path = filesystem::get_binary_file_location("data", "themes/" + file);
 		PLAIN_LOG << "revival: runtime theme id=" << id << " data_path=" << path
 			<< " (iPad=" << (tablet ? "yes" : "no") << ')';
