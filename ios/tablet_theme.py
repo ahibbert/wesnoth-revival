@@ -43,27 +43,30 @@ def render(text, initial, rows, positions):
 
     change("screen", "0,0,1024,720")
     change("top-panel", "=,=,+748,+78")
-    change("menu-main", "=,=,=+100,=+60", ref="top-panel")
-    change("actions-menu", "=+100,=,=+200,=+60", ref="top-panel")
+    # Rect width/height expressions are extents, not absolute far edges.
+    # `=+100` means the full reference width plus 100; use literal extents
+    # for these two fixed-width toolbar buttons.
+    change("menu-main", "=,=,+100,+60", ref="top-panel")
+    change("actions-menu", "+100,=,+100,+60", ref="top-panel")
     change("map-area", "=,+0,+748,720")
     change("sidebar-panel", "+0,0,1024,720", image='"themes/classic/sidebar.png~SCALE(276,1024)"')
     # Keep the minimap next to the turn controls, with the whole cluster
     # ending on the screen's right and bottom edges.
-    change("minimap-panel", "-422,-154,-268,+0", ref="sidebar-panel",
+    change("minimap-panel", "-422,-154,+154,+154", ref="sidebar-panel",
            xanchor="right", yanchor="bottom",
            image='"themes/classic/minimap.png~SCALE(154,154)"')
     change("mini-map", "=+2,=+2,+150,+150")
     for i in range(6):
         change(f"minimap-button-{i+1}", f"=+{168 + (i%2)*52},{6 + (i//2)*52},+48,+48",
                ref="sidebar-panel")
-    change("button-endturn", "-260,-60,+0,+0", xanchor="right", yanchor="bottom")
+    change("button-endturn", "-198,-62,+192,+62", xanchor="right", yanchor="bottom")
     next_unit = '''        [action]
             id=button-nextunit
             image=large-button
             title= _ "Next Unit"
             items=cycle
             ref=sidebar-panel
-            rect="-260,-126,+0,-66"
+            rect="-198,-130,+192,+62"
             xanchor=right
             yanchor=bottom
         [/action]
@@ -87,6 +90,27 @@ def render(text, initial, rows, positions):
         if icon:
             change(icon, f"=+{x},=+30,=+{x + icon_width},=+47", ref="top-panel")
         change(value, f"=+{value_x},=+22,=+{value_x + value_width},=+56", ref="top-panel")
+
+    # The generated status-box backgrounds came from the phone theme's two
+    # resource rows. Keep the same boxes and widths on iPad, but put every
+    # segment behind the single status baseline above. Their old y=0/y=38
+    # coordinates left an empty upper strip and a second ragged green row.
+    box_rows = (
+        ("turn", 202, 58), ("gold", 268, 58), ("villages", 334, 64),
+        ("units", 406, 54), ("upkeep", 468, 64), ("income", 540, 60),
+        ("timeout", 608, 64), ("battery", 680, 60),
+    )
+    for name, x, width in box_rows:
+        old = re.compile(
+            r"(?m)^(\s*\{STATUS_BOX_BORDERLESS )\d+ \d+ [^\n]* "
+            + re.escape(name) + r" top-panel fixed fixed\}$"
+        )
+        text, count = old.subn(
+            lambda match: f"{match[1]}{x} 20 +{width} +30 {name} top-panel fixed fixed}}",
+            text,
+        )
+        if count != 1:
+            raise ValueError(f"expected one generated status background for {name}, found {count}")
     change("observers", "=+248,168,+20,+20", ref="sidebar-panel")
     change("image-tod", "=+8,226,+114,+30", ref="sidebar-panel")
 

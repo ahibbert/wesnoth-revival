@@ -92,10 +92,57 @@ def check_generator(root):
     print("PASS phone and tablet regeneration")
 
 
+def check_large_tablet_geometry(root):
+    text = (root / "data/themes/default_tablet.cfg").read_text(encoding="utf-8")
+    expected = {
+        "menu-main": "=,=,+100,+60",
+        "actions-menu": "+100,=,+100,+60",
+        "minimap-panel": "-422,-154,+154,+154",
+        "button-nextunit": "-198,-130,+192,+62",
+        "button-endturn": "-198,-62,+192,+62",
+    }
+    for name, rect in expected.items():
+        block = re.search(r"(?ms)^\s*id=" + re.escape(name) + r"\s*$.*?^\s*rect=\"([^\"]+)\"", text)
+        assert block and block[1] == rect, (name, None if not block else block[1])
+
+    status_rows = re.findall(
+        r"(?m)^\s*\{STATUS_BOX_BORDERLESS (\d+) (\d+) \+(\d+) \+(\d+) "
+        r"(turn|gold|villages|units|upkeep|income|timeout|battery) top-panel fixed fixed\}$",
+        text,
+    )
+    assert len(status_rows) == 8, status_rows
+    assert {int(row[1]) for row in status_rows} == {20}, status_rows
+    assert {int(row[3]) for row in status_rows} == {30}, status_rows
+    print("PASS tablet status backgrounds y=20: " + " ".join(
+        f"{name}@{x}..{int(x) + int(width)}"
+        for x, _y, width, _height, name in status_rows))
+
+    for width, height in ((1373, 954), (1640, 2360)):
+        boxes = {
+            "Menu": (0, 0, 100, 60),
+            "Actions": (100, 0, 100, 60),
+            "minimap": (width - 422, height - 154, 154, 154),
+            "NextUnit": (width - 198, height - 130, 192, 62),
+            "EndTurn": (width - 198, height - 62, 192, 62),
+        }
+        for name, (x, y, w, h) in boxes.items():
+            assert x >= 0 and y >= 0 and w > 0 and h > 0 and x + w <= width and y + h <= height, (width, height, name, (x, y, w, h))
+        assert boxes["Menu"][0] + boxes["Menu"][2] == boxes["Actions"][0]
+        assert boxes["NextUnit"][0] == boxes["EndTurn"][0]
+        assert boxes["NextUnit"][1] + boxes["NextUnit"][3] + 6 == boxes["EndTurn"][1]
+        print(f"PASS tablet rects {width}x{height}: " + " ".join(
+            f"{name}={','.join(map(str, rect))}" for name, rect in boxes.items()))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("captures", type=Path, nargs="+")
+    parser.add_argument("captures", type=Path, nargs="*")
+    parser.add_argument("--theme-only", action="store_true")
     args = parser.parse_args()
     for capture in args.captures:
         check_capture(capture)
-    check_generator(Path(__file__).resolve().parents[2])
+    root = Path(__file__).resolve().parents[2]
+    check_generator(root)
+    check_large_tablet_geometry(root)
+    if not args.captures and not args.theme_only:
+        parser.error("provide capture logs or --theme-only")
