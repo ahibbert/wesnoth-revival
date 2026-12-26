@@ -264,7 +264,7 @@ def check_device_layout(result, screen):
     assert "status-position" not in active, "phone hex coordinates are removed"
     assert active["top-panel"] == (130, 0, 546, 34), active["top-panel"]
     assert active["map-area"] == active["main-map"] == (0, 0, 1204, 660)
-    assert active["replay-panel"] == (0, 34, 1060, 41), active["replay-panel"]
+    assert active["replay-panel"] == (0, 138, 1060, 41), active["replay-panel"]
     assert active["sidebar-panel"] == (1204, 0, 230, 660), active["sidebar-panel"]
     assert active["sidebar-panel"][0] > 1192, "sidebar must be narrower than build 17/18"
 
@@ -310,6 +310,9 @@ def check_device_layout(result, screen):
                active["minimap-panel"][1] + active["minimap-panel"][3] - (active["mini-map"][1] + active["mini-map"][3])) >= 5
     assert not overlap(active["minimap-panel"], active["top-panel"])
     assert not overlap(active["minimap-panel"], active["menu-main"])
+    assert not overlap(active["replay-panel"], active["menu-main"]), "replay panel clears the gear target"
+    assert not overlap(active["replay-panel"], cutout), "replay panel clears camera cutout box"
+    assert not overlap(active["replay-panel"], active["minimap-panel"]), "replay panel clears minimap frame"
     assert active["replay-panel"][0] + active["replay-panel"][2] <= active["minimap-panel"][0] - 10
     sidebar_items = ("terrain-description", "image-tod", "tod-stats", "status-terrain", "unit-image",
                      "label-hp", "unit-hp", "label-xp", "unit-xp", "unit-status", "unit-vision",
@@ -323,6 +326,10 @@ def check_device_layout(result, screen):
         for other in sidebar_items[index+1:]:
             assert not overlap(active[name], active[other]), (name, active[name], other, active[other])
     assert not overlap(active["button-nextunit"], active["button-endturn"])
+    assert active["button-nextunit"] == (1212, 524, 104, 88), active["button-nextunit"]
+    assert active["button-endturn"] == (1324, 524, 104, 88), active["button-endturn"]
+    assert all(active[name][2] >= 88 and active[name][3] >= 88
+               for name in ("button-nextunit", "button-endturn")), "phone controls meet the 44pt minimum target"
     display = (Path(__file__).resolve().parents[2] / "src/display.cpp").read_text(encoding="utf-8")
     assert 'panel.get_id().rfind("unit-box-", 0)' in display and 'reports_.find("unit-image")' in display
     assert 'label.get_id() == "label-hp"' in display and 'theme_.is_phone_minimal_hud()' in display
@@ -359,7 +366,7 @@ def main():
                                                    "unit-defense", "unit-description", "unit-side", "unit-type", "unit-level",
                                                    "unit-alignment", "unit-race", "unit-traits", "unit-abilities", "unit-weapons",
                                                    "button-nextunit", "button-endturn")},
-                 "check": "PASS phone loop round 2 HUD geometry"})
+                 "check": "PASS phone loop round 3 HUD geometry"})
     print("sidebar content rects at 1434x660:")
     for name, rect in rows[0]["sidebar_contents"].items():
         print(f"  {name}: {rect}")

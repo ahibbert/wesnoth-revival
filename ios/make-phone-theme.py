@@ -298,7 +298,7 @@ compact_change("sidebar-panel", "=+794,0,+230,540", ref="screen",
 compact_change("map-area", "0,0,+794,540",
                xanchor="left", yanchor="top")
 # Keep the replay strip 10px clear of the floating minimap frame.
-compact_change("replay-panel", "0,34,+1060,+41", ref="screen",
+compact_change("replay-panel", "0,138,+1060,+41", ref="screen",
                xanchor="fixed", yanchor="fixed")
 compact_change("minimap-panel", "-134,=+44,+124,+124",
                ref="map-area", xanchor="right", yanchor="fixed",
@@ -320,8 +320,10 @@ compact_change("terrain-description", "=+8,34,+214,+30", ref="sidebar-panel")
 compact_change("image-tod", "=+8,64,+96,+30", ref="sidebar-panel")
 compact_change("tod-stats", "=+107,64,+54,+30", ref="sidebar-panel", font_size="16")
 compact_change("status-terrain", "=+163,64,+67,+30", ref="sidebar-panel", font_size="16")
-compact_change("button-nextunit", "-118,-136,+112,+62")
-compact_change("button-endturn", "-118,-68,+112,+62", image="large-button")
+compact_change("button-nextunit", "1212,524,+104,+88", ref="screen",
+               xanchor="fixed", yanchor="fixed")
+compact_change("button-endturn", "1324,524,+104,+88", ref="screen",
+               xanchor="fixed", yanchor="fixed", image="large-button")
 # Keep HP and XP beside the portrait. Put movement and defence on a
 # shared line below it. A 16px label needs a 30px line at 150% scale.
 # Every row uses a direct reference so translated text and optional
