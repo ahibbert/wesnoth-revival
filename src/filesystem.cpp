@@ -1837,18 +1837,21 @@ std::string get_addon_id_from_path(const std::string& location)
 }
 
 
-void revival_icloud_sync_saves()
+void revival_icloud_sync_saves(const char* trigger)
 {
 #ifdef WESNOTH_BOOST_OS_IOS
 	try {
+		const bfs::path local_dir = get_dir(get_user_data_dir() + "/saves");
 		const std::string cloud_root = revival_ios::icloud_documents_dir();
 		if(cloud_root.empty()) {
-			PLAIN_LOG << "revival: iCloud container unavailable; saves stay local";
+			PLAIN_LOG << "revival: save sync trigger=" << trigger << " local_saves=" << local_dir.string()
+				<< " cloud_saves=unavailable; saves stay local";
 			return;
 		}
 
-		const bfs::path local_dir = get_dir(get_user_data_dir() + "/saves");
 		const bfs::path cloud_dir = bfs::path(cloud_root) / "saves";
+		PLAIN_LOG << "revival: save sync trigger=" << trigger << " local_saves=" << local_dir.string()
+			<< " cloud_saves=" << cloud_dir.string();
 		{
 			boost::system::error_code ec;
 			bfs::create_directories(cloud_dir, ec);

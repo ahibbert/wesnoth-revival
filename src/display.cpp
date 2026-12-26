@@ -153,16 +153,21 @@ static void apply_phone_zoom_levels()
 	LOG_DP << "phone-sized display detected: zoom levels extended, maximum zoom is now " << MaxZoom;
 }
 
-// Only substitute the stock gameplay theme. Headless sessions, the
-// editor, cutscenes and explicit alternatives keep their requested theme.
+// Select the phone or tablet gameplay theme by UIKit idiom. Headless
+// sessions, the editor, cutscenes and explicit alternatives keep their
+// requested theme.
 static std::string revival_effective_theme_id(const std::string& requested)
 {
 #if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 	if(requested == "Default" && video::has_window()) {
-		const bool phone = phone_sized_screen();
-		PLAIN_LOG << "revival: device theme route " << (phone ? "DefaultPhone" : "Default")
-			<< " (iPad=" << (revival_ios::is_tablet_device() ? "yes" : "no") << ')';
-		return phone ? "DefaultPhone" : "Default";
+		const bool tablet = revival_ios::is_tablet_device();
+		const bool phone = !tablet && phone_sized_screen();
+		const std::string id = phone ? "DefaultPhone" : (tablet ? "DefaultTablet" : "Default");
+		const std::string file = phone ? "default_phone.cfg" : (tablet ? "default_tablet.cfg" : "default.cfg");
+		const std::string path = filesystem::get_binary_file_location("data", "themes/" + file);
+		PLAIN_LOG << "revival: runtime theme id=" << id << " data_path=" << path
+			<< " (iPad=" << (tablet ? "yes" : "no") << ')';
+		return id;
 	}
 #endif
 	return requested;

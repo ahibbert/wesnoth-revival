@@ -218,7 +218,7 @@ std::vector<save_info> save_index_class::get_saves_list(const std::string* filte
 {
 	// Retry the copy-only iCloud merge on every Load Game list refresh. This
 	// allows a later account/container reconnect to become visible in-process.
-	filesystem::revival_icloud_sync_saves();
+	filesystem::revival_icloud_sync_saves("load_game_list");
 	create_save_info creator(shared_from_this());
 
 	std::vector<std::string> filenames;

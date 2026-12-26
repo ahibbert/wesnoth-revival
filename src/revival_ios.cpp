@@ -151,12 +151,14 @@ std::string icloud_documents_dir()
 {
 	id fm = file_manager();
 	if(!fm) {
+		PLAIN_LOG << "revival: iCloud path resolve failed: NSFileManager unavailable";
 		return "";
 	}
 
 	// No iCloud account / no ubiquity identity: behave as local-only.
 	id token = reinterpret_cast<IdSel>(objc_msgSend)(fm, sel_registerName("ubiquityIdentityToken"));
 	if(!token) {
+		PLAIN_LOG << "revival: iCloud path resolve: ubiquity identity unavailable";
 		return "";
 	}
 
@@ -167,6 +169,7 @@ std::string icloud_documents_dir()
 
 	id url = reinterpret_cast<IdSelId>(objc_msgSend)(fm, sel_registerName("URLForUbiquityContainerIdentifier:"), container_id);
 	if(!url) {
+		PLAIN_LOG << "revival: iCloud path resolve failed for explicit container iCloud.com.pebblerocket.wesnothrevival";
 		return "";
 	}
 
@@ -175,7 +178,9 @@ std::string icloud_documents_dir()
 		return "";
 	}
 
-	return ns_to_std_string(reinterpret_cast<IdSel>(objc_msgSend)(docs, sel_registerName("path")));
+	const std::string path = ns_to_std_string(reinterpret_cast<IdSel>(objc_msgSend)(docs, sel_registerName("path")));
+	PLAIN_LOG << "revival: iCloud container=iCloud.com.pebblerocket.wesnothrevival Documents=" << path;
+	return path;
 }
 
 void icloud_start_download(const std::string& path)
@@ -193,7 +198,9 @@ void icloud_start_download(const std::string& path)
 
 	using StartDownload = bool (*)(id, SEL, id, void**);
 	void* error = nullptr;
-	reinterpret_cast<StartDownload>(objc_msgSend)(fm, sel_registerName("startDownloadingUbiquitousItemAtURL:error:"), url, &error);
+	const bool started = reinterpret_cast<StartDownload>(objc_msgSend)(fm, sel_registerName("startDownloadingUbiquitousItemAtURL:error:"), url, &error);
+	PLAIN_LOG << "revival: iCloud start download path=" << path << " started=" << (started ? "yes" : "no")
+		<< " error=" << (error ? "present" : "none");
 }
 
 void icloud_discover_and_download_saves(const std::string& directory)
@@ -204,14 +211,19 @@ void icloud_discover_and_download_saves(const std::string& directory)
 	Class predicate_class = objc_getClass("NSPredicate");
 	if(!query_class || !nsurl_class || !array_class || !predicate_class || directory.empty()) return;
 
-	id scope = reinterpret_cast<IdSelId>(objc_msgSend)(reinterpret_cast<id>(nsurl_class),
-		sel_registerName("fileURLWithPath:"), ns_string(directory.c_str()));
+	// NSMetadataQuery accepts the named ubiquitous-documents scope, not a
+	// file URL. Restrict the returned metadata items to Documents/saves below.
+	id scope = ns_string("NSMetadataQueryUbiquitousDocumentsScope");
 	id scopes = reinterpret_cast<IdSelId>(objc_msgSend)(reinterpret_cast<id>(array_class),
 		sel_registerName("arrayWithObject:"), scope);
 	using IdSelBool = id (*)(id, SEL, bool);
 	id predicate = reinterpret_cast<IdSelBool>(objc_msgSend)(reinterpret_cast<id>(predicate_class),
 		sel_registerName("predicateWithValue:"), true);
-	if(!scope || !scopes || !predicate) return;
+	if(!scope || !scopes || !predicate) {
+		PLAIN_LOG << "revival: iCloud metadata query setup failed scope=" << (scope ? "ok" : "missing")
+			<< " directory=" << directory;
+		return;
+	}
 	id query = reinterpret_cast<IdSel>(objc_msgSend)(reinterpret_cast<id>(query_class), sel_registerName("alloc"));
 	query = reinterpret_cast<IdSel>(objc_msgSend)(query, sel_registerName("init"));
 	if(!query) return;
@@ -220,7 +232,9 @@ void icloud_discover_and_download_saves(const std::string& directory)
 	reinterpret_cast<VoidSelId>(objc_msgSend)(query, sel_registerName("setSearchScopes:"), scopes);
 	reinterpret_cast<VoidSelId>(objc_msgSend)(query, sel_registerName("setPredicate:"), predicate);
 	using BoolSel = bool (*)(id, SEL);
+	PLAIN_LOG << "revival: iCloud metadata query scope=NSMetadataQueryUbiquitousDocumentsScope predicate=TRUE container=iCloud.com.pebblerocket.wesnothrevival saves_dir=" << directory;
 	if(!reinterpret_cast<BoolSel>(objc_msgSend)(query, sel_registerName("startQuery"))) {
+		PLAIN_LOG << "revival: iCloud metadata query startQuery failed";
 		reinterpret_cast<IdSel>(objc_msgSend)(query, sel_registerName("release"));
 		return;
 	}
@@ -238,18 +252,21 @@ void icloud_discover_and_download_saves(const std::string& directory)
 	using IdSelId = id (*)(id, SEL, id);
 	const unsigned long count = reinterpret_cast<CountSel>(objc_msgSend)(query, sel_registerName("resultCount"));
 	unsigned requested = 0;
+	unsigned in_saves = 0;
 	for(unsigned long i = 0; i < count; ++i) {
 		id item = reinterpret_cast<IdSelIndex>(objc_msgSend)(query, sel_registerName("resultAtIndex:"), i);
 		id url = reinterpret_cast<IdSelId>(objc_msgSend)(item, sel_registerName("valueForAttribute:"), ns_string("kMDItemURL"));
 		if(!url) continue;
 		const std::string path = ns_to_std_string(reinterpret_cast<IdSel>(objc_msgSend)(url, sel_registerName("path")));
 		if(path.size() <= directory.size() || path.compare(0, directory.size(), directory) != 0 || path[directory.size()] != '/') continue;
+		++in_saves;
 		icloud_start_download(path);
 		++requested;
 	}
 	reinterpret_cast<IdSel>(objc_msgSend)(query, sel_registerName("stopQuery"));
 	reinterpret_cast<IdSel>(objc_msgSend)(query, sel_registerName("release"));
-	PLAIN_LOG << "revival: iCloud metadata discovered " << count << " save items; requested " << requested << " downloads";
+	PLAIN_LOG << "revival: iCloud metadata result_count=" << count << " saves_count=" << in_saves
+		<< " requested_downloads=" << requested << " directory=" << directory << " error=none";
 }
 
 } // namespace revival_ios

@@ -756,6 +756,21 @@ bool theme::set_resolution(const SDL_Rect& screen)
 			PLAIN_LOG << "revival: theme " << cur_theme << " resolution " << cur_spec_width_ << "x" << cur_spec_height_
 				<< " on screen " << screen_dimensions_.w << "x" << screen_dimensions_.h
 				<< ", safe-area left inset " << inset;
+			auto resolved_rect = [this](const char* id) {
+				try {
+					const rect& r = find_element(id).location(screen_dimensions_);
+					std::ostringstream out;
+					out << r.x << ',' << r.y << ',' << r.w << ',' << r.h;
+					return out.str();
+				} catch(const std::exception&) {
+					return std::string("missing");
+				}
+			};
+			PLAIN_LOG << "revival: resolved HUD rects Menu=" << resolved_rect("menu-main")
+				<< " Actions=" << resolved_rect("actions-menu")
+				<< " minimap=" << resolved_rect("minimap-panel")
+				<< " NextUnit=" << resolved_rect("button-nextunit")
+				<< " EndTurn=" << resolved_rect("button-endturn");
 		}
 	}
 #endif

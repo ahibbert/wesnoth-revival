@@ -393,6 +393,12 @@ static int process_command_args(const commandline_options& cmdline_opts)
 		filesystem::set_user_data_dir(*cmdline_opts.userdata_dir);
 	}
 
+#ifdef WESNOTH_BOOST_OS_IOS
+	// Copy any pre-container local saves into the explicit ubiquity container
+	// early, retaining local copies and preferences on their existing paths.
+	filesystem::revival_icloud_sync_saves("launch");
+#endif
+
 	if(cmdline_opts.userdata_path) {
 		std::cout << filesystem::get_user_data_dir();
 		return 0;

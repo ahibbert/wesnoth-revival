@@ -138,7 +138,7 @@ std::string get_saves_dir();
 
 /** Revival (iOS): safely merge non-conflicting save files with the
  *  app's iCloud ubiquity container when it is available. */
-void revival_icloud_sync_saves();
+void revival_icloud_sync_saves(const char* trigger = "unspecified");
 std::string get_wml_persist_dir();
 std::string get_intl_dir();
 std::string get_screenshot_dir();

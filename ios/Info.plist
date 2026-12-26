@@ -55,6 +55,18 @@
 	<string>17.0</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Wesnoth Revival may use Bluetooth to connect game controllers for playing the game.</string>
+	<key>NSUbiquitousContainers</key>
+	<dict>
+		<key>iCloud.com.pebblerocket.wesnothrevival</key>
+		<dict>
+			<key>NSUbiquitousContainerIsDocumentScopePublic</key>
+			<true/>
+			<key>NSUbiquitousContainerName</key>
+			<string>Wesnoth Revival</string>
+			<key>NSUbiquitousContainerSupportedFolderLevels</key>
+			<string>Any</string>
+		</dict>
+	</dict>
 	<key>NSHumanReadableCopyright</key>
 	<string>The Battle for Wesnoth is free software under the GNU GPL v2+; see data/COPYING.txt. Unofficial port; not affiliated with the Wesnoth project.</string>
 	<key>UIApplicationSceneManifest</key>
