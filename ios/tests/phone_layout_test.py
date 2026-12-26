@@ -263,7 +263,8 @@ def check_device_layout(result, screen):
     assert "report_countdown" not in active and "status-battery" not in active, "clock and battery are removed by the 20:44 amendment"
     assert "status-position" not in active, "phone hex coordinates are removed"
     assert active["top-panel"] == (130, 0, 546, 34), active["top-panel"]
-    assert active["map-area"] == active["main-map"] == (0, 34, 1204, 626)
+    assert active["map-area"] == active["main-map"] == (0, 0, 1204, 660)
+    assert active["replay-panel"] == (0, 34, 1086, 41), active["replay-panel"]
     assert active["sidebar-panel"] == (1204, 0, 230, 660), active["sidebar-panel"]
     assert active["sidebar-panel"][0] > 1192, "sidebar must be narrower than build 17/18"
 
@@ -284,20 +285,29 @@ def check_device_layout(result, screen):
               max(r[0] + r[2] for r in row), max(r[1] + r[3] for r in row))
     assert bounds == (130, 0, 676, 34), bounds
     assert active["top-panel"] == (bounds[0], bounds[1], bounds[2]-bounds[0], bounds[3]-bounds[1]), "bar must exactly wrap the counter row"
-    assert active["menu-main"] == (8, 130, 88, 88), active["menu-main"]
+    assert active["menu-main"] == (8, 118, 88, 88), active["menu-main"]
     theme = (Path(__file__).resolve().parents[2] / "data/themes/default_phone.cfg").read_text(encoding="utf-8")
     menu_cfg = re.search(r"(?ms)\[change\]\s+id=menu-main\s+.*?\[/change\]", theme)
-    assert menu_cfg and "overlay=icons/action/settings" in menu_cfg.group(0), "Menu uses the shipped settings icon over the stock button plate"
+    assert menu_cfg and "overlay=icons/action/settings" in menu_cfg.group(0), "Menu uses the shipped settings icon"
+    assert "image=misc/blank" in menu_cfg.group(0) and re.search(r"(?m)^\s*title=\s*$", menu_cfg.group(0)), "Menu has no plate or text label"
+    button_cpp = (Path(__file__).resolve().parents[2] / "src/widgets/button.cpp").read_text(encoding="utf-8")
+    assert "set_phone_minimal_icon_only(theme_.is_phone_minimal_hud()" in (Path(__file__).resolve().parents[2] / "src/display.cpp").read_text(encoding="utf-8")
+    assert "if(!phone_minimal_icon_only_)" in button_cpp and "constexpr int icon_size = 60;" in button_cpp
+    assert "type_ != TYPE_IMAGE && !phone_minimal_icon_only_" in button_cpp, "icon-only Menu skips text drawing"
     cutout = (0, 0, 118, 118)
     assert not overlap(active["menu-main"], cutout), "gear target clears the camera cutout"
     assert not overlap(active["menu-main"], active["top-panel"]), "gear target clears the top bar"
-    assert active["minimap-panel"] == (1074, 44, 120, 120), active["minimap-panel"]
-    assert active["mini-map"] == (1079, 49, 110, 110), active["mini-map"]
+    assert active["minimap-panel"] == (1070, 44, 124, 124), active["minimap-panel"]
+    assert active["mini-map"] == (1077, 51, 110, 110), active["mini-map"]
     object_order = [o["id"] for o in result["objects"] if o["id"]]
     assert object_order.index("main-map") < object_order.index("minimap-panel") < object_order.index("mini-map"), "the unchanged interactive minimap is layered after the map"
     assert active["map-area"][0] <= active["minimap-panel"][0] and active["minimap-panel"][0] + active["minimap-panel"][2] <= active["map-area"][0] + active["map-area"][2]
     assert active["map-area"][1] <= active["minimap-panel"][1] and active["minimap-panel"][1] + active["minimap-panel"][3] <= active["map-area"][1] + active["map-area"][3]
     assert active["map-area"][0] + active["map-area"][2] - (active["minimap-panel"][0] + active["minimap-panel"][2]) == 10
+    assert active["minimap-panel"][1] - (active["top-panel"][1] + active["top-panel"][3]) == 10
+    assert min(active["mini-map"][0] - active["minimap-panel"][0], active["mini-map"][1] - active["minimap-panel"][1],
+               active["minimap-panel"][0] + active["minimap-panel"][2] - (active["mini-map"][0] + active["mini-map"][2]),
+               active["minimap-panel"][1] + active["minimap-panel"][3] - (active["mini-map"][1] + active["mini-map"][3])) >= 5
     assert not overlap(active["minimap-panel"], active["top-panel"])
     assert not overlap(active["minimap-panel"], active["menu-main"])
     sidebar_items = ("terrain-description", "image-tod", "tod-stats", "status-terrain", "unit-image",
@@ -312,6 +322,9 @@ def check_device_layout(result, screen):
         for other in sidebar_items[index+1:]:
             assert not overlap(active[name], active[other]), (name, active[name], other, active[other])
     assert not overlap(active["button-nextunit"], active["button-endturn"])
+    display = (Path(__file__).resolve().parents[2] / "src/display.cpp").read_text(encoding="utf-8")
+    assert 'panel.get_id().rfind("unit-box-", 0)' in display and 'reports_.find("unit-image")' in display
+    assert 'label.get_id() == "label-hp"' in display and 'theme_.is_phone_minimal_hud()' in display
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -330,11 +343,15 @@ def main():
     print((1434, 660), device["resolution"], "PASS minimal six-counter bar, separate gear, minimap overlay, compact sidebar; clock/battery/coordinates absent")
     rows.append({"screen": (1434, 660), "resolution": device["resolution"],
                  "top_panel": device["objects"][next(i for i, o in enumerate(device["objects"]) if o["id"] == "top-panel")]["device"],
+                 "map_area": device["objects"][next(i for i, o in enumerate(device["objects"]) if o["id"] == "map-area")]["device"],
+                 "main_map": device["objects"][next(i for i, o in enumerate(device["objects"]) if o["id"] == "main-map")]["device"],
+                 "replay_panel": device["objects"][next(i for i, o in enumerate(device["objects"]) if o["id"] == "replay-panel")]["device"],
                  "menu_gear": device["objects"][next(i for i, o in enumerate(device["objects"]) if o["id"] == "menu-main")]["device"],
                  "minimap": device["objects"][next(i for i, o in enumerate(device["objects"]) if o["id"] == "minimap-panel")]["device"],
+                 "minimap_widget": device["objects"][next(i for i, o in enumerate(device["objects"]) if o["id"] == "mini-map")]["device"],
                  "sidebar": device["objects"][next(i for i, o in enumerate(device["objects"]) if o["id"] == "sidebar-panel")]["device"],
                  "actions_dropdown": "absent", "clock": "absent", "battery": "absent", "coordinates": "absent",
-                 "check": "PASS build 20 phone HUD geometry"})
+                 "check": "PASS phone loop round 1 HUD geometry"})
     for screen in ((390, 844), (402, 874), (800, 540), (800, 600), (874, 402), (844, 390), (956, 440)):
         result = resolve(engine, args.candidate, screen)
         check_shell_layout(result, screen)

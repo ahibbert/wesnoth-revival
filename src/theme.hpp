@@ -259,6 +259,10 @@ public:
 	{
 		return cur_theme == "1024x540-tablet" || cur_theme == "800x540-tablet";
 	}
+	bool is_phone_minimal_hud() const
+	{
+		return cur_theme == "DefaultPhone" && cur_spec_width_ == 1024 && cur_spec_height_ == 540;
+	}
 	void modify(const config &cfg);
 
 	const std::vector<panel>& panels() const { return panels_; }

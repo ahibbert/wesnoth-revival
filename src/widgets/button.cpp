@@ -377,7 +377,9 @@ void button::draw_contents()
 		}
 	}
 
-	draw::blit(image, dest);
+	if(!phone_minimal_icon_only_) {
+		draw::blit(image, dest);
+	}
 
 	if (overlayImage_) {
 		texture overlay = enabled() ? overlayImage_ : overlayDisabledImage_;
@@ -399,14 +401,20 @@ void button::draw_contents()
 			}
 		}
 
-		if(!replay_control && !tablet_minimap) {
+		if(phone_minimal_icon_only_) {
+			constexpr int icon_size = 60;
+			dest.w = icon_size;
+			dest.h = icon_size;
+			dest.x = loc.x + (loc.w - icon_size) / 2;
+			dest.y = loc.y + (loc.h - icon_size) / 2;
+		} else if(!replay_control && !tablet_minimap) {
 			dest.w = overlay.w();
 			dest.h = overlay.h();
 		}
 		draw::blit(overlay, dest);
 	}
 
-	if (type_ != TYPE_IMAGE){
+	if (type_ != TYPE_IMAGE && !phone_minimal_icon_only_){
 		clipArea.x += offset;
 		clipArea.y += offset;
 		clipArea.w -= 2*offset;

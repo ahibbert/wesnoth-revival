@@ -909,6 +909,7 @@ void display::layout_buttons()
 			b->set_measurements(0,0);
 			b->set_label(menu.title());
 			b->set_image(menu.image());
+			b->set_phone_minimal_icon_only(theme_.is_phone_minimal_hud() && menu.get_id() == "menu-main");
 #if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 			// set_image and set_label can restore the art's natural size.
 			// Apply the touch target last, including replay controls.
@@ -1498,6 +1499,12 @@ void display::clear_fps_label()
 
 void display::draw_panel(const theme::panel& panel)
 {
+	if(theme_.is_phone_minimal_hud() && panel.get_id().rfind("unit-box-", 0) == 0) {
+		const auto unit_image = reports_.find("unit-image");
+		if(unit_image == reports_.end() || unit_image->second.empty()) {
+			return;
+		}
+	}
 	// Most panels are transparent.
 	if (panel.image().empty()) {
 		return;
@@ -1523,6 +1530,14 @@ void display::draw_panel(const theme::panel& panel)
 
 void display::draw_label(const theme::label& label)
 {
+	if(theme_.is_phone_minimal_hud()
+		&& (label.get_id() == "label-hp" || label.get_id() == "label-xp"
+			|| label.get_id() == "label-mp" || label.get_id() == "label-def")) {
+		const auto unit_image = reports_.find("unit-image");
+		if(unit_image == reports_.end() || unit_image->second.empty()) {
+			return;
+		}
+	}
 	const rect& loc = label.location(video::game_canvas());
 
 	if (!loc.overlaps(draw::get_clip())) {

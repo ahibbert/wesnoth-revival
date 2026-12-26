@@ -295,11 +295,12 @@ compact_change("top-panel", "130,0,+546,+34", ref="screen", xanchor="fixed", yan
 compact_change("sidebar-panel", "=+794,0,+230,540", ref="screen",
                xanchor="right", yanchor="top",
                image='"themes/classic/sidebar.png~SCALE(230,700)"')
-compact_change("map-area", "0,34,+794,540",
+compact_change("map-area", "0,0,+794,540",
                xanchor="left", yanchor="top")
-compact_change("minimap-panel", "-130,=+10,+120,+120",
-               ref="map-area", xanchor="right", yanchor="fixed", image="themes/classic/minimap-800.png")
-compact_change("mini-map", "=+5,=+5,+110,+110", xanchor="right", yanchor="fixed")
+compact_change("minimap-panel", "-134,=+44,+124,+124",
+               ref="map-area", xanchor="right", yanchor="fixed",
+               image='"themes/classic/minimap.png~SCALE(124,124)"')
+compact_change("mini-map", "=+7,=+7,+110,+110", xanchor="right", yanchor="fixed")
 # The original header consists of two 15px text wells and the time-of-day
 # frame. Replace only the compact version with three unbroken rows.
 for group in ("terrain-info", "terrain-description", "tod"):
@@ -349,10 +350,11 @@ for field, x, y, width, height, size in (
     compact_change(field, f"=+{x},{y},+{width},+{height}", **attrs)
 # Build 20: six counter values share one baseline in a bar whose rect tightly
 # wraps them. Menu is a separate 88x88 settings button below the cutout and
-# uses the stock small menu plate with the shipped settings icon overlaid.
-compact_change("menu-main", "8,130,+88,+88", ref="screen",
+# uses a transparent base and the shipped settings icon; native rendering
+# centres and scales the glyph while preserving the full touch target.
+compact_change("menu-main", "8,118,+88,+88", ref="screen",
                xanchor="fixed", yanchor="fixed",
-               image="button_menu/menu_button_small_copper_H20",
+               title="", image="misc/blank",
                overlay="icons/action/settings")
 for nid, rect, size in (
     ("icon-sideplaying", "130,8,+25,+17", None),

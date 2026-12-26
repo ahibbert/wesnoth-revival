@@ -77,6 +77,7 @@ public:
 	void set_image(const std::string& image_file_base);
 	void set_overlay(const std::string& image_file_base);
 	void set_tablet_minimap(bool enabled) { tablet_minimap_ = enabled; }
+	void set_phone_minimal_icon_only(bool enabled) { phone_minimal_icon_only_ = enabled; queue_redraw(); }
 	void set_image_path_suffix(const std::string& suffix) { button_image_path_suffix_ = suffix; load_images(); }
 
 	bool pressed();
@@ -112,6 +113,7 @@ private:
 
 	bool pressed_;
 	bool tablet_minimap_ = false;
+	bool phone_minimal_icon_only_ = false;
 
 	SPACE_CONSUMPTION spacing_;
 

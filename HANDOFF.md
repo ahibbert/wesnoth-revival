@@ -492,3 +492,27 @@ Packaged `dist/Wesnoth-build20.app` and signed/uploaded through GUI LaunchAgent 
 Aydin's move: install build 20 on the iPhone and judge the smaller cutout-cleared bar, separate settings button, minimap overlay and compacted sidebar in play. This host has no usable simulator rendering path, so the evidence here is resolved geometry and build/ASC state, not a rendered-screen or touch-acceptance claim.
 
 Build 20 implementation and shipment commit `59a4d701f12081e5a6691cbc6f3201afa74c066b` was pushed through GUI LaunchAgent `io.wesnothrevival.push`; the route's `git ls-remote github` read matched that local commit. The final Handoff receipt commit is pushed and verified separately after this record update. Push evidence: `logs/ios-review-20261226/build20/github-push.log`.
+
+## Phone loop round 1 — 26 December 2026
+
+Implemented the requested first phone-loop polish for the `DefaultPhone` `1024x540-phone` partial at the 1434x660 canvas. The icon-only Menu now keeps an 88x88 hit target at (8,118), below the top strip and clear of the (0,0,118,118) camera-cutout box. Its WML base is transparent and title empty; a narrowly gated native renderer path for `DefaultPhone`/`1024x540-phone`/`menu-main` skips the plate and label and centres the settings glyph at 60x60. Other buttons, themes and resolutions retain their previous rendering.
+
+The map area and main map now begin at y=0 so the map fills behind the floating 546x34 counter group instead of leaving a full-width black band. The six counters remain a single aligned row; clock, battery, coordinates and Actions remain absent. Replay remains below the strip at (0,34,1086,41). The minimap panel is (1070,44,124,124), 10px below the top strip and 10px from the sidebar; its classic minimap image has a thin gold frame. The interactive widget is inset 7px on every side at (1077,51,110,110), preserving the viewport marker. Sidebar remains at (1204,0,230,660). At the no-unit state, the existing minimal-HUD gate hides `unit-box-*` frame panels and HP/XP/MP/def labels when the `unit-image` report is absent or empty; when a unit image exists, the compact stat layout is unchanged.
+
+Resolved geometry at 1434x660:
+
+| Element | Rect (x,y,w,h) |
+| --- | --- |
+| Top counter panel | (130,0,546,34) |
+| Map area | (0,0,1204,660) |
+| Main map | (0,0,1204,660) |
+| Replay panel | (0,34,1086,41) |
+| Menu hit target | (8,118,88,88) |
+| Menu settings glyph | 60x60, centred in target: (22,132,60,60) |
+| Minimap panel | (1070,44,124,124) |
+| Minimap widget | (1077,51,110,110) |
+| Sidebar | (1204,0,230,660) |
+
+The map-first and replay geometry checks pass in the host theme resolver; this machine still has no usable iOS rendered-capture path, so this is not a visual or touch acceptance claim. The minimap source art is `data/core/images/themes/classic/minimap.png`, which includes a subtle frame. The chevron investigation searched native iOS/SDL, `src/` display/theme code, and theme object definitions for sidebar show/hide/toggle/handle/arrow/chevron sources; no matching right-edge sidebar toggle was found. No speculative change was made.
+
+Verification: `ios/tests/phone_layout_test.py --emulator ../round10-theme_emu.py` passes the 1434x660 layout, compact phone sizes, generator idempotence and tablet-output invariance. `ios/tests/check_tablet_hud.py --theme-only` passes. `ios/tests/check_ios_menu.py --tree .` passes 19 iOS and 7 desktop checks. The iOS Ninja target `wesnoth` compiled successfully. `git diff --check` passes. `default.cfg` remains SHA-256 `cd076e46f77a9acd7a684a73c5f25cc2df0929ab812be9b3120f7cb5c3af3a7e`; `default_tablet.cfg` remains `1968ee5172f2a78d24b97e1b426e9d635ac046755bdcdb9483b29f825ccb9c8e`. Evidence logs and resolved geometry JSON are in `logs/ios-review-20261226/phone-loop/` (`phone-layout.log`, `layout.json`, `tablet-hud.log`, `ios-menu.log`, `compile.log`). No package or upload was made.
