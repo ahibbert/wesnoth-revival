@@ -12,6 +12,8 @@ import re
 import subprocess
 import sys
 
+from PIL import Image
+
 
 def load_engine(path):
     spec = importlib.util.spec_from_file_location("theme_reference", path)
@@ -262,7 +264,7 @@ def check_device_layout(result, screen):
     assert "actions-menu" not in active, "Actions stays absent"
     assert "report_countdown" not in active and "status-battery" not in active, "clock and battery are removed by the 20:44 amendment"
     assert "status-position" not in active, "phone hex coordinates are removed"
-    assert active["top-panel"] == (130, 0, 546, 34), active["top-panel"]
+    assert active["top-panel"] == (130, 0, 652, 44), active["top-panel"]
     assert active["map-area"] == active["main-map"] == (0, 0, 1204, 660)
     assert active["replay-panel"] == (0, 138, 1060, 41), active["replay-panel"]
     assert active["sidebar-panel"] == (1204, 0, 230, 660), active["sidebar-panel"]
@@ -273,8 +275,8 @@ def check_device_layout(result, screen):
              "upkeep-icon", "income-icon")
     ys = {active[n][1] for n in values}
     hs = {active[n][3] for n in values}
-    assert len(ys) == 1 and len(hs) == 1, ("values must share one baseline", ys, hs)
-    assert {active[n][1] for n in icons} == {8}, "counter icons share one line"
+    assert ys == {5} and hs == {34}, ("values must share one baseline", ys, hs)
+    assert {active[n][1] for n in icons} == {13}, "counter icons share one line"
     row_ids = ("icon-sideplaying", "turn", "gold-icon", "gold", "villages-icon", "villages",
                "units-icon", "num-units", "upkeep-icon", "status-upkeep", "income-icon", "status-income")
     row = [active[n] for n in row_ids]
@@ -283,20 +285,33 @@ def check_device_layout(result, screen):
         assert a[0] + a[2] <= b[0], ("top row overlap", a, b)
     bounds = (min(r[0] for r in row), min(r[1] for r in row),
               max(r[0] + r[2] for r in row), max(r[1] + r[3] for r in row))
-    assert bounds == (130, 0, 676, 34), bounds
-    assert active["top-panel"] == (bounds[0], bounds[1], bounds[2]-bounds[0], bounds[3]-bounds[1]), "bar must exactly wrap the counter row"
-    assert active["menu-main"] == (130, 42, 88, 88), active["menu-main"]
+    assert bounds == (222, 5, 768, 39), bounds
+    bar = active["top-panel"]
+    assert bar == (130, 0, 652, 44), bar
+    assert bar[0] <= bounds[0] and bar[0] + bar[2] >= bounds[2]
+    assert bar[1] <= bounds[1] and bar[1] + bar[3] >= bounds[3]
+    assert active["menu-main"] == (130, 0, 88, 88), active["menu-main"]
     theme = (Path(__file__).resolve().parents[2] / "data/themes/default_phone.cfg").read_text(encoding="utf-8")
     menu_cfg = re.search(r"(?ms)\[change\]\s+id=menu-main\s+.*?\[/change\]", theme)
-    assert menu_cfg and "overlay=icons/action/settings" in menu_cfg.group(0), "Menu uses the shipped settings icon"
+    assert menu_cfg and "overlay=icons/action/settings-phone" in menu_cfg.group(0), "Menu uses the palette-matched settings icon"
+    assert 'menubar-phone-gradient.png~SCALE(652,44)' in theme, "top panel uses the phone gradient asset"
     assert "image=misc/blank" in menu_cfg.group(0) and re.search(r"(?m)^\s*title=\s*$", menu_cfg.group(0)), "Menu has no plate or text label"
     button_cpp = (Path(__file__).resolve().parents[2] / "src/widgets/button.cpp").read_text(encoding="utf-8")
     assert "set_phone_minimal_icon_only(theme_.is_phone_minimal_hud()" in (Path(__file__).resolve().parents[2] / "src/display.cpp").read_text(encoding="utf-8")
-    assert "if(!phone_minimal_icon_only_)" in button_cpp and "constexpr int icon_size = 72;" in button_cpp
+    assert "if(!phone_minimal_icon_only_)" in button_cpp and "constexpr int icon_size = 32;" in button_cpp
+    assert "constexpr int icon_top_offset = 6;" in button_cpp
     assert "type_ != TYPE_IMAGE && !phone_minimal_icon_only_" in button_cpp, "icon-only Menu skips text drawing"
+    glyph = (active["menu-main"][0] + (active["menu-main"][2] - 32) // 2,
+             active["menu-main"][1] + 6, 32, 32)
+    assert glyph == (158, 6, 32, 32), glyph
+    assert bar[0] <= glyph[0] and glyph[0] + glyph[2] <= bar[0] + bar[2]
+    assert bar[1] <= glyph[1] and glyph[1] + glyph[3] <= bar[1] + bar[3]
+    assert active["menu-main"][0] + active["menu-main"][2] <= row[0][0]
+    left_clearance = row[0][0] - (glyph[0] + glyph[2])
+    right_clearance = bar[0] + bar[2] - (row[-1][0] + row[-1][2])
+    assert left_clearance == 32 and right_clearance == 14, (left_clearance, right_clearance)
     cutout = (0, 0, 118, 118)
-    assert not overlap(active["menu-main"], cutout), "gear target clears the camera cutout"
-    assert not overlap(active["menu-main"], active["top-panel"]), "gear target clears the top bar"
+    assert active["menu-main"][0] == bar[0] and active["menu-main"][1] == bar[1]
     assert active["minimap-panel"] == (1070, 44, 124, 124), active["minimap-panel"]
     assert active["mini-map"] == (1077, 51, 110, 110), active["mini-map"]
     object_order = [o["id"] for o in result["objects"] if o["id"]]
@@ -304,13 +319,14 @@ def check_device_layout(result, screen):
     assert active["map-area"][0] <= active["minimap-panel"][0] and active["minimap-panel"][0] + active["minimap-panel"][2] <= active["map-area"][0] + active["map-area"][2]
     assert active["map-area"][1] <= active["minimap-panel"][1] and active["minimap-panel"][1] + active["minimap-panel"][3] <= active["map-area"][1] + active["map-area"][3]
     assert active["map-area"][0] + active["map-area"][2] - (active["minimap-panel"][0] + active["minimap-panel"][2]) == 10
-    assert active["minimap-panel"][1] - (active["top-panel"][1] + active["top-panel"][3]) == 10
+    assert active["minimap-panel"][1] == active["top-panel"][1] + active["top-panel"][3]
     assert min(active["mini-map"][0] - active["minimap-panel"][0], active["mini-map"][1] - active["minimap-panel"][1],
                active["minimap-panel"][0] + active["minimap-panel"][2] - (active["mini-map"][0] + active["mini-map"][2]),
                active["minimap-panel"][1] + active["minimap-panel"][3] - (active["mini-map"][1] + active["mini-map"][3])) >= 5
     assert not overlap(active["minimap-panel"], active["top-panel"])
+    assert not overlap(active["minimap-panel"], bar)
     assert not overlap(active["minimap-panel"], active["menu-main"])
-    assert not overlap(active["replay-panel"], active["menu-main"]), "replay panel clears the gear target"
+    assert active["replay-panel"][1] >= active["menu-main"][1] + active["menu-main"][3], "replay panel clears the gear target"
     assert not overlap(active["replay-panel"], cutout), "replay panel clears camera cutout box"
     assert not overlap(active["replay-panel"], active["minimap-panel"]), "replay panel clears minimap frame"
     assert active["replay-panel"][0] + active["replay-panel"][2] <= active["minimap-panel"][0] - 10
@@ -348,7 +364,7 @@ def main():
     rows = []
     device = resolve(engine, args.candidate, (1434, 660))
     check_device_layout(device, (1434, 660))
-    print((1434, 660), device["resolution"], "PASS minimal six-counter bar, separate gear, minimap overlay, compact sidebar; clock/battery/coordinates absent")
+    print((1434, 660), device["resolution"], "PASS gradient bar with in-bar gear, minimap overlay, compact sidebar; clock/battery/coordinates absent")
     rows.append({"screen": (1434, 660), "resolution": device["resolution"],
                  "top_panel": device["objects"][next(i for i, o in enumerate(device["objects"]) if o["id"] == "top-panel")]["device"],
                  "map_area": device["objects"][next(i for i, o in enumerate(device["objects"]) if o["id"] == "map-area")]["device"],
@@ -387,6 +403,36 @@ def main():
         print(screen, result["resolution"], row["check"])
     original = (args.candidate / "data/themes/default_phone.cfg").read_bytes()
     tablet = (args.candidate / "data/themes/default_tablet.cfg").read_bytes()
+    bar_asset = args.candidate / "data/core/images/themes/classic/menubar-phone-gradient.png"
+    icon_asset = args.candidate / "images/icons/action/settings-phone.png"
+    original_bar = bar_asset.read_bytes()
+    original_icon = icon_asset.read_bytes()
+    generator = args.candidate / "ios/make-menubar-gradient.py"
+    subprocess.run([sys.executable, str(generator)], check=True, capture_output=True)
+    assert original_bar == bar_asset.read_bytes(), "HUD asset generator not idempotent (gradient)"
+    assert original_icon == icon_asset.read_bytes(), "HUD asset generator not idempotent (icon)"
+    with Image.open(bar_asset) as gradient:
+        gradient = gradient.convert("RGBA")
+        assert gradient.size == (1304, 88), gradient.size
+        top_rgb = gradient.getpixel((gradient.width // 2, 0))[:3]
+        bottom_rgb = gradient.getpixel((gradient.width // 2, gradient.height - 1))[:3]
+        end_alpha = gradient.getpixel((0, gradient.height // 2))[3]
+        centre_alpha = gradient.getpixel((gradient.width // 2, gradient.height // 2))[3]
+        assert end_alpha < centre_alpha, (end_alpha, centre_alpha)
+        assert sum(top_rgb) > sum(bottom_rgb), (top_rgb, bottom_rgb)
+        assert centre_alpha >= 200, centre_alpha
+        for y in range(gradient.height - 10):
+            for x in range(round(gradient.width * 0.2), round(gradient.width * 0.8)):
+                assert gradient.getpixel((x, y))[3] >= 200, (x, y, gradient.getpixel((x, y)))
+    with Image.open(icon_asset) as icon:
+        icon = icon.convert("RGBA")
+        assert icon.size == (30, 30), icon.size
+        cyan = [(x, y, icon.getpixel((x, y))) for y in range(icon.height) for x in range(icon.width)
+                if icon.getpixel((x, y))[3] > 10
+                and icon.getpixel((x, y))[2] > icon.getpixel((x, y))[0] + 40
+                and icon.getpixel((x, y))[1] > icon.getpixel((x, y))[0] + 40]
+        assert not cyan, cyan[:5]
+    print("PASS gradient pixel evidence: soft ends, warm vertical fade, opaque centre; settings icon has no cyan-dominant pixels")
     subprocess.run([sys.executable, str(args.candidate / "ios/make-phone-theme.py")], check=True, capture_output=True)
     assert original == (args.candidate / "data/themes/default_phone.cfg").read_bytes(), "generator not idempotent"
     assert tablet == (args.candidate / "data/themes/default_tablet.cfg").read_bytes(), "phone generator changed tablet theme"

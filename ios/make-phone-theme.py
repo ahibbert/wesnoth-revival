@@ -267,10 +267,10 @@ assert "minimap-button" not in minimap_body
 sub(r"\{MINIMAP_THEME\}", lambda m: minimap_body.rstrip("\n"), count=1)
 
 # Compact phone only. The landscape 1024x540 resolution is the first fit on
-# Aydin's iPhone 16 Pro Max canvas. Keep a small status bar to the right of
-# the camera cutout, move Menu to a separate settings button, float the live
-# minimap over the map, and give the remaining unit panel only the width its
-# contents need. The 800-wide shell below keeps its existing behavior.
+# Aydin's iPhone 16 Pro Max canvas. Float a soft-gradient counter bar over the
+# map with its palette-matched settings gear inside, keep the live minimap
+# over the map, and give the unit panel only the width its contents need. The
+# 800-wide shell below keeps its existing behavior.
 compact = """
     [partialresolution]
         id=1024x540-phone
@@ -289,8 +289,8 @@ def compact_change(nid, rect, **attrs):
 compact_change("screen", "0,0,1024,540")
 # The top bar tightly wraps the six counters and clears the approximately
 # 118px Dynamic Island cutout plus a small gap on the 1434px canvas.
-compact_change("top-panel", "130,0,+546,+34", ref="screen", xanchor="fixed", yanchor="fixed",
-               image='"themes/classic/menubar.png~SCALE(546,34)"')
+compact_change("top-panel", "130,0,+652,+44", ref="screen", xanchor="fixed", yanchor="fixed",
+               image='"themes/classic/menubar-phone-gradient.png~SCALE(652,44)"')
 # The sidebar art and its widgets now use a 230px panel.
 compact_change("sidebar-panel", "=+794,0,+230,540", ref="screen",
                xanchor="right", yanchor="top",
@@ -353,27 +353,27 @@ for field, x, y, width, height, size in (
     if size is not None:
         attrs["font_size"] = str(size)
     compact_change(field, f"=+{x},{y},+{width},+{height}", **attrs)
-# Build 20: six counter values share one baseline in a bar whose rect tightly
-# wraps them. Menu is a separate 88x88 settings button docked below the bar and
-# uses a transparent base and the shipped settings icon; native rendering
-# centres and scales the glyph while preserving the full touch target.
-compact_change("menu-main", "130,42,+88,+88", ref="screen",
+# Build 22: six counter values share one baseline inside the soft-gradient
+# bar. The settings gear uses the compact 88x88 touch target, with its visible
+# 32px glyph anchored inside the bar and the lower invisible half retaining
+# the existing map hit area.
+compact_change("menu-main", "130,0,+88,+88", ref="screen",
                xanchor="fixed", yanchor="fixed",
                title="", image="misc/blank",
-               overlay="icons/action/settings")
+               overlay="icons/action/settings-phone")
 for nid, rect, size in (
-    ("icon-sideplaying", "130,8,+25,+17", None),
-    ("turn", "157,0,+86,+34", "16"),
-    ("gold-icon", "251,8,+17,+17", None),
-    ("gold", "270,0,+62,+34", "16"),
-    ("villages-icon", "340,8,+17,+17", None),
-    ("villages", "359,0,+52,+34", "16"),
-    ("units-icon", "419,8,+17,+17", None),
-    ("num-units", "438,0,+44,+34", "16"),
-    ("upkeep-icon", "490,8,+25,+17", None),
-    ("status-upkeep", "517,0,+72,+34", "16"),
-    ("income-icon", "597,8,+25,+17", None),
-    ("status-income", "624,0,+52,+34", "16"),
+    ("icon-sideplaying", "222,13,+25,+17", None),
+    ("turn", "249,5,+86,+34", "16"),
+    ("gold-icon", "343,13,+17,+17", None),
+    ("gold", "362,5,+62,+34", "16"),
+    ("villages-icon", "432,13,+17,+17", None),
+    ("villages", "451,5,+52,+34", "16"),
+    ("units-icon", "511,13,+17,+17", None),
+    ("num-units", "530,5,+44,+34", "16"),
+    ("upkeep-icon", "582,13,+25,+17", None),
+    ("status-upkeep", "609,5,+72,+34", "16"),
+    ("income-icon", "689,13,+25,+17", None),
+    ("status-income", "716,5,+52,+34", "16"),
 ):
     attrs = {}
     if size is not None:

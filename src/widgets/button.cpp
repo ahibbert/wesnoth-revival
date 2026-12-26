@@ -402,11 +402,12 @@ void button::draw_contents()
 		}
 
 		if(phone_minimal_icon_only_) {
-			constexpr int icon_size = 72;
+			constexpr int icon_size = 32;
+			constexpr int icon_top_offset = 6;
 			dest.w = icon_size;
 			dest.h = icon_size;
 			dest.x = loc.x + (loc.w - icon_size) / 2;
-			dest.y = loc.y + (loc.h - icon_size) / 2;
+			dest.y = loc.y + icon_top_offset;
 		} else if(!replay_control && !tablet_minimap) {
 			dest.w = overlay.w();
 			dest.h = overlay.h();
