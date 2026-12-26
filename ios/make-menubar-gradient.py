@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate the compact-phone Wesnoth bar and palette-matched settings icon."""
 from pathlib import Path
+import math
 
 from PIL import Image
 
@@ -17,23 +18,23 @@ def mix(a, b, t):
 def generate_bar():
     # 2x pixels for the 652x44 canvas-pixel theme rect.
     width, height, scale = 1304, 88, 2
-    top, middle, bottom = (125, 96, 64), (74, 52, 28), (36, 24, 10)
+    top, bottom = (30, 25, 20), (14, 12, 10)
+    alpha_anchors = ((0, 150), (16, 145), (32, 130), (44, 112), (60, 81), (76, 40), (87, 0))
     image = Image.new("RGBA", (width, height))
     pixels = image.load()
     for y in range(height):
         p = y / (height - 1)
-        if p <= 0.52:
-            rgb = mix(top, middle, p / 0.52)
-        else:
-            rgb = mix(middle, bottom, (p - 0.52) / 0.48)
-        if y >= height - 10:
-            edge = (y - (height - 10)) / 9
-            row_alpha = round(215 + (150 - 215) * edge)
-        else:
-            row_alpha = round(242 + (215 - 242) * max(0.0, (p - 0.52) / 0.48))
+        rgb = mix(top, bottom, p)
+        for (y0, a0), (y1, a1) in zip(alpha_anchors, alpha_anchors[1:]):
+            if y <= y1:
+                t = (y - y0) / (y1 - y0)
+                eased = (1.0 - math.cos(math.pi * t)) / 2.0
+                row_alpha = round(a0 + (a1 - a0) * eased)
+                break
         for x in range(width):
             px = x / scale
-            horizontal = min(1.0, px / 30.0, (652.0 - px) / 30.0)
+            edge_distance = min(1.0, px / 130.0, (652.0 - px) / 130.0)
+            horizontal = 0.5 - 0.5 * math.cos(math.pi * max(0.0, edge_distance))
             alpha = max(0, min(255, round(row_alpha * max(0.0, horizontal))))
             pixels[x, y] = (*rgb, alpha)
     image.save(BAR_PATH, format="PNG", optimize=False)

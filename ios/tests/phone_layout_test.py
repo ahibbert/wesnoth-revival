@@ -418,12 +418,18 @@ def main():
         bottom_rgb = gradient.getpixel((gradient.width // 2, gradient.height - 1))[:3]
         end_alpha = gradient.getpixel((0, gradient.height // 2))[3]
         centre_alpha = gradient.getpixel((gradient.width // 2, gradient.height // 2))[3]
+        centre_top_alpha = gradient.getpixel((gradient.width // 2, 0))[3]
+        centre_mid_rgb = gradient.getpixel((gradient.width // 2, gradient.height // 2))[:3]
         assert end_alpha < centre_alpha, (end_alpha, centre_alpha)
         assert sum(top_rgb) > sum(bottom_rgb), (top_rgb, bottom_rgb)
-        assert centre_alpha >= 200, centre_alpha
-        for y in range(gradient.height - 10):
-            for x in range(round(gradient.width * 0.2), round(gradient.width * 0.8)):
-                assert gradient.getpixel((x, y))[3] >= 200, (x, y, gradient.getpixel((x, y)))
+        assert centre_top_alpha <= 160, centre_top_alpha
+        assert centre_mid_rgb[0] - centre_mid_rgb[2] <= 25, centre_mid_rgb
+        for y, expected in ((0, 150), (32, 130), (44, 112), (60, 81), (87, 0)):
+            actual = gradient.getpixel((gradient.width // 2, y))[3]
+            assert abs(actual - expected) <= 12, (y, actual, expected)
+        for x in range(round(gradient.width * 0.2), round(gradient.width * 0.8)):
+            assert gradient.getpixel((x, gradient.height - 1))[3] <= 8, (x, gradient.getpixel((x, gradient.height - 1)))
+        samples = {y: gradient.getpixel((gradient.width // 2, y))[3] for y in (0, 16, 32, 44, 60, 76, 87)}
     with Image.open(icon_asset) as icon:
         icon = icon.convert("RGBA")
         assert icon.size == (30, 30), icon.size
@@ -432,7 +438,8 @@ def main():
                 and icon.getpixel((x, y))[2] > icon.getpixel((x, y))[0] + 40
                 and icon.getpixel((x, y))[1] > icon.getpixel((x, y))[0] + 40]
         assert not cyan, cyan[:5]
-    print("PASS gradient pixel evidence: soft ends, warm vertical fade, opaque centre; settings icon has no cyan-dominant pixels")
+    print("PASS gradient smoke profile: dark neutral tint, soft horizontal fade, transparent bottom; settings icon unchanged and no cyan-dominant pixels")
+    print("gradient centre alpha samples:", samples)
     subprocess.run([sys.executable, str(args.candidate / "ios/make-phone-theme.py")], check=True, capture_output=True)
     assert original == (args.candidate / "data/themes/default_phone.cfg").read_bytes(), "generator not idempotent"
     assert tablet == (args.candidate / "data/themes/default_tablet.cfg").read_bytes(), "phone generator changed tablet theme"
