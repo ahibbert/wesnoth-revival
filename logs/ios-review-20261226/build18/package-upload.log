@@ -1,0 +1,2980 @@
+=== PACKAGE STORE IPA START Sat Dec 26 20:12:40 AEDT 2026 ===
+verified 119 vcpkg copyright notices in /Volumes/Mac-Development/MacMini/wesnoth-revival/src/logs/ios-review-20261226/build18/store-stage/Wesnoth.app/ThirdPartyNotices
+18
+toolchain: Xcode 27.3 (27C47), SDK 27.3 (24C60), DTXcode 2730
+flattened AppIcon1024.png 1024 1024
+flattened AppIcon60x60@2x.png 120 120
+flattened AppIcon76x76@2x.png 152 152
+flattened AppIcon83.5x83.5@2x.png 167 167
+icons done
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.actool.compilation-results</key>
+	<dict>
+		<key>output-files</key>
+		<array>
+			<string>/tmp/wesnoth-store.7iEL14/iconout/AppIcon60x60@2x.png</string>
+			<string>/tmp/wesnoth-store.7iEL14/iconout/AppIcon76x76@2x~ipad.png</string>
+			<string>/tmp/wesnoth-store.7iEL14/iconout/Assets.car</string>
+			<string>/tmp/wesnoth-store.7iEL14/iconout/partial.plist</string>
+		</array>
+	</dict>
+</dict>
+</plist>
+icon keys merged: {'CFBundleIcons': {'CFBundlePrimaryIcon': {'CFBundleIconFiles': ['AppIcon60x60'], 'CFBundleIconName': 'AppIcon'}}, 'CFBundleIcons~ipad': {'CFBundlePrimaryIcon': {'CFBundleIconFiles': ['AppIcon60x60', 'AppIcon76x76'], 'CFBundleIconName': 'AppIcon'}}}
+entitlement keys kept: ['application-identifier', 'beta-reports-active', 'com.apple.developer.icloud-container-environment', 'com.apple.developer.icloud-container-identifiers', 'com.apple.developer.icloud-services', 'com.apple.developer.team-identifier', 'com.apple.developer.ubiquity-container-identifiers', 'com.apple.developer.ubiquity-kvstore-identifier', 'get-task-allow', 'keychain-access-groups']
+IDENTITY=3841971775C7361D617E3F3FDADAEB4A4992FFBB
+CODESIGN_EXIT=0
+VERIFY_OK
+PACKAGED_ICLOUD_CONTAINER_OK ['iCloud.com.pebblerocket.wesnothrevival']
+com.apple.developer.icloud-services ['CloudDocuments']
+com.apple.developer.ubiquity-container-identifiers ['iCloud.com.pebblerocket.wesnothrevival']
+com.apple.developer.ubiquity-kvstore-identifier 'Z8RNM9MW75.com.pebblerocket.wesnothrevival'
+ZIP_EXIT=0
+-rw-r--r--  1 aydinsareff-hibbert  staff  439961921 Dec 26 20:13 /Volumes/Mac-Development/MacMini/wesnoth-revival/src/logs/ios-review-20261226/build18/testflight-build18/Wesnoth-Revival-1.18.8-build18.ipa
+637525db6704511039b880244e9b1a41bdc7b74c9d8d0eb38286c9033a07b3e5  /Volumes/Mac-Development/MacMini/wesnoth-revival/src/logs/ios-review-20261226/build18/testflight-build18/Wesnoth-Revival-1.18.8-build18.ipa
+PASS UIDeviceFamily == [1, 2]
+PASS CFBundleSupportedPlatforms == [iPhoneOS]
+PASS UIRequiredDeviceCapabilities == [arm64]
+PASS NSBluetoothAlwaysUsageDescription present
+PASS DTSDKName present (iphoneos27.3)
+PASS DTSDKBuild present (24C60)
+PASS DTPlatformName present (iphoneos)
+PASS DTPlatformVersion present (27.3)
+PASS DTXcode present (2730)
+PASS DTXcodeBuild present (27C47)
+PASS DTCompiler present (com.apple.compilers.llvm.clang.1_0)
+PASS CFBundleIcons stems extension-less
+PASS no top-level CFBundleIconFiles
+PASS Assets.car in bundle
+PASS ThirdPartyNotices SHA256 manifest in bundle
+PASS all notice files and SHA-256 values match
+PASS 119 notices included
+PASS AppIcon1024 opaque (PNG colortype 2)
+AUDIT: ALL PASS
+AUDIT_EXIT=0
+=== PACKAGE STORE IPA DONE Sat Dec 26 20:13:40 AEDT 2026 ===
+IPA_IDENTITY_OK com.pebblerocket.wesnothrevival 1.18.8 18
+IPA_PHONE_THEME_SHA256 ae02978c51d841c03133b5b55df92a3b40a2dfd83a90eb5fbacc8bec4466f298
+IPA_BINARY_SHA256 cdcf27027eb8b68027b90798d4d25bf6542fd5c4d57244e1a48ad37793a126d4
+IPA_PHONE_MARKERS_OK one-row strip + Menu spec unchanged (safe-area shift is native) + Actions removal
+IPA_NOTICES_OK 119
+IPA_SHA256 637525db6704511039b880244e9b1a41bdc7b74c9d8d0eb38286c9033a07b3e5
+IPA_SIZE 439961921
+PROFILE_UUID 68b4156a-51cc-4941-b3da-0908bfa36239
+SIGNED_ICLOUD_CONTAINER ['iCloud.com.pebblerocket.wesnothrevival']
+SIGNED_ICLOUD_ENVIRONMENT Production
+Running altool at path '/Applications/Xcode.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...
+
+2026-12-26 20:13:46.908 altool[18616:25879441] [SSZipArchive] Set attributes failed for directory: /var/folders/h3/h0mqynds28dg4v1sdzpp0t3r0000gn/T/415D6A4A-2EF5-4ED7-9F08-4E9D0174BDE3/Payload/Wesnoth.app/Info.plist.
+2026-12-26 20:13:46.912 altool[18616:25879441] [SSZipArchive] Error setting directory file modification date attribute: The file “Info.plist” doesn’t exist.
+=======================================
+GET APP SETTINGS REQUEST:
+
+         URL: https://contentdelivery.itunes.apple.com/MZContentDeliveryService/iris/v1/clientApplicationSettings?filter[applicationName]=altool&filter[applicationVersion]=27.30.2 (2.1)
+     timeout: 900 seconds
+      method: GET
+ httpHeaders: {
+    Accept = "application/json";
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "Content-Type" = "application/json";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+}
+    httpBody: 
+========================================
+=======================================
+GET APP SETTINGS RESPONSE:
+
+         URL: https://contentdelivery.itunes.apple.com/MZContentDeliveryService/iris/v1/clientApplicationSettings?filter[applicationName]=altool&filter[applicationVersion]=27.30.2 (2.1)
+ status code: 200 (no error)
+ httpHeaders: {
+    "Content-Encoding" = gzip;
+    "Content-Length" = 1357;
+    "Content-Type" = "application/json";
+    Date = "Sat, 26 Dec 2026 09:13:47 GMT";
+    Server = "daiquiri/5";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    Vary = "Accept-Encoding";
+    "apple-originating-system" = MZContentDeliveryService;
+    "apple-seq" = "0.0";
+    "apple-timing-app" = 14;
+    "apple-tk" = false;
+    b3 = "1c47b88079398dd7bfbed261852c3212-a6403f60f057c6f0";
+    "x-apple-jingle-correlation-key" = DRD3RADZHGG5PP562JQYKLBSCI;
+    "x-apple-request-uuid" = "1c47b880-7939-8dd7-bfbe-d261852c3212";
+    "x-b3-parentspanid" = 4a88009c6c7076f0;
+    "x-b3-spanid" = a6403f60f057c6f0;
+    "x-b3-traceid" = 84c4a8957f76d4ba;
+    "x-daiquiri-debug-worker-pid" = "44424, 26775, 19832";
+    "x-daiquiri-instance" = "daiquiri:11338001:mr47p00it-qujn04120302:7987:26HOTFIX53:daiquiri-amp-all-l7shared-int-001-mr, daiquiri:13624002:mr85p00it-hyhk03094901:7987:26HOTFIX54:daiquiri-amp-processing-shared-int-001-mr, daiquiri:18493001:mr85p00it-hyhk03154801:7987:26HOTFIX53:daiquiri-amp-all-shared-ext-001-mr";
+    "x-daiquiri-rate-limit-timing-user" = 0;
+    "x-daiquiri-rate-limit-user" = "user-hour-lim:3600;user-hour-rem:3599;";
+}
+    httpBody: {
+  "data" : [ {
+    "type" : "clientApplicationSettings",
+    "id" : "f749a0ec-ce2b-4aa5-a405-ae90d98a11fe",
+    "attributes" : {
+      "applicationName" : "altool",
+      "applicationVersion" : "27.30.2.0.0.2.1",
+      "applicationSettings" : {
+        "AllowsMetadataOnlyInitialImport" : false,
+        "MZWebServiceTimeOut" : 900,
+        "InstructionalTextDefaultName" : null,
+        "ITunesCrashLogServiceAddress" : "https://contentdelivery.itunes.apple.com/WebObjects/MZLabelService.woa/json/MZITunesProducerService",
+        "TerritoriesAllowedToAlterPlusQuality" : [ "JP" ],
+        "IsDisplayArtistVisible" : false,
+        "IsEnabledForMasteredForItunes" : false,
+        "IsISBNOptional" : true,
+        "IsPublicationDateOptional" : false,
+        "ShouldPricingTabBeDisplayed" : true,
+        "IsVendorIDEditablePreferenceEnabled" : true,
+        "BookSeriesSequenceNumberFormatter" : "#.#;0;#0.#",
+        "ShouldShowAllPublicationVersioningFields" : null,
+        "PublicationSubjectSchemesForPreferences" : null,
+        "VerifyZipIntegrity" : true,
+        "PerformServerVerification" : true,
+        "SkipValidatePurpleSPIUsage" : false,
+        "SkipValidateProductErrors" : true,
+        "SkipValidateFirenzeSPIUsage" : false,
+        "MZWebServiceValidateSoftwareSPIUsageMaximumSize" : 20971520,
+        "ITunesTransporterProxyDiscoveryEnabled" : null,
+        "ITunesTransporterExtraArgs" : null,
+        "musicUserGuideFilePath" : null,
+        "filmUserGuideFilePath" : null,
+        "softwareUserGuideFilePath" : "https://help.apple.com/itc/apploader/",
+        "publicationUserGuideFilePath" : null,
+        "CDEnableImportErrorChecking" : true,
+        "EnableAppBundleUploads" : false,
+        "AppBundleUploadsManifestFileLimit" : 2000
+      },
+      "allowedPlatforms" : [ {
+        "type" : 1,
+        "displayName" : "iOS App",
+        "serverID" : "Purple",
+        "sdkID" : "com.apple.platform.iphoneos",
+        "xmlID" : "ios",
+        "xmlIDAliases" : null,
+        "validationMethod" : "ios",
+        "platformCriteria" : {
+          "plistEntries" : {
+            "MinimumOSVersion" : "",
+            "LSRequiresIPhoneOS" : ""
+          }
+        },
+        "platformDirectory" : "iPhoneOS.platform",
+        "restApiPlatformUTI" : "com.apple.ipa",
+        "restApiPlatformEnum" : "IOS"
+      }, {
+        "type" : 2,
+        "displayName" : "macOS App",
+        "serverID" : "Firenze",
+        "sdkID" : "com.apple.platform.macosx",
+        "xmlID" : "osx",
+        "xmlIDAliases" : [ "macos" ],
+        "validationMethod" : "osx",
+        "platformCriteria" : {
+          "plistEntries" : {
+            "LSMinimumSystemVersion" : ""
+          }
+        },
+        "platformDirectory" : "MacOSX.platform",
+        "restApiPlatformUTI" : "com.apple.pkg",
+        "restApiPlatformEnum" : "MAC_OS"
+      }, {
+        "type" : 3,
+        "displayName" : "In-App Purchase",
+        "serverID" : "InAppPurchase",
+        "sdkID" : null,
+        "xmlID" : null,
+        "xmlIDAliases" : null,
+        "validationMethod" : "iap",
+        "platformCriteria" : null,
+        "platformDirectory" : null,
+        "restApiPlatformUTI" : null,
+        "restApiPlatformEnum" : null
+      }, {
+        "type" : 4,
+        "displayName" : "tvOS App",
+        "serverID" : "AppleTVOS",
+        "sdkID" : "com.apple.platform.appletvos",
+        "xmlID" : "appletvos",
+        "xmlIDAliases" : null,
+        "validationMethod" : "ios",
+        "platformCriteria" : {
+          "plistEntries" : {
+            "UIDeviceFamily" : "3"
+          }
+        },
+        "platformDirectory" : "AppleTVOS.platform",
+        "restApiPlatformUTI" : "com.apple.ipa",
+        "restApiPlatformEnum" : "TV_OS"
+      }, {
+        "type" : 6,
+        "displayName" : "watchOS",
+        "serverID" : null,
+        "sdkID" : "com.apple.platform.watchos",
+        "xmlID" : null,
+        "xmlIDAliases" : null,
+        "validationMethod" : "ios",
+        "platformCriteria" : null,
+        "platformDirectory" : "WatchOS.platform",
+        "restApiPlatformUTI" : null,
+        "restApiPlatformEnum" : null
+      }, {
+        "type" : 7,
+        "displayName" : "visionOS App",
+        "serverID" : "XROS",
+        "sdkID" : "com.apple.platform.xros",
+        "xmlID" : "xros",
+        "xmlIDAliases" : [ "visionos" ],
+        "validationMethod" : "xros",
+        "platformCriteria" : {
+          "plistEntries" : {
+            "UIDeviceFamily" : "7"
+          }
+        },
+        "platformDirectory" : "XROS.platform",
+        "restApiPlatformUTI" : "com.apple.ipa",
+        "restApiPlatformEnum" : "VISION_OS"
+      } ]
+    },
+    "links" : {
+      "self" : "https://contentdelivery.itunes.apple.com/MZContentDeliveryService/iris/v1/clientApplicationSettings/f749a0ec-ce2b-4aa5-a405-ae90d98a11fe"
+    }
+  } ],
+  "links" : {
+    "self" : "https://contentdelivery.itunes.apple.com/MZContentDeliveryService/iris/v1/clientApplicationSettings?filter%5BapplicationName%5D=altool&filter%5BapplicationVersion%5D=27.30.2+%282.1%29"
+  },
+  "meta" : {
+    "paging" : {
+      "limit" : 50
+    }
+  }
+}
+=======================================
+=======================================
+APP STORE CONNECT API list-apps REQUEST:
+
+         URL: https://api.appstoreconnect.apple.com/v1/apps?include=appStoreVersions&limit=50&filter[bundleId]="com.pebblerocket.wesnothrevival"&filter[appStoreVersions.platform]=IOS
+     timeout: 900 seconds
+      method: GET
+ httpHeaders: {
+    Accept = "application/json";
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+    "x-tx-correlation-key" = "94303619-5029-4A8E-951D-F30E8CA65BF4-0";
+    "x-tx-request-id" = "20261226-201347-0";
+}
+    httpBody: 
+========================================
+=======================================
+APP STORE CONNECT API list-apps RESPONSE:
+
+         URL: https://api.appstoreconnect.apple.com/v1/apps?include=appStoreVersions&limit=50&filter[bundleId]="com.pebblerocket.wesnothrevival"&filter[appStoreVersions.platform]=IOS
+ status code: 200 (no error)
+ httpHeaders: {
+    "Content-Encoding" = gzip;
+    "Content-Type" = "application/json";
+    Date = "Sat, 26 Dec 2026 09:13:48 GMT";
+    Server = "daiquiri/5";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    Vary = "accept-encoding";
+    "apple-timing-app" = "51 ms";
+    b3 = "eacde36885fefcdc11fe84f6d09332bd-ee98dc1c7f831d42";
+    "x-apple-jingle-correlation-key" = 5LG6G2EF736NYEP6QT3NBEZSXU;
+    "x-b3-parentspanid" = 61b1437b3658d1b8;
+    "x-b3-spanid" = ee98dc1c7f831d42;
+    "x-b3-traceid" = d9ee079f66e41e0e;
+    "x-daiquiri-debug-worker-pid" = "47277, 37678";
+    "x-daiquiri-instance" = "daiquiri:38493001:pv50p00it-hyhk12043901:7987:26HOTFIX54:daiquiri-amp-all-shared-ext-001-pv";
+    "x-rate-limit" = "user-hour-lim:3600;user-hour-rem:3599;";
+    "x-request-id" = 5LG6G2EF736NYEP6QT3NBEZSXU;
+    "x-responding-instance" = "ac-gateway-api:ac-gateway-api-main-6f488546ff-zgjmp:ac-gateway-api-main-6f488546ff-zgjmp:-1::::prod";
+    "x-unicorn-originated" = true;
+}
+    httpBody: {
+  "data" : [ {
+    "type" : "apps",
+    "id" : "6850580520",
+    "attributes" : {
+      "accessibilityUrl" : null,
+      "name" : "Wesnoth Revival",
+      "bundleId" : "com.pebblerocket.wesnothrevival",
+      "sku" : "wesnothrevival-ios",
+      "primaryLocale" : "en-AU",
+      "isOrEverWasMadeForKids" : false,
+      "subscriptionStatusUrl" : null,
+      "subscriptionStatusUrlVersion" : null,
+      "subscriptionStatusUrlForSandbox" : null,
+      "subscriptionStatusUrlVersionForSandbox" : null,
+      "contentRightsDeclaration" : null,
+      "streamlinedPurchasingEnabled" : true,
+      "groupPurchaseInvitationMode" : "APPLE_HOSTED"
+    },
+    "relationships" : {
+      "accessibilityDeclarations" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/accessibilityDeclarations",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/accessibilityDeclarations"
+        }
+      },
+      "ciProduct" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/ciProduct",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/ciProduct"
+        }
+      },
+      "betaTesters" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/betaTesters"
+        }
+      },
+      "betaGroups" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/betaGroups",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/betaGroups"
+        }
+      },
+      "appStoreVersions" : {
+        "meta" : {
+          "paging" : {
+            "total" : 1,
+            "limit" : 10
+          }
+        },
+        "data" : [ {
+          "type" : "appStoreVersions",
+          "id" : "3175d067-1c05-4d26-82b1-2f5336c7dbd7"
+        } ],
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/appStoreVersions",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/appStoreVersions"
+        }
+      },
+      "appTags" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/appTags",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/appTags"
+        }
+      },
+      "preReleaseVersions" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/preReleaseVersions",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/preReleaseVersions"
+        }
+      },
+      "betaAppLocalizations" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/betaAppLocalizations",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/betaAppLocalizations"
+        }
+      },
+      "builds" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/builds",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/builds"
+        }
+      },
+      "betaLicenseAgreement" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/betaLicenseAgreement",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/betaLicenseAgreement"
+        }
+      },
+      "betaAppReviewDetail" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/betaAppReviewDetail",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/betaAppReviewDetail"
+        }
+      },
+      "appInfos" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/appInfos",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/appInfos"
+        }
+      },
+      "appClips" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/appClips",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/appClips"
+        }
+      },
+      "appPricePoints" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/appPricePoints",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/appPricePoints"
+        }
+      },
+      "endUserLicenseAgreement" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/endUserLicenseAgreement",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/endUserLicenseAgreement"
+        }
+      },
+      "appPriceSchedule" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/appPriceSchedule",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/appPriceSchedule"
+        }
+      },
+      "appAvailabilityV2" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/appAvailabilityV2",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/appAvailabilityV2"
+        }
+      },
+      "inAppPurchases" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/inAppPurchases",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/inAppPurchases"
+        }
+      },
+      "subscriptionGroups" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/subscriptionGroups",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/subscriptionGroups"
+        }
+      },
+      "retentionMessages" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/retentionMessages",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/retentionMessages"
+        }
+      },
+      "gameCenterEnabledVersions" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/gameCenterEnabledVersions",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/gameCenterEnabledVersions"
+        }
+      },
+      "performanceOverviews" : {
+        "links" : {
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/performanceOverviews"
+        }
+      },
+      "perfPowerMetrics" : {
+        "links" : {
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/perfPowerMetrics"
+        }
+      },
+      "appCustomProductPages" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/appCustomProductPages",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/appCustomProductPages"
+        }
+      },
+      "inAppPurchasesV2" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/inAppPurchasesV2",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/inAppPurchasesV2"
+        }
+      },
+      "promotedPurchases" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/promotedPurchases",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/promotedPurchases"
+        }
+      },
+      "appEvents" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/appEvents",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/appEvents"
+        }
+      },
+      "reviewSubmissions" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/reviewSubmissions",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/reviewSubmissions"
+        }
+      },
+      "subscriptionGracePeriod" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/subscriptionGracePeriod",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/subscriptionGracePeriod"
+        }
+      },
+      "customerReviews" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/customerReviews",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/customerReviews"
+        }
+      },
+      "customerReviewSummarizations" : {
+        "links" : {
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/customerReviewSummarizations"
+        }
+      },
+      "gameCenterDetail" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/gameCenterDetail",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/gameCenterDetail"
+        }
+      },
+      "appStoreVersionExperimentsV2" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/appStoreVersionExperimentsV2",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/appStoreVersionExperimentsV2"
+        }
+      },
+      "alternativeDistributionKey" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/alternativeDistributionKey",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/alternativeDistributionKey"
+        }
+      },
+      "analyticsReportRequests" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/analyticsReportRequests",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/analyticsReportRequests"
+        }
+      },
+      "marketplaceSearchDetail" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/marketplaceSearchDetail",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/marketplaceSearchDetail"
+        }
+      },
+      "betaBackgroundAssetReviewSubmissions" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/betaBackgroundAssetReviewSubmissions",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/betaBackgroundAssetReviewSubmissions"
+        }
+      },
+      "buildUploads" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/buildUploads",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/buildUploads"
+        }
+      },
+      "backgroundAssets" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/backgroundAssets",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/backgroundAssets"
+        }
+      },
+      "assetLibrary" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/assetLibrary",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/assetLibrary"
+        }
+      },
+      "betaFeedbackScreenshotSubmissions" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/betaFeedbackScreenshotSubmissions",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/betaFeedbackScreenshotSubmissions"
+        }
+      },
+      "betaFeedbackCrashSubmissions" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/betaFeedbackCrashSubmissions",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/betaFeedbackCrashSubmissions"
+        }
+      },
+      "searchKeywords" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/searchKeywords",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/searchKeywords"
+        }
+      },
+      "webhooks" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/webhooks",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/webhooks"
+        }
+      },
+      "androidToIosAppMappingDetails" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/relationships/androidToIosAppMappingDetails",
+          "related" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/androidToIosAppMappingDetails"
+        }
+      }
+    },
+    "links" : {
+      "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520"
+    }
+  } ],
+  "included" : [ {
+    "type" : "appStoreVersions",
+    "id" : "3175d067-1c05-4d26-82b1-2f5336c7dbd7",
+    "attributes" : {
+      "platform" : "IOS",
+      "versionString" : "1.0",
+      "appStoreState" : "PREPARE_FOR_SUBMISSION",
+      "appVersionState" : "PREPARE_FOR_SUBMISSION",
+      "copyright" : null,
+      "reviewType" : "APP_STORE",
+      "releaseType" : "AFTER_APPROVAL",
+      "earliestReleaseDate" : null,
+      "usesIdfa" : null,
+      "downloadable" : true,
+      "createdDate" : "2026-12-22T00:34:08-08:00"
+    },
+    "relationships" : {
+      "appStoreVersionLocalizations" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/appStoreVersionLocalizations",
+          "related" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/appStoreVersionLocalizations"
+        }
+      },
+      "build" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/build",
+          "related" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/build"
+        }
+      },
+      "appStoreVersionPhasedRelease" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/appStoreVersionPhasedRelease",
+          "related" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/appStoreVersionPhasedRelease"
+        }
+      },
+      "gameCenterAppVersion" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/gameCenterAppVersion",
+          "related" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/gameCenterAppVersion"
+        }
+      },
+      "routingAppCoverage" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/routingAppCoverage",
+          "related" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/routingAppCoverage"
+        }
+      },
+      "appStoreReviewDetail" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/appStoreReviewDetail",
+          "related" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/appStoreReviewDetail"
+        }
+      },
+      "appStoreVersionSubmission" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/appStoreVersionSubmission",
+          "related" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/appStoreVersionSubmission"
+        }
+      },
+      "appClipDefaultExperience" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/appClipDefaultExperience",
+          "related" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/appClipDefaultExperience"
+        }
+      },
+      "appStoreVersionExperiments" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/appStoreVersionExperiments",
+          "related" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/appStoreVersionExperiments"
+        }
+      },
+      "appStoreVersionExperimentsV2" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/appStoreVersionExperimentsV2",
+          "related" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/appStoreVersionExperimentsV2"
+        }
+      },
+      "customerReviews" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/customerReviews",
+          "related" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/customerReviews"
+        }
+      },
+      "alternativeDistributionPackage" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/alternativeDistributionPackage",
+          "related" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/alternativeDistributionPackage"
+        }
+      }
+    },
+    "links" : {
+      "self" : "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7"
+    }
+  } ],
+  "links" : {
+    "self" : "https://api.appstoreconnect.apple.com/v1/apps?filter%5BbundleId%5D=%22com.pebblerocket.wesnothrevival%22&filter%5BappStoreVersions.platform%5D=IOS&include=appStoreVersions&limit=50"
+  },
+  "meta" : {
+    "paging" : {
+      "total" : 1,
+      "limit" : 50
+    }
+  }
+}
+=======================================
+==========================
+KPI REQUEST (CD altool version:27.30.2 (2.1) ran uploadPackage using JWT(null))
+  URLRequest:
+    endpoint: https://contentdelivery.itunes.apple.com/MZContentDeliveryService/iris/v1/metricsAndLogging
+     timeout: 900 seconds
+      method: POST
+ httpHeaders: {
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "Content-Length" = 186;
+    "Content-Type" = "application/json";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+}
+    httpBody: {"data":{"attributes":{"items":[{"level":"INFO","message":"CD altool version:27.30.2 (2.1) ran uploadPackage using JWT(null)"}],"sourceApplication":"altool"},"type":"metricsAndLogging"}}
+==========================
+--- altool ---
+ContentDelivery version 27.30.2 (2.1) (API 1)
+Macintosh; macOS 27.3 26C62 (arm64)
+Free disk space: 30.123GB
+=======================================
+APP STORE CONNECT API list-builds REQUEST:
+
+         URL: https://api.appstoreconnect.apple.com/v1/builds?filter[app]=6850580520&filter[version]=18&filter[preReleaseVersion.platform]=IOS&include=preReleaseVersion,appStoreVersion,betaAppReviewSubmission,buildBetaDetail
+     timeout: 900 seconds
+      method: GET
+ httpHeaders: {
+    Accept = "application/json";
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+    "x-tx-correlation-key" = "A37EC4EB-6D27-4629-B29C-5B36FBB8D645-0";
+    "x-tx-request-id" = "20261226-201348-0";
+}
+    httpBody: 
+========================================
+==========================
+KPI RESPONSE (CD altool version:27.30.2 (2.1) ran uploadPackage using JWT(null))
+
+         URL: https://contentdelivery.itunes.apple.com/MZContentDeliveryService/iris/v1/metricsAndLogging
+ status code: 201 (created)
+    httpBody: {
+  "data" : {
+    "type" : "metricsAndLogging",
+    "id" : "e6774c0a-662b-4f21-9096-da1fb9d84cc7",
+    "links" : {
+      "self" : "https://contentdelivery.itunes.apple.com/MZContentDeliveryService/iris/v1/metricsAndLogging/e6774c0a-662b-4f21-9096-da1fb9d84cc7"
+    }
+  },
+  "links" : {
+    "self" : "https://contentdelivery.itunes.apple.com/MZContentDeliveryService/iris/v1/metricsAndLogging"
+  }
+}
+==========================
+    data =     {
+        id = "e6774c0a-662b-4f21-9096-da1fb9d84cc7";
+        links =         {
+            self = "https://contentdelivery.itunes.apple.com/MZContentDeliveryService/iris/v1/metricsAndLogging/e6774c0a-662b-4f21-9096-da1fb9d84cc7";
+        };
+        type = metricsAndLogging;
+    };
+    links =     {
+        self = "https://contentdelivery.itunes.apple.com/MZContentDeliveryService/iris/v1/metricsAndLogging";
+    };
+}
+=======================================
+APP STORE CONNECT API list-builds RESPONSE:
+
+         URL: https://api.appstoreconnect.apple.com/v1/builds?filter[app]=6850580520&filter[version]=18&filter[preReleaseVersion.platform]=IOS&include=preReleaseVersion,appStoreVersion,betaAppReviewSubmission,buildBetaDetail
+ status code: 200 (no error)
+ httpHeaders: {
+    "Content-Encoding" = gzip;
+    "Content-Type" = "application/json";
+    Date = "Sat, 26 Dec 2026 09:13:48 GMT";
+    Server = "daiquiri/5";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    Vary = "accept-encoding";
+    "apple-timing-app" = "33 ms";
+    b3 = "e8b15ab4530e34b0c3a39f2f7a792661-9ee8bc331ce5d575";
+    "x-apple-jingle-correlation-key" = 5CYVVNCTBY2LBQ5DT4XXU6JGME;
+    "x-b3-parentspanid" = 3b2a45d9587cd27d;
+    "x-b3-spanid" = 9ee8bc331ce5d575;
+    "x-b3-traceid" = e76d7a42d63ccfa4;
+    "x-daiquiri-debug-worker-pid" = "47262, 37705";
+    "x-daiquiri-instance" = "daiquiri:38493001:pv50p00it-hyhk12043901:7987:26HOTFIX54:daiquiri-amp-all-shared-ext-001-pv";
+    "x-rate-limit" = "user-hour-lim:3600;user-hour-rem:3598;";
+    "x-request-id" = 5CYVVNCTBY2LBQ5DT4XXU6JGME;
+    "x-responding-instance" = "ac-gateway-api:ac-gateway-api-main-6f488546ff-fck8n:ac-gateway-api-main-6f488546ff-fck8n:-1::::prod";
+    "x-unicorn-originated" = true;
+}
+    httpBody: {
+  "data" : [ ],
+  "included" : [ ],
+  "links" : {
+    "self" : "https://api.appstoreconnect.apple.com/v1/builds?filter%5Bapp%5D=6850580520&filter%5Bversion%5D=18&filter%5BpreReleaseVersion.platform%5D=IOS&include=preReleaseVersion%2CbetaAppReviewSubmission%2CappStoreVersion%2CbuildBetaDetail"
+  },
+  "meta" : {
+    "paging" : {
+      "total" : 0,
+      "limit" : 50
+    }
+  }
+}
+=======================================
+=======================================
+APP STORE CONNECT API list-buildUploads REQUEST:
+
+         URL: https://api.appstoreconnect.apple.com/v1/apps/6850580520/buildUploads?filter[cfBundleShortVersionString]=1.18.8&filter[cfBundleVersion]=18&filter[platform]=IOS
+     timeout: 900 seconds
+      method: GET
+ httpHeaders: {
+    Accept = "application/json";
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+    "x-tx-correlation-key" = "E4EDE0D4-EF6D-4D11-8BA0-75D8DEC44A3A-0";
+    "x-tx-request-id" = "20261226-201348-0";
+}
+    httpBody: 
+========================================
+=======================================
+APP STORE CONNECT API list-buildUploads RESPONSE:
+
+         URL: https://api.appstoreconnect.apple.com/v1/apps/6850580520/buildUploads?filter[cfBundleShortVersionString]=1.18.8&filter[cfBundleVersion]=18&filter[platform]=IOS
+ status code: 200 (no error)
+ httpHeaders: {
+    "Content-Encoding" = gzip;
+    "Content-Type" = "application/json";
+    Date = "Sat, 26 Dec 2026 09:13:49 GMT";
+    Server = "daiquiri/5";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    Vary = "accept-encoding";
+    "apple-timing-app" = "49 ms";
+    b3 = "0e24c602132e91e29c28abb252b9908a-fa93ee9898c9a224";
+    "x-apple-jingle-correlation-key" = BYSMMAQTF2I6FHBIVOZFFOMQRI;
+    "x-b3-parentspanid" = db7f8ae0f79ef7e9;
+    "x-b3-spanid" = fa93ee9898c9a224;
+    "x-b3-traceid" = df02ac5b400ef30d;
+    "x-daiquiri-debug-worker-pid" = "10995, 37703";
+    "x-daiquiri-instance" = "daiquiri:38493001:pv50p00it-hyhk12043901:7987:26HOTFIX54:daiquiri-amp-all-shared-ext-001-pv";
+    "x-rate-limit" = "user-hour-lim:3600;user-hour-rem:3597;";
+    "x-request-id" = BYSMMAQTF2I6FHBIVOZFFOMQRI;
+    "x-responding-instance" = "ac-gateway-api:ac-gateway-api-main-6f488546ff-jwwnq:ac-gateway-api-main-6f488546ff-jwwnq:-1::::prod";
+    "x-unicorn-originated" = true;
+}
+    httpBody: {
+  "data" : [ ],
+  "links" : {
+    "self" : "https://api.appstoreconnect.apple.com/v1/apps/6850580520/buildUploads?filter%5BcfBundleShortVersionString%5D=1.18.8&filter%5BcfBundleVersion%5D=18&filter%5Bplatform%5D=IOS"
+  },
+  "meta" : {
+    "paging" : {
+      "total" : 0,
+      "limit" : 50
+    }
+  }
+}
+=======================================
+=======================================
+CREATE BUILD (ASSET_UPLOAD) REQUEST:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploads
+     timeout: 900 seconds
+      method: POST
+ httpHeaders: {
+    Accept = "application/json";
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "Content-Length" = 192;
+    "Content-Type" = "application/json";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+}
+    httpBody: {"data":{"attributes":{"cfBundleShortVersionString":"1.18.8","cfBundleVersion":"18","platform":"IOS"},"relationships":{"app":{"data":{"id":"6850580520","type":"apps"}}},"type":"buildUploads"}}
+========================================
+=======================================
+CREATE BUILD (ASSET_UPLOAD) RESPONSE:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploads
+ status code: 201 (created)
+ httpHeaders: {
+    "Content-Encoding" = gzip;
+    "Content-Type" = "application/json";
+    Date = "Sat, 26 Dec 2026 09:13:50 GMT";
+    Location = "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66";
+    Server = "daiquiri/5";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    Vary = "accept-encoding";
+    "apple-timing-app" = "121 ms";
+    b3 = "fc9da8fb78fd1c3976faa9bc8efbe0c8-760f5a17b3a71f30";
+    "x-apple-jingle-correlation-key" = 7SO2R63Y7UODS5X2VG6I567AZA;
+    "x-b3-parentspanid" = c7e3a6a625f5ca10;
+    "x-b3-spanid" = 760f5a17b3a71f30;
+    "x-b3-traceid" = f2a4521d246a0060;
+    "x-daiquiri-debug-worker-pid" = "47258, 37708";
+    "x-daiquiri-instance" = "daiquiri:38493001:pv50p00it-hyhk12043901:7987:26HOTFIX54:daiquiri-amp-all-shared-ext-001-pv";
+    "x-rate-limit" = "user-hour-lim:3600;user-hour-rem:3596;";
+    "x-request-id" = 7SO2R63Y7UODS5X2VG6I567AZA;
+    "x-responding-instance" = "ac-gateway-api:ac-gateway-api-main-6f488546ff-f2294:ac-gateway-api-main-6f488546ff-f2294:-1::::prod";
+    "x-unicorn-originated" = true;
+}
+    httpBody: {
+  "data" : {
+    "type" : "buildUploads",
+    "id" : "69dcb011-67ed-4cd9-895b-878c29a9ed66",
+    "attributes" : {
+      "cfBundleShortVersionString" : "1.18.8",
+      "cfBundleVersion" : "18",
+      "createdDate" : "2026-12-26T01:13:50.012-08:00",
+      "state" : {
+        "errors" : [ ],
+        "warnings" : [ ],
+        "infos" : [ ],
+        "state" : "AWAITING_UPLOAD"
+      },
+      "platform" : "IOS",
+      "uploadedDate" : null
+    },
+    "relationships" : {
+      "buildUploadFiles" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66/relationships/buildUploadFiles",
+          "related" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66/buildUploadFiles"
+        }
+      },
+      "buildUploadBundles" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66/relationships/buildUploadBundles",
+          "related" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66/buildUploadBundles"
+        }
+      },
+      "deliveryNotifications" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66/relationships/deliveryNotifications"
+        }
+      }
+    },
+    "links" : {
+      "self" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66"
+    }
+  },
+  "links" : {
+    "self" : "https://api.appstoreconnect.apple.com/v1/buildUploads"
+  }
+}
+=======================================
+           File size: 439961921
+            Apple ID: 6850580520
+Short version string: 1.18.8
+      Version string: 18
+            Platform: iOS App
+=======================================
+APP STORE CONNECT API build-uploads REQUEST:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66
+     timeout: 900 seconds
+      method: GET
+ httpHeaders: {
+    Accept = "application/json";
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+    "x-tx-correlation-key" = "5949615C-2CD3-4B34-8D0C-CCC83082B675-0";
+    "x-tx-request-id" = "20261226-201351-0";
+}
+    httpBody: 
+========================================
+=======================================
+APP STORE CONNECT API build-uploads RESPONSE:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66
+ status code: 200 (no error)
+ httpHeaders: {
+    "Content-Encoding" = gzip;
+    "Content-Type" = "application/json";
+    Date = "Sat, 26 Dec 2026 09:13:52 GMT";
+    Server = "daiquiri/5";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    Vary = "accept-encoding";
+    "apple-timing-app" = "44 ms";
+    b3 = "54dd06e25908b3edaffe7ce8e944d2e5-9f96bdacfe8e33a0";
+    "x-apple-jingle-correlation-key" = KTOQNYSZBCZ63L76PTUOSRGS4U;
+    "x-b3-parentspanid" = 0933f8011f077121;
+    "x-b3-spanid" = 9f96bdacfe8e33a0;
+    "x-b3-traceid" = 65c0725a276088b1;
+    "x-daiquiri-debug-worker-pid" = "19874, 37725";
+    "x-daiquiri-instance" = "daiquiri:38493001:pv50p00it-hyhk12043901:7987:26HOTFIX54:daiquiri-amp-all-shared-ext-001-pv";
+    "x-rate-limit" = "user-hour-lim:3600;user-hour-rem:3595;";
+    "x-request-id" = KTOQNYSZBCZ63L76PTUOSRGS4U;
+    "x-responding-instance" = "ac-gateway-api:ac-gateway-api-main-6f488546ff-jwtsf:ac-gateway-api-main-6f488546ff-jwtsf:-1::::prod";
+    "x-unicorn-originated" = true;
+}
+    httpBody: {
+  "data" : {
+    "type" : "buildUploads",
+    "id" : "69dcb011-67ed-4cd9-895b-878c29a9ed66",
+    "attributes" : {
+      "cfBundleShortVersionString" : "1.18.8",
+      "cfBundleVersion" : "18",
+      "createdDate" : "2026-12-26T01:13:50-08:00",
+      "state" : {
+        "errors" : [ ],
+        "warnings" : [ ],
+        "infos" : [ ],
+        "state" : "AWAITING_UPLOAD"
+      },
+      "platform" : "IOS",
+      "uploadedDate" : null
+    },
+    "relationships" : {
+      "buildUploadFiles" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66/relationships/buildUploadFiles",
+          "related" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66/buildUploadFiles"
+        }
+      },
+      "buildUploadBundles" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66/relationships/buildUploadBundles",
+          "related" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66/buildUploadBundles"
+        }
+      },
+      "deliveryNotifications" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66/relationships/deliveryNotifications"
+        }
+      }
+    },
+    "links" : {
+      "self" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66"
+    }
+  },
+  "links" : {
+    "self" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66"
+  }
+}
+=======================================
+=======================================
+APP STORE CONNECT API REQUEST:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66/buildUploadFiles
+     timeout: 900 seconds
+      method: GET
+ httpHeaders: {
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+    "x-tx-correlation-key" = "5949615C-2CD3-4B34-8D0C-CCC83082B675-1";
+    "x-tx-request-id" = "20261226-201352-1";
+}
+    httpBody: 
+========================================
+=======================================
+APP STORE CONNECT API RESPONSE:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66/buildUploadFiles
+ status code: 200 (no error)
+ httpHeaders: {
+    "Content-Encoding" = gzip;
+    "Content-Type" = "application/json";
+    Date = "Sat, 26 Dec 2026 09:13:52 GMT";
+    Server = "daiquiri/5";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    Vary = "accept-encoding";
+    "apple-timing-app" = "24 ms";
+    b3 = "6cd45c5a67de059f4198d497ad18b4ee-40a78866c1f16dea";
+    "x-apple-jingle-correlation-key" = NTKFYWTH3YCZ6QMY2SL22GFU5Y;
+    "x-b3-parentspanid" = 448e8d38aa5af4db;
+    "x-b3-spanid" = 40a78866c1f16dea;
+    "x-b3-traceid" = d941c7267b5f874b;
+    "x-daiquiri-debug-worker-pid" = "47258, 37725";
+    "x-daiquiri-instance" = "daiquiri:38493001:pv50p00it-hyhk12043901:7987:26HOTFIX54:daiquiri-amp-all-shared-ext-001-pv";
+    "x-rate-limit" = "user-hour-lim:3600;user-hour-rem:3594;";
+    "x-request-id" = NTKFYWTH3YCZ6QMY2SL22GFU5Y;
+    "x-responding-instance" = "ac-gateway-api:ac-gateway-api-main-6f488546ff-vpf4g:ac-gateway-api-main-6f488546ff-vpf4g:-1::::prod";
+    "x-unicorn-originated" = true;
+}
+    httpBody: {
+  "data" : [ ],
+  "links" : {
+    "self" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66/buildUploadFiles"
+  },
+  "meta" : {
+    "paging" : {
+      "total" : 0,
+      "limit" : 50
+    }
+  }
+}
+=======================================
+stdout: spi-output-file: /var/folders/h3/h0mqynds28dg4v1sdzpp0t3r0000gn/T/DTAppAnalyzerExtractorOutput-21384602-1865-4CF4-8EBA-1FA082D14722.zip
+
+=======================================
+RETRIEVE UPLOAD OPERATIONS (UPLOADING ASSET DESCRIPTION) REQUEST:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles
+     timeout: 900 seconds
+      method: POST
+ httpHeaders: {
+    Accept = "application/json";
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "Content-Length" = 323;
+    "Content-Type" = "application/json";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+}
+    httpBody: {"data":{"attributes":{"assetType":"ASSET_DESCRIPTION","fileName":"asset-description-78EE535B-1BD1-4A57-A8F7-FE25C93D824F.xml","fileSize":13135524,"uti":"com.apple.binary-property-list"},"relationships":{"buildUpload":{"data":{"id":"69dcb011-67ed-4cd9-895b-878c29a9ed66","type":"buildUploads"}}},"type":"buildUploadFiles"}}
+========================================
+=======================================
+RETRIEVE UPLOAD OPERATIONS (UPLOADING ASSET DESCRIPTION) RESPONSE:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles
+ status code: 201 (created)
+ httpHeaders: {
+    "Content-Encoding" = gzip;
+    "Content-Type" = "application/json";
+    Date = "Sat, 26 Dec 2026 09:14:38 GMT";
+    Location = "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f";
+    Server = "daiquiri/5";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    Vary = "accept-encoding";
+    "apple-timing-app" = "214 ms";
+    b3 = "9a959d65e6fac53d05932ba2ef8d8ae5-2660e77b5b86ce68";
+    "x-apple-jingle-correlation-key" = TKKZ2ZPG7LCT2BMTFORO7DMK4U;
+    "x-b3-parentspanid" = bc86c312fb8d5243;
+    "x-b3-spanid" = 2660e77b5b86ce68;
+    "x-b3-traceid" = 4086fb3942e0392b;
+    "x-daiquiri-debug-worker-pid" = "19889, 37708";
+    "x-daiquiri-instance" = "daiquiri:38493001:pv50p00it-hyhk12043901:7987:26HOTFIX54:daiquiri-amp-all-shared-ext-001-pv";
+    "x-rate-limit" = "user-hour-lim:3600;user-hour-rem:3593;";
+    "x-request-id" = TKKZ2ZPG7LCT2BMTFORO7DMK4U;
+    "x-responding-instance" = "ac-gateway-api:ac-gateway-api-main-6f488546ff-b5vnw:ac-gateway-api-main-6f488546ff-b5vnw:-1::::prod";
+    "x-unicorn-originated" = true;
+}
+    httpBody: {
+  "data" : {
+    "type" : "buildUploadFiles",
+    "id" : "ebb99aa7-a839-48e3-b676-2de47f95f76f",
+    "attributes" : {
+      "assetDeliveryState" : {
+        "errors" : [ ],
+        "warnings" : [ ],
+        "state" : "AWAITING_UPLOAD"
+      },
+      "assetToken" : "PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/d94beee1-bbae-4db6-bcf9-e934be17919b",
+      "assetType" : "ASSET_DESCRIPTION",
+      "fileName" : "asset-description-78EE535B-1BD1-4A57-A8F7-FE25C93D824F.xml",
+      "fileSize" : 13135524,
+      "sourceFileChecksums" : {
+        "file" : null,
+        "composite" : null
+      },
+      "uploadOperations" : [ {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/fyxhMOHICwY8OyXeHtNdwgF6vZ5brXrZAhY9vQ9XvXk_U003d-1798276478466?partNumber=2&uploadId=c693ff90-010c-11f2-873c-7a665a952a6b&apple-asset-repo-correlation-key=TKKZ2ZPG7LCT2BMTFORO7DMK4U&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091438Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=c8cace72d0fe826615652eb4e58dbdd95f1b64c4a7f39f6a72f7c2b30f380f84",
+        "length" : 5242880,
+        "offset" : 5242880,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:14:38.63-08:00",
+        "partNumber" : 2,
+        "entityTag" : null
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/fyxhMOHICwY8OyXeHtNdwgF6vZ5brXrZAhY9vQ9XvXk_U003d-1798276478466?partNumber=3&uploadId=c693ff90-010c-11f2-873c-7a665a952a6b&apple-asset-repo-correlation-key=TKKZ2ZPG7LCT2BMTFORO7DMK4U&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091438Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=341cab22790a2b6b0a966f825ec36ad00f929eb8fc8ef42ecf0903b4f4efeb82",
+        "length" : 2649764,
+        "offset" : 10485760,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:14:38.63-08:00",
+        "partNumber" : 3,
+        "entityTag" : null
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/fyxhMOHICwY8OyXeHtNdwgF6vZ5brXrZAhY9vQ9XvXk_U003d-1798276478466?partNumber=1&uploadId=c693ff90-010c-11f2-873c-7a665a952a6b&apple-asset-repo-correlation-key=TKKZ2ZPG7LCT2BMTFORO7DMK4U&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091438Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=1512cb96d4a00d3fda11875e49bfaef64f021c4883561825a548201efda4d017",
+        "length" : 5242880,
+        "offset" : 0,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:14:38.63-08:00",
+        "partNumber" : 1,
+        "entityTag" : null
+      } ],
+      "uti" : "com.apple.binary-property-list"
+    },
+    "links" : {
+      "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f"
+    }
+  },
+  "links" : {
+    "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles"
+  }
+}
+=======================================
+--- altool ---
+ContentDelivery version 2.1
+Macintosh; macOS 27.3 26C62 (arm64)
+Free disk space: 29.658GB
+=======================================
+UPLOADING ASSET DESCRIPTION
+=======================================
+[GRAPH-asset-description-78EE535B-1BD1-4A57-A8F7-FE25C93D824F.xml],time,Mbps,totalBytesTransferred
+File checksum: 5e6f88911b7977e71788c4eb41919fa9
+Composite checksum: f51f04b1bb122e822bab22242923a48c-3-5242880
+Estimated Part Size: 5242880,
+Part Checksums: (
+    7684e0857dd4472268d0229096a39f3d,
+    9cdd7b6ff2410790bd9ccf1537da5202,
+    57bf6483f9fba156c2847ec02d607eda
+)
+[GRAPH-asset-description-78EE535B-1BD1-4A57-A8F7-FE25C93D824F.xml],0.539029874955304,0,2097152
+[GRAPH-asset-description-78EE535B-1BD1-4A57-A8F7-FE25C93D824F.xml],0.8876573332818225,0,4194304
+[GRAPH-asset-description-78EE535B-1BD1-4A57-A8F7-FE25C93D824F.xml],0.8883362082997337,0,6291456
+[GRAPH-asset-description-78EE535B-1BD1-4A57-A8F7-FE25C93D824F.xml],1.525121124926955,77.00405566516876,7340032
+[GRAPH-asset-description-78EE535B-1BD1-4A57-A8F7-FE25C93D824F.xml],1.980593249900267,77.00405566516876,8388608
+[GRAPH-asset-description-78EE535B-1BD1-4A57-A8F7-FE25C93D824F.xml],2.711683624889702,10.79547347940135,8941220
+[GRAPH-asset-description-78EE535B-1BD1-4A57-A8F7-FE25C93D824F.xml],3.495270999963395,10.79547347940135,9989796
+[GRAPH-asset-description-78EE535B-1BD1-4A57-A8F7-FE25C93D824F.xml],4.011885624960996,12.20085499715293,11038372
+[GRAPH-PART-COMPLETE-3],5.024047017097473,4.228137095838041
+[GRAPH-PART-COMPLETE-2],5.946243047714233,7.065276121246197
+[GRAPH-asset-description-78EE535B-1BD1-4A57-A8F7-FE25C93D824F.xml],6.134355499991216,8.076570505053896,12086948
+[GRAPH-asset-description-78EE535B-1BD1-4A57-A8F7-FE25C93D824F.xml],7.971038958290592,6.672845673255357,13135524
+[GRAPH-PART-COMPLETE-1],11.68988108634949,3.590747136097868
+=======================================
+GET UPLOAD STATE (ASSET_DESCRIPTION) REQUEST:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f
+     timeout: 900 seconds
+      method: GET
+ httpHeaders: {
+    Accept = "application/json";
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "Content-Type" = "application/json";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+}
+    httpBody: 
+========================================
+=======================================
+GET UPLOAD STATE (ASSET_DESCRIPTION) RESPONSE:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f
+ status code: 200 (no error)
+ httpHeaders: {
+    "Content-Encoding" = gzip;
+    "Content-Type" = "application/json";
+    Date = "Sat, 26 Dec 2026 09:14:50 GMT";
+    Server = "daiquiri/5";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    Vary = "accept-encoding";
+    "apple-timing-app" = "227 ms";
+    b3 = "890d51e2daea00c38aa698aaf0023ebc-b8e027376da79a11";
+    "x-apple-jingle-correlation-key" = REGVDYW25IAMHCVGTCVPAAR6XQ;
+    "x-b3-parentspanid" = d8242bcacba741a8;
+    "x-b3-spanid" = b8e027376da79a11;
+    "x-b3-traceid" = 4ed9c10dde58493e;
+    "x-daiquiri-debug-worker-pid" = "47268, 37708";
+    "x-daiquiri-instance" = "daiquiri:38493001:pv50p00it-hyhk12043901:7987:26HOTFIX54:daiquiri-amp-all-shared-ext-001-pv";
+    "x-rate-limit" = "user-hour-lim:3600;user-hour-rem:3586;";
+    "x-request-id" = REGVDYW25IAMHCVGTCVPAAR6XQ;
+    "x-responding-instance" = "ac-gateway-api:ac-gateway-api-main-6f488546ff-jwwnq:ac-gateway-api-main-6f488546ff-jwwnq:-1::::prod";
+    "x-unicorn-originated" = true;
+}
+    httpBody: {
+  "data" : {
+    "type" : "buildUploadFiles",
+    "id" : "ebb99aa7-a839-48e3-b676-2de47f95f76f",
+    "attributes" : {
+      "assetDeliveryState" : {
+        "errors" : [ ],
+        "warnings" : [ ],
+        "state" : "AWAITING_UPLOAD"
+      },
+      "assetToken" : "PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/d94beee1-bbae-4db6-bcf9-e934be17919b",
+      "assetType" : "ASSET_DESCRIPTION",
+      "fileName" : "asset-description-78EE535B-1BD1-4A57-A8F7-FE25C93D824F.xml",
+      "fileSize" : 13135524,
+      "sourceFileChecksums" : {
+        "file" : null,
+        "composite" : null
+      },
+      "uploadOperations" : [ {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/fyxhMOHICwY8OyXeHtNdwgF6vZ5brXrZAhY9vQ9XvXk_U003d-1798276478466?partNumber=3&uploadId=c693ff90-010c-11f2-873c-7a665a952a6b&apple-asset-repo-correlation-key=TKKZ2ZPG7LCT2BMTFORO7DMK4U&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091438Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=341cab22790a2b6b0a966f825ec36ad00f929eb8fc8ef42ecf0903b4f4efeb82",
+        "length" : 2649764,
+        "offset" : 10485760,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:14:38.63-08:00",
+        "partNumber" : 3,
+        "entityTag" : "57BF6483F9FBA156C2847EC02D607EDA"
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/fyxhMOHICwY8OyXeHtNdwgF6vZ5brXrZAhY9vQ9XvXk_U003d-1798276478466?partNumber=1&uploadId=c693ff90-010c-11f2-873c-7a665a952a6b&apple-asset-repo-correlation-key=TKKZ2ZPG7LCT2BMTFORO7DMK4U&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091438Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=1512cb96d4a00d3fda11875e49bfaef64f021c4883561825a548201efda4d017",
+        "length" : 5242880,
+        "offset" : 0,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:14:38.63-08:00",
+        "partNumber" : 1,
+        "entityTag" : "7684E0857DD4472268D0229096A39F3D"
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/fyxhMOHICwY8OyXeHtNdwgF6vZ5brXrZAhY9vQ9XvXk_U003d-1798276478466?partNumber=2&uploadId=c693ff90-010c-11f2-873c-7a665a952a6b&apple-asset-repo-correlation-key=TKKZ2ZPG7LCT2BMTFORO7DMK4U&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091438Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=c8cace72d0fe826615652eb4e58dbdd95f1b64c4a7f39f6a72f7c2b30f380f84",
+        "length" : 5242880,
+        "offset" : 5242880,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:14:38.63-08:00",
+        "partNumber" : 2,
+        "entityTag" : "9CDD7B6FF2410790BD9CCF1537DA5202"
+      } ],
+      "uti" : "com.apple.binary-property-list"
+    },
+    "links" : {
+      "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f"
+    }
+  },
+  "links" : {
+    "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f"
+  }
+}
+=======================================
+=======================================
+CHANGE UPLOAD STATE TO COMPLETE (UPLOADING ASSET DESCRIPTION)
+=======================================
+=======================================
+CHANGE UPLOAD STATE TO COMPLETE (UPLOADING ASSET DESCRIPTION) REQUEST:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f
+     timeout: 900 seconds
+      method: PATCH
+ httpHeaders: {
+    Accept = "application/json";
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "Content-Length" = 111;
+    "Content-Type" = "application/json";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+}
+    httpBody: {"data":{"attributes":{"uploaded":true},"id":"ebb99aa7-a839-48e3-b676-2de47f95f76f","type":"buildUploadFiles"}}
+========================================
+=======================================
+CHANGE UPLOAD STATE TO COMPLETE (UPLOADING ASSET DESCRIPTION) RESPONSE:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f
+ status code: 200 (no error)
+ httpHeaders: {
+    "Content-Encoding" = gzip;
+    "Content-Type" = "application/json";
+    Date = "Sat, 26 Dec 2026 09:14:52 GMT";
+    Server = "daiquiri/5";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    Vary = "accept-encoding";
+    "apple-timing-app" = "1013 ms";
+    b3 = "f2f36d9d1dbe8a1fb5d372f3fd5fc4c2-6e8ac21c6f6e76d0";
+    "x-apple-jingle-correlation-key" = 6LZW3HI5X2FB7NOTOLZ72X6EYI;
+    "x-b3-parentspanid" = a19d4baa0dba826d;
+    "x-b3-spanid" = 6e8ac21c6f6e76d0;
+    "x-b3-traceid" = d8e85db439ce2514;
+    "x-daiquiri-debug-worker-pid" = "47272, 37708";
+    "x-daiquiri-instance" = "daiquiri:38493001:pv50p00it-hyhk12043901:7987:26HOTFIX54:daiquiri-amp-all-shared-ext-001-pv";
+    "x-rate-limit" = "user-hour-lim:3600;user-hour-rem:3585;";
+    "x-request-id" = 6LZW3HI5X2FB7NOTOLZ72X6EYI;
+    "x-responding-instance" = "ac-gateway-api:ac-gateway-api-main-6f488546ff-g8rlp:ac-gateway-api-main-6f488546ff-g8rlp:-1::::prod";
+    "x-unicorn-originated" = true;
+}
+    httpBody: {
+  "data" : {
+    "type" : "buildUploadFiles",
+    "id" : "ebb99aa7-a839-48e3-b676-2de47f95f76f",
+    "attributes" : {
+      "assetDeliveryState" : {
+        "errors" : [ ],
+        "warnings" : [ ],
+        "state" : "UPLOAD_COMPLETE"
+      },
+      "assetToken" : "PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/d94beee1-bbae-4db6-bcf9-e934be17919b",
+      "assetType" : "ASSET_DESCRIPTION",
+      "fileName" : "asset-description-78EE535B-1BD1-4A57-A8F7-FE25C93D824F.xml",
+      "fileSize" : 13135524,
+      "sourceFileChecksums" : {
+        "file" : null,
+        "composite" : {
+          "hash" : "f51f04b1bb122e822bab22242923a48c-3-5242880",
+          "algorithm" : "MD5"
+        }
+      },
+      "uploadOperations" : null,
+      "uti" : "com.apple.binary-property-list"
+    },
+    "links" : {
+      "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f"
+    }
+  },
+  "links" : {
+    "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f"
+  }
+}
+=======================================
+========================================
+Set ASSET_DESCRIPTION status to UPLOAD_COMPLETE
+========================================
+=======================================
+GET UPLOAD STATE (ASSET_DESCRIPTION) REQUEST:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f
+     timeout: 900 seconds
+      method: GET
+ httpHeaders: {
+    Accept = "application/json";
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "Content-Type" = "application/json";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+}
+    httpBody: 
+========================================
+=======================================
+GET UPLOAD STATE (ASSET_DESCRIPTION) RESPONSE:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f
+ status code: 200 (no error)
+ httpHeaders: {
+    "Content-Encoding" = gzip;
+    "Content-Type" = "application/json";
+    Date = "Sat, 26 Dec 2026 09:14:52 GMT";
+    Server = "daiquiri/5";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    Vary = "accept-encoding";
+    "apple-timing-app" = "58 ms";
+    b3 = "45124012c5964764556762e451a1eff9-d1f3c9312f16a8b1";
+    "x-apple-jingle-correlation-key" = IUJEAEWFSZDWIVLHMLSFDIPP7E;
+    "x-b3-parentspanid" = 3f75212858b1cb7e;
+    "x-b3-spanid" = d1f3c9312f16a8b1;
+    "x-b3-traceid" = 03387eb28ce966ae;
+    "x-daiquiri-debug-worker-pid" = "19877, 37708";
+    "x-daiquiri-instance" = "daiquiri:38493001:pv50p00it-hyhk12043901:7987:26HOTFIX54:daiquiri-amp-all-shared-ext-001-pv";
+    "x-rate-limit" = "user-hour-lim:3600;user-hour-rem:3584;";
+    "x-request-id" = IUJEAEWFSZDWIVLHMLSFDIPP7E;
+    "x-responding-instance" = "ac-gateway-api:ac-gateway-api-main-6f488546ff-f2294:ac-gateway-api-main-6f488546ff-f2294:-1::::prod";
+    "x-unicorn-originated" = true;
+}
+    httpBody: {
+  "data" : {
+    "type" : "buildUploadFiles",
+    "id" : "ebb99aa7-a839-48e3-b676-2de47f95f76f",
+    "attributes" : {
+      "assetDeliveryState" : {
+        "errors" : [ ],
+        "warnings" : [ ],
+        "state" : "UPLOAD_COMPLETE"
+      },
+      "assetToken" : "PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/d94beee1-bbae-4db6-bcf9-e934be17919b",
+      "assetType" : "ASSET_DESCRIPTION",
+      "fileName" : "asset-description-78EE535B-1BD1-4A57-A8F7-FE25C93D824F.xml",
+      "fileSize" : 13135524,
+      "sourceFileChecksums" : {
+        "file" : null,
+        "composite" : {
+          "hash" : "f51f04b1bb122e822bab22242923a48c-3-5242880",
+          "algorithm" : "MD5"
+        }
+      },
+      "uploadOperations" : null,
+      "uti" : "com.apple.binary-property-list"
+    },
+    "links" : {
+      "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f"
+    }
+  },
+  "links" : {
+    "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f"
+  }
+}
+=======================================
+=======================================
+GET UPLOAD STATE (ASSET_DESCRIPTION) REQUEST:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f
+     timeout: 900 seconds
+      method: GET
+ httpHeaders: {
+    Accept = "application/json";
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "Content-Type" = "application/json";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+}
+    httpBody: 
+========================================
+=======================================
+GET UPLOAD STATE (ASSET_DESCRIPTION) RESPONSE:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f
+ status code: 200 (no error)
+ httpHeaders: {
+    "Content-Encoding" = gzip;
+    "Content-Type" = "application/json";
+    Date = "Sat, 26 Dec 2026 09:14:57 GMT";
+    Server = "daiquiri/5";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    Vary = "accept-encoding";
+    "apple-timing-app" = "39 ms";
+    b3 = "461cc67b77fad0886966bdb626549732-502c7bf69d19670e";
+    "x-apple-jingle-correlation-key" = IYOMM63X7LIIQ2LGXW3CMVEXGI;
+    "x-b3-parentspanid" = 21f31b363e55b73f;
+    "x-b3-spanid" = 502c7bf69d19670e;
+    "x-b3-traceid" = dcb08f1e59d7739b;
+    "x-daiquiri-debug-worker-pid" = "19896, 37708";
+    "x-daiquiri-instance" = "daiquiri:38493001:pv50p00it-hyhk12043901:7987:26HOTFIX54:daiquiri-amp-all-shared-ext-001-pv";
+    "x-rate-limit" = "user-hour-lim:3600;user-hour-rem:3581;";
+    "x-request-id" = IYOMM63X7LIIQ2LGXW3CMVEXGI;
+    "x-responding-instance" = "ac-gateway-api:ac-gateway-api-main-6f488546ff-p75qs:ac-gateway-api-main-6f488546ff-p75qs:-1::::prod";
+    "x-unicorn-originated" = true;
+}
+    httpBody: {
+  "data" : {
+    "type" : "buildUploadFiles",
+    "id" : "ebb99aa7-a839-48e3-b676-2de47f95f76f",
+    "attributes" : {
+      "assetDeliveryState" : {
+        "errors" : [ ],
+        "warnings" : [ ],
+        "state" : "UPLOAD_COMPLETE"
+      },
+      "assetToken" : "PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/d94beee1-bbae-4db6-bcf9-e934be17919b",
+      "assetType" : "ASSET_DESCRIPTION",
+      "fileName" : "asset-description-78EE535B-1BD1-4A57-A8F7-FE25C93D824F.xml",
+      "fileSize" : 13135524,
+      "sourceFileChecksums" : {
+        "file" : {
+          "hash" : "5e6f88911b7977e71788c4eb41919fa9",
+          "algorithm" : "MD5"
+        },
+        "composite" : {
+          "hash" : "f51f04b1bb122e822bab22242923a48c-3-5242880",
+          "algorithm" : "MD5"
+        }
+      },
+      "uploadOperations" : null,
+      "uti" : "com.apple.binary-property-list"
+    },
+    "links" : {
+      "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f"
+    }
+  },
+  "links" : {
+    "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f"
+  }
+}
+=======================================
+=======================================
+GET UPLOAD STATE (ASSET_DESCRIPTION) REQUEST:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f
+     timeout: 900 seconds
+      method: GET
+ httpHeaders: {
+    Accept = "application/json";
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "Content-Type" = "application/json";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+}
+    httpBody: 
+========================================
+=======================================
+GET UPLOAD STATE (ASSET_DESCRIPTION) RESPONSE:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f
+ status code: 200 (no error)
+ httpHeaders: {
+    "Content-Encoding" = gzip;
+    "Content-Type" = "application/json";
+    Date = "Sat, 26 Dec 2026 09:15:03 GMT";
+    Server = "daiquiri/5";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    Vary = "accept-encoding";
+    "apple-timing-app" = "43 ms";
+    b3 = "efd13e7a2253ff201f2dba240033a9c0-8eebb8e113e16955";
+    "x-apple-jingle-correlation-key" = 57IT46RCKP7SAHZNXISAAM5JYA;
+    "x-b3-parentspanid" = 54c79afbffa29297;
+    "x-b3-spanid" = 8eebb8e113e16955;
+    "x-b3-traceid" = 1003cb2ff446ac91;
+    "x-daiquiri-debug-worker-pid" = "11010, 37708";
+    "x-daiquiri-instance" = "daiquiri:38493001:pv50p00it-hyhk12043901:7987:26HOTFIX54:daiquiri-amp-all-shared-ext-001-pv";
+    "x-rate-limit" = "user-hour-lim:3600;user-hour-rem:3578;";
+    "x-request-id" = 57IT46RCKP7SAHZNXISAAM5JYA;
+    "x-responding-instance" = "ac-gateway-api:ac-gateway-api-main-6f488546ff-mlxvm:ac-gateway-api-main-6f488546ff-mlxvm:-1::::prod";
+    "x-unicorn-originated" = true;
+}
+    httpBody: {
+  "data" : {
+    "type" : "buildUploadFiles",
+    "id" : "ebb99aa7-a839-48e3-b676-2de47f95f76f",
+    "attributes" : {
+      "assetDeliveryState" : {
+        "errors" : [ ],
+        "warnings" : [ ],
+        "state" : "UPLOAD_COMPLETE"
+      },
+      "assetToken" : "PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/d94beee1-bbae-4db6-bcf9-e934be17919b",
+      "assetType" : "ASSET_DESCRIPTION",
+      "fileName" : "asset-description-78EE535B-1BD1-4A57-A8F7-FE25C93D824F.xml",
+      "fileSize" : 13135524,
+      "sourceFileChecksums" : {
+        "file" : {
+          "hash" : "5e6f88911b7977e71788c4eb41919fa9",
+          "algorithm" : "MD5"
+        },
+        "composite" : {
+          "hash" : "f51f04b1bb122e822bab22242923a48c-3-5242880",
+          "algorithm" : "MD5"
+        }
+      },
+      "uploadOperations" : null,
+      "uti" : "com.apple.binary-property-list"
+    },
+    "links" : {
+      "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f"
+    }
+  },
+  "links" : {
+    "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f"
+  }
+}
+=======================================
+=======================================
+GET UPLOAD STATE (ASSET_DESCRIPTION) REQUEST:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f
+     timeout: 900 seconds
+      method: GET
+ httpHeaders: {
+    Accept = "application/json";
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "Content-Type" = "application/json";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+}
+    httpBody: 
+========================================
+=======================================
+GET UPLOAD STATE (ASSET_DESCRIPTION) RESPONSE:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f
+ status code: 200 (no error)
+ httpHeaders: {
+    "Content-Encoding" = gzip;
+    "Content-Type" = "application/json";
+    Date = "Sat, 26 Dec 2026 09:15:08 GMT";
+    Server = "daiquiri/5";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    Vary = "accept-encoding";
+    "apple-timing-app" = "77 ms";
+    b3 = "a47f50a1b7881973ce4e3a76196b12f2-03282ce30b00385d";
+    "x-apple-jingle-correlation-key" = UR7VBINXRAMXHTSOHJ3BS2YS6I;
+    "x-b3-parentspanid" = cc79d1bece6e5b88;
+    "x-b3-spanid" = 03282ce30b00385d;
+    "x-b3-traceid" = 928ccde701660c2c;
+    "x-daiquiri-debug-worker-pid" = "19877, 37708";
+    "x-daiquiri-instance" = "daiquiri:38493001:pv50p00it-hyhk12043901:7987:26HOTFIX54:daiquiri-amp-all-shared-ext-001-pv";
+    "x-rate-limit" = "user-hour-lim:3600;user-hour-rem:3576;";
+    "x-request-id" = UR7VBINXRAMXHTSOHJ3BS2YS6I;
+    "x-responding-instance" = "ac-gateway-api:ac-gateway-api-main-6f488546ff-d5mfc:ac-gateway-api-main-6f488546ff-d5mfc:-1::::prod";
+    "x-unicorn-originated" = true;
+}
+    httpBody: {
+  "data" : {
+    "type" : "buildUploadFiles",
+    "id" : "ebb99aa7-a839-48e3-b676-2de47f95f76f",
+    "attributes" : {
+      "assetDeliveryState" : {
+        "errors" : [ ],
+        "warnings" : [ ],
+        "state" : "COMPLETE"
+      },
+      "assetToken" : "PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/d94beee1-bbae-4db6-bcf9-e934be17919b",
+      "assetType" : "ASSET_DESCRIPTION",
+      "fileName" : "asset-description-78EE535B-1BD1-4A57-A8F7-FE25C93D824F.xml",
+      "fileSize" : 13135524,
+      "sourceFileChecksums" : {
+        "file" : {
+          "hash" : "5e6f88911b7977e71788c4eb41919fa9",
+          "algorithm" : "MD5"
+        },
+        "composite" : {
+          "hash" : "f51f04b1bb122e822bab22242923a48c-3-5242880",
+          "algorithm" : "MD5"
+        }
+      },
+      "uploadOperations" : null,
+      "uti" : "com.apple.binary-property-list"
+    },
+    "links" : {
+      "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f"
+    }
+  },
+  "links" : {
+    "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/ebb99aa7-a839-48e3-b676-2de47f95f76f"
+  }
+}
+=======================================
+[GRAPH-OVERALL],time,Mbps,totalBytesSent
+[GRAPH-PART-COMPLETE],time,Mbps
+=======================================
+RETRIEVE UPLOAD OPERATIONS (ASSET_UPLOAD) REQUEST:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles
+     timeout: 900 seconds
+      method: POST
+ httpHeaders: {
+    Accept = "application/json";
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "Content-Length" = 271;
+    "Content-Type" = "application/json";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+}
+    httpBody: {"data":{"attributes":{"assetType":"ASSET","fileName":"Wesnoth-Revival-1.18.8-build18.ipa","fileSize":439961921,"uti":"com.apple.ipa"},"relationships":{"buildUpload":{"data":{"id":"69dcb011-67ed-4cd9-895b-878c29a9ed66","type":"buildUploads"}}},"type":"buildUploadFiles"}}
+========================================
+=======================================
+RETRIEVE UPLOAD OPERATIONS (ASSET_UPLOAD) RESPONSE:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles
+ status code: 201 (created)
+ httpHeaders: {
+    "Content-Encoding" = gzip;
+    "Content-Type" = "application/json";
+    Date = "Sat, 26 Dec 2026 09:15:08 GMT";
+    Location = "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/8d809c0f-d086-4ba0-9efc-357d35e2b08f";
+    Server = "daiquiri/5";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    Vary = "accept-encoding";
+    "apple-timing-app" = "211 ms";
+    b3 = "63f844e375361b8c114789e0b3a8b1fb-275d7e378627b94c";
+    "x-apple-jingle-correlation-key" = MP4EJY3VGYNYYEKHRHQLHKFR7M;
+    "x-b3-parentspanid" = 9bddd59a4e395310;
+    "x-b3-spanid" = 275d7e378627b94c;
+    "x-b3-traceid" = c3db6c6238dc4441;
+    "x-daiquiri-debug-worker-pid" = "10986, 37708";
+    "x-daiquiri-instance" = "daiquiri:38493001:pv50p00it-hyhk12043901:7987:26HOTFIX54:daiquiri-amp-all-shared-ext-001-pv";
+    "x-rate-limit" = "user-hour-lim:3600;user-hour-rem:3575;";
+    "x-request-id" = MP4EJY3VGYNYYEKHRHQLHKFR7M;
+    "x-responding-instance" = "ac-gateway-api:ac-gateway-api-main-6f488546ff-6mvn7:ac-gateway-api-main-6f488546ff-6mvn7:-1::::prod";
+    "x-unicorn-originated" = true;
+}
+    httpBody: {
+  "data" : {
+    "type" : "buildUploadFiles",
+    "id" : "8d809c0f-d086-4ba0-9efc-357d35e2b08f",
+    "attributes" : {
+      "assetDeliveryState" : {
+        "errors" : [ ],
+        "warnings" : [ ],
+        "state" : "AWAITING_UPLOAD"
+      },
+      "assetToken" : "PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/caf4df8d-44ff-47f2-9fa8-d367fa4ab012.ipa",
+      "assetType" : "ASSET",
+      "fileName" : "Wesnoth-Revival-1.18.8-build18.ipa",
+      "fileSize" : 439961921,
+      "sourceFileChecksums" : {
+        "file" : null,
+        "composite" : null
+      },
+      "uploadOperations" : [ {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=1&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=59f8ad08e20dbef24f22432247d4106711296e9931d914a3d41b744f9045bac6",
+        "length" : 67108864,
+        "offset" : 0,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 1,
+        "entityTag" : null
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=3&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=82877321d8e2bba210caa112543e99dd75ad28feb31fe2d91e728e16a905d966",
+        "length" : 67108864,
+        "offset" : 134217728,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 3,
+        "entityTag" : null
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=6&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=7f8d83f4358438676b3fa0af9b4db7e1415caea53cf03773ea68b47ba224db75",
+        "length" : 67108864,
+        "offset" : 335544320,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 6,
+        "entityTag" : null
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=5&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=e8a5871020a4e1a334766eeac952d94e87b846c148f17140e09a03f0004a31c1",
+        "length" : 67108864,
+        "offset" : 268435456,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 5,
+        "entityTag" : null
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=2&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=f95b693a528fb602e9cd00203a73814ce7a7aebb285664f0a8b652dd2ece2613",
+        "length" : 67108864,
+        "offset" : 67108864,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 2,
+        "entityTag" : null
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=7&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=69b8f1368ef14b2a169237447bb82ad81c300df19e89544ad35981ef74b91f51",
+        "length" : 37308737,
+        "offset" : 402653184,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 7,
+        "entityTag" : null
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=4&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=db359ed7b01e2449ad3eea8655702fcc1bed128be94d7055deee955d8f83279f",
+        "length" : 67108864,
+        "offset" : 201326592,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 4,
+        "entityTag" : null
+      } ],
+      "uti" : "com.apple.ipa"
+    },
+    "links" : {
+      "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/8d809c0f-d086-4ba0-9efc-357d35e2b08f"
+    }
+  },
+  "links" : {
+    "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles"
+  }
+}
+=======================================
+=======================================
+UPDATE buildUploadFiles CHECKSUM REQUEST:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles/8d809c0f-d086-4ba0-9efc-357d35e2b08f
+     timeout: 900 seconds
+      method: PATCH
+ httpHeaders: {
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "Content-Length" = 273;
+    "Content-Type" = "application/json";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+}
+    httpBody: {"data":{"attributes":{"sourceFileChecksums":{"composite":{"algorithm":"MD5","hash":"5437c05f543fa82cab5fa57454e0b3b4-7-67108864"},"file":{"algorithm":"MD5","hash":"983729694a553b2f9f0e2db74de620fb"}}},"id":"8d809c0f-d086-4ba0-9efc-357d35e2b08f","type":"buildUploadFiles"}}
+========================================
+=======================================
+UPDATE buildUploadFiles CHECKSUM RESPONSE:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles/8d809c0f-d086-4ba0-9efc-357d35e2b08f
+ status code: 200 (no error)
+ httpHeaders: {
+    "Content-Encoding" = gzip;
+    "Content-Type" = "application/json";
+    Date = "Sat, 26 Dec 2026 09:15:10 GMT";
+    Server = "daiquiri/5";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    Vary = "accept-encoding";
+    "apple-timing-app" = "390 ms";
+    b3 = "905401e925a07bd339dcf22c64e1fc97-ab1137726c2ffd16";
+    "x-apple-jingle-correlation-key" = SBKAD2JFUB55GOO46IWGJYP4S4;
+    "x-b3-parentspanid" = 24298cc1f6d9fcc7;
+    "x-b3-spanid" = ab1137726c2ffd16;
+    "x-b3-traceid" = 6dee561afa2cc755;
+    "x-daiquiri-debug-worker-pid" = "19874, 37708";
+    "x-daiquiri-instance" = "daiquiri:38493001:pv50p00it-hyhk12043901:7987:26HOTFIX54:daiquiri-amp-all-shared-ext-001-pv";
+    "x-rate-limit" = "user-hour-lim:3600;user-hour-rem:3574;";
+    "x-request-id" = SBKAD2JFUB55GOO46IWGJYP4S4;
+    "x-responding-instance" = "ac-gateway-api:ac-gateway-api-main-6f488546ff-ghprb:ac-gateway-api-main-6f488546ff-ghprb:-1::::prod";
+    "x-unicorn-originated" = true;
+}
+    httpBody: {
+  "data" : {
+    "type" : "buildUploadFiles",
+    "id" : "8d809c0f-d086-4ba0-9efc-357d35e2b08f",
+    "attributes" : {
+      "assetDeliveryState" : {
+        "errors" : [ ],
+        "warnings" : [ ],
+        "state" : "AWAITING_UPLOAD"
+      },
+      "assetToken" : "PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/caf4df8d-44ff-47f2-9fa8-d367fa4ab012.ipa",
+      "assetType" : "ASSET",
+      "fileName" : "Wesnoth-Revival-1.18.8-build18.ipa",
+      "fileSize" : 439961921,
+      "sourceFileChecksums" : {
+        "file" : {
+          "hash" : "983729694a553b2f9f0e2db74de620fb",
+          "algorithm" : "MD5"
+        },
+        "composite" : {
+          "hash" : "5437c05f543fa82cab5fa57454e0b3b4-7-67108864",
+          "algorithm" : "MD5"
+        }
+      },
+      "uploadOperations" : [ {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=1&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=59f8ad08e20dbef24f22432247d4106711296e9931d914a3d41b744f9045bac6",
+        "length" : 67108864,
+        "offset" : 0,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 1,
+        "entityTag" : null
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=3&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=82877321d8e2bba210caa112543e99dd75ad28feb31fe2d91e728e16a905d966",
+        "length" : 67108864,
+        "offset" : 134217728,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 3,
+        "entityTag" : null
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=6&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=7f8d83f4358438676b3fa0af9b4db7e1415caea53cf03773ea68b47ba224db75",
+        "length" : 67108864,
+        "offset" : 335544320,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 6,
+        "entityTag" : null
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=5&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=e8a5871020a4e1a334766eeac952d94e87b846c148f17140e09a03f0004a31c1",
+        "length" : 67108864,
+        "offset" : 268435456,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 5,
+        "entityTag" : null
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=2&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=f95b693a528fb602e9cd00203a73814ce7a7aebb285664f0a8b652dd2ece2613",
+        "length" : 67108864,
+        "offset" : 67108864,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 2,
+        "entityTag" : null
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=7&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=69b8f1368ef14b2a169237447bb82ad81c300df19e89544ad35981ef74b91f51",
+        "length" : 37308737,
+        "offset" : 402653184,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 7,
+        "entityTag" : null
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=4&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=db359ed7b01e2449ad3eea8655702fcc1bed128be94d7055deee955d8f83279f",
+        "length" : 67108864,
+        "offset" : 201326592,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 4,
+        "entityTag" : null
+      } ],
+      "uti" : "com.apple.ipa"
+    },
+    "links" : {
+      "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/8d809c0f-d086-4ba0-9efc-357d35e2b08f"
+    }
+  },
+  "links" : {
+    "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/8d809c0f-d086-4ba0-9efc-357d35e2b08f"
+  }
+}
+=======================================
+=======================================
+RETRIEVE UPLOAD OPERATIONS () REQUEST:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles/8d809c0f-d086-4ba0-9efc-357d35e2b08f
+     timeout: 900 seconds
+      method: GET
+ httpHeaders: {
+    Accept = "application/json";
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "Content-Type" = "application/json";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+}
+    httpBody: 
+========================================
+=======================================
+RETRIEVE UPLOAD OPERATIONS () RESPONSE:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles/8d809c0f-d086-4ba0-9efc-357d35e2b08f
+ status code: 200 (no error)
+ httpHeaders: {
+    "Content-Encoding" = gzip;
+    "Content-Type" = "application/json";
+    Date = "Sat, 26 Dec 2026 09:15:11 GMT";
+    Server = "daiquiri/5";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    Vary = "accept-encoding";
+    "apple-timing-app" = "256 ms";
+    b3 = "0246fd75145f260aadfc7158fb29b46f-8ea7459eedd889fc";
+    "x-apple-jingle-correlation-key" = AJDP25IUL4TAVLP4OFMPWKNUN4;
+    "x-b3-parentspanid" = 16afa2cf9ca955ff;
+    "x-b3-spanid" = 8ea7459eedd889fc;
+    "x-b3-traceid" = e21d2394799a18fd;
+    "x-daiquiri-debug-worker-pid" = "19887, 37708";
+    "x-daiquiri-instance" = "daiquiri:38493001:pv50p00it-hyhk12043901:7987:26HOTFIX54:daiquiri-amp-all-shared-ext-001-pv";
+    "x-rate-limit" = "user-hour-lim:3600;user-hour-rem:3572;";
+    "x-request-id" = AJDP25IUL4TAVLP4OFMPWKNUN4;
+    "x-responding-instance" = "ac-gateway-api:ac-gateway-api-main-6f488546ff-4x7r2:ac-gateway-api-main-6f488546ff-4x7r2:-1::::prod";
+    "x-unicorn-originated" = true;
+}
+    httpBody: {
+  "data" : {
+    "type" : "buildUploadFiles",
+    "id" : "8d809c0f-d086-4ba0-9efc-357d35e2b08f",
+    "attributes" : {
+      "assetDeliveryState" : {
+        "errors" : [ ],
+        "warnings" : [ ],
+        "state" : "AWAITING_UPLOAD"
+      },
+      "assetToken" : "PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/caf4df8d-44ff-47f2-9fa8-d367fa4ab012.ipa",
+      "assetType" : "ASSET",
+      "fileName" : "Wesnoth-Revival-1.18.8-build18.ipa",
+      "fileSize" : 439961921,
+      "sourceFileChecksums" : {
+        "file" : {
+          "hash" : "983729694a553b2f9f0e2db74de620fb",
+          "algorithm" : "MD5"
+        },
+        "composite" : {
+          "hash" : "5437c05f543fa82cab5fa57454e0b3b4-7-67108864",
+          "algorithm" : "MD5"
+        }
+      },
+      "uploadOperations" : [ {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=1&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=59f8ad08e20dbef24f22432247d4106711296e9931d914a3d41b744f9045bac6",
+        "length" : 67108864,
+        "offset" : 0,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 1,
+        "entityTag" : null
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=3&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=82877321d8e2bba210caa112543e99dd75ad28feb31fe2d91e728e16a905d966",
+        "length" : 67108864,
+        "offset" : 134217728,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 3,
+        "entityTag" : null
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=6&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=7f8d83f4358438676b3fa0af9b4db7e1415caea53cf03773ea68b47ba224db75",
+        "length" : 67108864,
+        "offset" : 335544320,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 6,
+        "entityTag" : null
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=5&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=e8a5871020a4e1a334766eeac952d94e87b846c148f17140e09a03f0004a31c1",
+        "length" : 67108864,
+        "offset" : 268435456,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 5,
+        "entityTag" : null
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=2&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=f95b693a528fb602e9cd00203a73814ce7a7aebb285664f0a8b652dd2ece2613",
+        "length" : 67108864,
+        "offset" : 67108864,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 2,
+        "entityTag" : null
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=7&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=69b8f1368ef14b2a169237447bb82ad81c300df19e89544ad35981ef74b91f51",
+        "length" : 37308737,
+        "offset" : 402653184,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 7,
+        "entityTag" : null
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=4&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=db359ed7b01e2449ad3eea8655702fcc1bed128be94d7055deee955d8f83279f",
+        "length" : 67108864,
+        "offset" : 201326592,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 4,
+        "entityTag" : null
+      } ],
+      "uti" : "com.apple.ipa"
+    },
+    "links" : {
+      "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/8d809c0f-d086-4ba0-9efc-357d35e2b08f"
+    }
+  },
+  "links" : {
+    "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/8d809c0f-d086-4ba0-9efc-357d35e2b08f"
+  }
+}
+=======================================
+--- altool ---
+ContentDelivery version 2.1
+Macintosh; macOS 27.3 26C62 (arm64)
+Free disk space: 29.625GB
+=======================================
+UPLOADING ASSET
+=======================================
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],time,Mbps,totalBytesTransferred
+File checksum: 983729694a553b2f9f0e2db74de620fb
+Composite checksum: 5437c05f543fa82cab5fa57454e0b3b4-7-67108864
+Estimated Part Size: 67108864,
+Part Checksums: (
+    5f8421047375d660d50780568046d7d0,
+    9fc0565de20c6c9c05f8df74587c06f8,
+    38dbbdd95549701633efb3f54e868172,
+    7d2253fdfe7273a3d44dede17314e2ad,
+    a399ecc5047107571be0a66069615dcb,
+    166695ac90638ad13df9348f7b8317fe,
+    4cc9e404e44663bd1280ace05d21ef8a
+)
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],0.5409656249685213,0,2097152
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],0.8949934166157618,0,4194304
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],0.8953034583246335,0,6291456
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],0.8955517916474491,0,8388608
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],0.8957858750363812,0,10485760
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],0.8960163333686069,0,12582912
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],2.755986208328977,79.13820734692345,13631488
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],2.981309999944642,79.13820734692345,14680064
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],3.108631708309986,79.13820734692345,15728640
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],3.350116916699335,79.13820734692345,16777216
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],3.350601666723378,79.13820734692345,17825792
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],3.350890416651964,79.13820734692345,18874368
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],5.250597625039518,20.17614754059316,19922944
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],5.401758374995552,20.17614754059316,20971520
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],5.532163708354346,20.17614754059316,22020096
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],5.660977708292194,20.17614754059316,23068672
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],5.662327666650526,20.17614754059316,24117248
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],5.663281874964014,20.17614754059316,25165824
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],7.705653583281673,20.39286405803536,26214400
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],7.965186541667208,20.39286405803536,27262976
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],7.965929499943741,20.39286405803536,28311552
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],8.084670958342031,20.39286405803536,29360128
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],8.206617041723803,20.39286405803536,30408704
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],8.208028083317913,20.39286405803536,31457280
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],10.2285166666843,20.17153696656286,32505856
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],10.33672020828817,20.17153696656286,33554432
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],10.44611770834308,20.17153696656286,34603008
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],10.62847695837263,20.17153696656286,35651584
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],10.62934870831668,20.17153696656286,36700160
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],10.66192020836752,20.17153696656286,37748736
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],13.13407729170285,19.03193237736613,38797312
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],13.37685587501619,19.03193237736613,39845888
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],13.59063554171007,19.03193237736613,40894464
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],13.70831162494142,19.03193237736613,41943040
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],13.76585454167798,19.03193237736613,42991616
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],13.88612529169768,19.03193237736613,44040192
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],16.29615058330819,17.99371934961894,45088768
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],16.57693737500813,17.99371934961894,46137344
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],16.68291116668843,17.99371934961894,47185920
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],16.96842704166193,17.99371934961894,48234496
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],16.96959170838818,17.99371934961894,49283072
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],16.97035133338068,17.99371934961894,50331648
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],19.82754495833069,16.92483591686169,51380224
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],19.82851816667244,16.92483591686169,52428800
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],20.09674337494653,16.92483591686169,53477376
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],20.09742949996144,16.92483591686169,54525952
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],20.10975525004324,16.92483591686169,55574528
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],20.23625454166904,16.92483591686169,56623104
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],22.49894829164259,17.40385239970714,57671680
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],22.69564345828258,17.40385239970714,58720256
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],22.86068345827516,17.40385239970714,59768832
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],22.86137208330911,17.40385239970714,60817408
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],23.06857883336488,17.40385239970714,61865984
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],23.06968479161151,17.40385239970714,62914560
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],25.34381279163063,17.46790904517362,63963136
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],25.57383837504312,17.46790904517362,65011712
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],25.67835908336565,17.46790904517362,66060288
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],25.92690220836084,17.46790904517362,67108864
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],25.92820145830046,17.46790904517362,68157440
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],25.9289188333787,17.46790904517362,69206016
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],28.0366317499429,17.71253977691404,70254592
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],28.28182058339007,17.71253977691404,71303168
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],28.42026949999854,17.71253977691404,72351744
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],28.42095958336722,17.71253977691404,73400320
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],28.52438162500039,17.71253977691404,74448896
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],28.52518783335108,17.71253977691404,75497472
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],30.50433945830446,18.20046238220253,76546048
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],30.63403716671746,18.20046238220253,77594624
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],30.87967220833525,18.20046238220253,78643200
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],30.88056037505157,18.20046238220253,79691776
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],31.05739862495102,18.20046238220253,80740352
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],31.0578879583627,18.20046238220253,81788928
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],33.15735883335583,18.32896179965612,82837504
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],33.15862295834813,18.32896179965612,83886080
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],33.29627412499394,18.32896179965612,84934656
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],33.37831270834431,18.32896179965612,85983232
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],33.40202412498184,18.32896179965612,87031808
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],33.62756662501488,18.32896179965612,88080384
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],35.54872933332808,18.78200113820413,89128960
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],35.82870212499984,18.78200113820413,90177536
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],35.82951408333611,18.78200113820413,91226112
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],36.09852920833509,18.78200113820413,92274688
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],36.09903179167304,18.78200113820413,93323264
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],36.09936537500471,18.78200113820413,94371840
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],37.96841683331877,19.11848223483992,95420416
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],38.07385183335282,19.11848223483992,96468992
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],38.21930758329108,19.11848223483992,97517568
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],38.35096670838539,19.11848223483992,98566144
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],38.56204458337743,19.11848223483992,99614720
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],38.56323874997906,19.11848223483992,100663296
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],40.41318762500305,19.36331371100831,101711872
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],40.55077241663821,19.36331371100831,102760448
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],40.90830083331093,19.36331371100831,103809024
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],40.90873879170977,19.36331371100831,104857600
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],41.05541070830077,19.36331371100831,105906176
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],41.05608279164881,19.36331371100831,106954752
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],42.96594733337406,19.42218861771111,108003328
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],43.16215383331291,19.42218861771111,109051904
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],43.31630204163957,19.42218861771111,110100480
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],43.37424437503796,19.42218861771111,111149056
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],43.37543316662777,19.42218861771111,112197632
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],43.56220112496521,19.42218861771111,113246208
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],45.42616895830724,19.59485324904253,114294784
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],45.65879866667092,19.59485324904253,115343360
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],45.76763450005092,19.59485324904253,116391936
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],46.01366908336058,19.59485324904253,117440512
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],46.01495245832484,19.59485324904253,118489088
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],46.01569441671018,19.59485324904253,119537664
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],48.09518037503585,19.47200882441861,120586240
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],48.09601650002878,19.47200882441861,121634816
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],48.28548779163975,19.47200882441861,122683392
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],48.37805462500546,19.47200882441861,123731968
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],48.44370720838197,19.47200882441861,124780544
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],48.62719116662629,19.47200882441861,125829120
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],51.24876316671725,18.88669868249745,126877696
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],51.35236350004561,18.88669868249745,127926272
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],51.43859312497079,18.88669868249745,128974848
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],51.78101466665976,18.88669868249745,130023424
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],51.78204787499271,18.88669868249745,131072000
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],52.16739141661674,18.88669868249745,132120576
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],55.78575925005134,17.58784993984293,133169152
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],56.15764654171653,17.58784993984293,134217728
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],56.51077166665345,17.58784993984293,135266304
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],56.51192437496502,17.58784993984293,136314880
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],56.70060166670009,17.58784993984293,137363456
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],57.33108087501023,19.18019970412168,138412032
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],60.6255924582947,16.40787262267185,139460608
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],61.12332312494982,16.40787262267185,140509184
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],61.39755391667131,16.40787262267185,141557760
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],61.53672824997921,16.40787262267185,142606336
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],61.53763479168992,16.40787262267185,143654912
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],62.31051958329044,17.82207526507806,144703488
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],65.7179642500123,15.26203724875722,145752064
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],66.13315462495666,15.26203724875722,146800640
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],66.34526887501124,15.26203724875722,147849216
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],66.48815133329481,15.26203724875722,148897792
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],66.48908191663213,15.26203724875722,149946368
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],67.21088570833672,17.40079868937199,150994944
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],70.58031424996443,14.91560280079277,152043520
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],71.04149962496012,14.91560280079277,153092096
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],71.26977966667619,14.91560280079277,154140672
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],71.41309679171536,14.91560280079277,155189248
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],71.47747825004626,14.91560280079277,156237824
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],72.22877970838454,16.67028358615908,157286400
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],75.36424545838963,14.3378020812342,158334976
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],75.81204300001264,14.3378020812342,159383552
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],75.8128096666187,14.3378020812342,160432128
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],76.04062937502749,14.3378020812342,161480704
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],76.04143033328,14.3378020812342,162529280
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],76.71235145838,17.13359645098645,163577856
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],78.24513654166367,15.19012839644095,164626432
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],78.42056337499525,15.19012839644095,165675008
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],79.03765458334237,15.19012839644095,166723584
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],79.0388875833014,15.19012839644095,167772160
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],79.29572775005363,17.98154344475935,168820736
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],79.82882970827632,17.98154344475935,169869312
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],81.0534567499999,16.57542373223061,170917888
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],81.30305058334488,16.57542373223061,171966464
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],81.50369241670705,16.57542373223061,173015040
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],81.66810245835222,16.57542373223061,174063616
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],81.66935433330946,16.57542373223061,175112192
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],82.44342050002888,18.84212575598665,176160768
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],83.61852404160891,16.89154009550033,177209344
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],83.77510854171123,16.89154009550033,178257920
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],84.00891445833258,16.89154009550033,179306496
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],84.1223863332998,16.89154009550033,180355072
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],84.3991971249925,16.89154009550033,181403648
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],84.84369074995629,19.78204297938123,182452224
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],86.00328154163435,17.69072091072661,183500800
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],86.12587937503122,17.69072091072661,184549376
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],86.45687687501777,17.69072091072661,185597952
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],86.60020066669676,17.69072091072661,186646528
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],86.85006391664501,17.69072091072661,187695104
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],87.29891904164106,20.1376860258162,188743680
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],88.6268553333357,17.8342426780167,189792256
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],88.6280537500279,17.8342426780167,190840832
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],89.00966600002721,17.8342426780167,191889408
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],89.01001804170664,17.8342426780167,192937984
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],89.20282095833682,17.8342426780167,193986560
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],89.84618420829065,20.59494617573472,195035136
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],90.96237954171374,18.4150148834996,196083712
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],91.24346012505703,18.4150148834996,197132288
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],91.51018708338961,18.4150148834996,198180864
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],91.51145025005098,18.4150148834996,199229440
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],91.76014224998653,18.4150148834996,200278016
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],92.19192133331671,21.03130247664485,201326592
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],93.49110737501178,18.60222175371016,202375168
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],93.80095470836386,18.60222175371016,203423744
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],94.04237399995327,18.60222175371016,204472320
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],94.04327512497548,18.60222175371016,205520896
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],94.23264225001913,18.60222175371016,206569472
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],94.53338554163929,22.20880061424657,207618048
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],95.91248025000095,19.52111580293211,208666624
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],96.06256245833356,19.52111580293211,209715200
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],96.42128808330745,19.52111580293211,210763776
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],96.54686645837501,19.52111580293211,211812352
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],96.5477285416564,19.52111580293211,212860928
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],97.12185466662049,22.04786320116079,213909504
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],98.3009411667008,19.5589689236973,214958080
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],98.77706987503916,19.5589689236973,216006656
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],98.98666279169265,19.5589689236973,217055232
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],98.98799858335406,19.5589689236973,218103808
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],99.24309454171453,19.5589689236973,219152384
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],99.65268629172351,21.47060877600313,220200960
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],100.954335916671,18.96627357373143,221249536
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],101.2017923332751,18.96627357373143,222298112
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],101.5374762916472,18.96627357373143,223346688
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],101.5385640417226,18.96627357373143,224395264
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],101.5392322499538,18.96627357373143,225443840
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],102.0503781667212,22.18318162574153,226492416
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],103.3108678749995,19.59515783261189,227540992
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],103.7133349583019,19.59515783261189,228589568
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],103.81380658329,19.59515783261189,229638144
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],103.8349924583454,19.59515783261189,230686720
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],104.0622752499767,19.59515783261189,231735296
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],104.8284630416892,20.93560349851474,232783872
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],105.5841734167188,20.93560349851474,233832448
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],106.1634842082858,19.54083687289484,234881024
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],106.3568702499615,19.54083687289484,235929600
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],106.3574652916286,19.54083687289484,236978176
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],106.6039839166915,19.54083687289484,238026752
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],106.8395687083248,19.54083687289484,239075328
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],108.3617666666396,19.46401637488989,240123904
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],108.5439916249597,19.46401637488989,241172480
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],108.9038481666939,19.46401637488989,242221056
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],108.9050217083422,19.46401637488989,243269632
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],109.1516249583801,19.46401637488989,244318208
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],109.495067666634,22.38828374053658,245366784
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],110.7930683332961,19.73402223518687,246415360
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],110.9863444166258,19.73402223518687,247463936
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],111.2694640416885,19.73402223518687,248512512
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],111.2702777083032,19.73402223518687,249561088
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],111.6101754583651,19.73402223518687,250609664
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],111.819369875011,23.25637599350944,251658240
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],113.1128149583237,20.46122611762923,252706816
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],113.4803993749665,20.46122611762923,253755392
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],113.6957272499567,20.46122611762923,254803968
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],113.8506458332995,20.46122611762923,255852544
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],114.1287610833533,22.55564961409639,256901120
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],114.4657165416284,22.55564961409639,257949696
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],115.7136498333421,20.56066423292436,258998272
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],115.97743025003,20.56066423292436,260046848
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],116.3568892499898,20.56066423292436,261095424
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],116.406286041718,20.56066423292436,262144000
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],116.6506981250132,20.56066423292436,263192576
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],116.969159958302,22.70174850337511,264241152
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],118.1604697916191,20.09170705938238,265289728
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],118.5356825833442,20.09170705938238,266338304
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],118.6964562083595,20.09170705938238,267386880
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],118.6975137916161,20.09170705938238,268435456
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],119.0434759166092,20.09170705938238,269484032
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],119.3996086249826,22.38451250016892,270532608
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],120.5496854166267,19.86941953060859,271581184
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],120.8374334583059,19.86941953060859,272629760
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],121.2383931666845,19.86941953060859,273678336
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],121.2394255000399,19.86941953060859,274726912
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],121.4867220832966,19.86941953060859,275775488
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],121.8018645000411,22.14052285363334,276824064
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],123.1157256249571,19.51455223541362,277872640
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],123.3622917500325,19.51455223541362,278921216
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],123.7422658333089,19.51455223541362,279969792
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],123.7430017082952,19.51455223541362,281018368
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],123.9268495832803,19.51455223541362,282066944
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],124.3289834166644,22.02389218135102,283115520
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],125.5862597083906,19.46525151525871,284164096
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],125.9285517917015,19.46525151525871,285212672
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],126.2689782083035,19.46525151525871,286261248
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],126.2700004166691,19.46525151525871,287309824
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],126.4291073333006,19.46525151525871,288358400
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],126.8398952917196,21.79723010819818,289406976
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],128.0185229999479,19.35056957700593,290455552
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],128.3665015833685,19.35056957700593,291504128
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],128.7088397083571,19.35056957700593,292552704
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],128.7100518749794,19.35056957700593,293601280
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],128.87379016669,19.35056957700593,294649856
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],129.2889099166496,21.62813417175145,295698432
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],130.5120435416466,19.1664938703957,296747008
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],130.6240333333844,19.1664938703957,297795584
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],131.2210862917127,19.1664938703957,298844160
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],131.2223147499608,19.1664938703957,299892736
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],131.4693665417144,19.1664938703957,300941312
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],131.8104991250439,21.35578696057705,301989888
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],132.8879574999446,19.09408110200707,303038464
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],133.2857880416559,19.09408110200707,304087040
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],133.514333124971,19.09408110200707,305135616
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],133.5151132083265,19.09408110200707,306184192
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],133.6938079167157,19.09408110200707,307232768
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],134.3332471250324,20.74848568565745,308281344
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],135.4503708332777,18.54192354748154,309329920
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],135.8286546249874,18.54192354748154,310378496
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],136.1164274583571,18.54192354748154,311427072
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],136.1168789166259,18.54192354748154,312475648
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],136.3605587499915,18.54192354748154,313524224
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],136.7270680833608,20.92706447713295,314572800
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],137.9071722499793,18.6239474521211,315621376
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],138.2955753749702,18.6239474521211,316669952
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],138.5618072916986,18.6239474521211,317718528
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],138.5628203749657,18.6239474521211,318767104
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],138.8106785416603,18.6239474521211,319815680
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],139.164612374967,21.07927194033138,320864256
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],140.334873875021,18.76075133614912,321912832
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],140.8334535832983,18.76075133614912,322961408
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],141.0317479167134,18.76075133614912,324009984
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],141.0327150833327,18.76075133614912,325058560
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],141.2769106250489,18.76075133614912,326107136
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],141.6374858750496,21.00048966953813,327155712
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],142.8447257083608,18.65850547550852,328204288
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],143.27341337502,18.65850547550852,329252864
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],143.3135890833801,18.65850547550852,330301440
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],143.5222922916291,18.65850547550852,331350016
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],143.6749253333546,18.65850547550852,332398592
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],144.0563938333653,21.31807911839201,333447168
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],145.2670422916999,18.91990268390775,334495744
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],145.6330323333386,18.91990268390775,335544320
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],145.8773932500044,18.91990268390775,336592896
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],145.8778852083487,18.91990268390775,337641472
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],146.0995608749799,18.91990268390775,338690048
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],146.4826806250494,21.51706782676796,339738624
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],147.7297358333599,19.05201209947991,340787200
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],148.1445849583251,19.05201209947991,341835776
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],148.3602763332892,19.05201209947991,342884352
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],148.7767472083215,19.88265423969069,343932928
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],148.7771863749949,19.88265423969069,344981504
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],149.1609144166578,19.88265423969069,346030080
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],150.2608460000483,19.39504079624918,347078656
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],150.6768819999415,19.39504079624918,348127232
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],150.8156858750153,19.39504079624918,349175808
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],151.0622267916333,19.39504079624918,350224384
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],151.0630323749501,19.39504079624918,351272960
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],151.47732633329,21.90903599583275,352321536
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],152.7229277499719,19.37996074733494,353370112
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],153.128901708289,19.37996074733494,354418688
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],153.2476385832997,19.37996074733494,355467264
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],153.4955643332796,19.37996074733494,356515840
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],153.4963002916193,19.37996074733494,357564416
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],153.9764792916831,21.72652831151915,358612992
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],155.2183562499704,19.23123724295057,359661568
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],155.5893004166428,19.23123724295057,360710144
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],155.5900076250546,19.23123724295057,361758720
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],155.7129471666412,19.23123724295057,362807296
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],155.9056700000074,19.23123724295057,363855872
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],156.469128458295,21.61498370050654,364904448
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],157.7374840000411,19.11478091363711,365953024
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],158.2308935417095,19.11478091363711,367001600
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],158.2315247500082,19.11478091363711,368050176
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],158.3461038332898,19.11478091363711,369098752
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],158.4758997916942,19.11478091363711,370147328
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],159.0103051667102,21.42111987128974,371195904
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],160.0976350000128,19.13674484506325,372244480
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],160.6869850000367,19.13674484506325,373293056
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],160.6883960833075,19.13674484506325,374341632
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],160.7979681666475,19.13674484506325,375390208
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],160.9183502499945,19.13674484506325,376438784
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],161.3279012083076,21.62939634822348,377487360
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],162.5827404166339,19.13866467177322,378535936
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],163.0996567916591,19.13866467177322,379584512
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],163.1005203332752,19.13866467177322,380633088
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],163.3461742916843,19.13866467177322,381681664
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],163.576672416646,19.13866467177322,382730240
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],163.8267936666962,21.56802504579266,383778816
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],165.0254719583318,19.13972331577995,384827392
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],165.5255173749756,19.13972331577995,385875968
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],165.5335197083186,19.13972331577995,386924544
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],165.6742305416847,19.13972331577995,387973120
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],166.0442998750368,21.43882723991227,389021696
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],166.3969420000212,21.43882723991227,390070272
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],167.534000958316,19.74271201096965,391118848
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],168.0682058333186,19.74271201096965,392167424
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],168.1685775833903,19.74271201096965,393216000
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],168.1689201249974,19.74271201096965,394264576
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],168.4956271667033,19.74271201096965,395313152
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],168.7509006250184,22.1967818115098,396361728
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],169.9926613749703,19.62322051564798,397410304
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],170.4947919583647,19.62322051564798,398458880
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],170.6609110833379,19.62322051564798,399507456
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],170.6617173750419,19.62322051564798,400556032
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],170.8261260417057,19.62322051564798,401604608
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],171.2501202500425,21.91191659780394,402653184
+[GRAPH-PART-COMPLETE-1],175.8804030418396,3.052607828165001
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],176.0492399166105,18.8425795798642,404750336
+[GRAPH-PART-COMPLETE-5],176.2660750150681,3.046007209147084
+[GRAPH-PART-COMPLETE-2],176.3221180438995,3.044978333208969
+[GRAPH-PART-COMPLETE-6],176.4023230075836,3.043630363344506
+[GRAPH-PART-COMPLETE-3],176.8156260251999,3.036495809979631
+[GRAPH-PART-COMPLETE-4],177.0197939872742,3.033054612121033
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],177.5873020417057,16.61115151042405,405798912
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],179.6182719166391,14.53101723414577,406847488
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],181.3212953750044,12.93013350944723,407896064
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],182.566609291709,11.8978011391783,408944640
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],183.6210795416264,11.24071458457546,409993216
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],184.5372290416854,11.24071458457546,411041792
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],185.1768432083772,11.16458055533231,412090368
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],185.6986421666807,11.16458055533231,413138944
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],186.0436652083881,11.16458055533231,414187520
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],186.5769619583152,12.29949446051699,415236096
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],186.9601881250273,12.29949446051699,416284672
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],187.3309924999485,12.29949446051699,417333248
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],187.7030421666568,13.97427254346095,418381824
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],187.986093500047,13.97427254346095,419430400
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],188.6422031666152,13.97427254346095,420478976
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],189.2508071250049,14.35513728864806,421527552
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],189.7688815416768,14.35513728864806,422576128
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],190.1388238749932,14.35513728864806,423624704
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],190.7385694583645,14.78181738469351,424673280
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],191.1809236250119,14.78181738469351,425721856
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],191.5274251250084,14.78181738469351,426770432
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],192.0978003749624,15.40397323587643,427819008
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],192.5338843333302,15.40397323587643,428867584
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],192.9082671666984,15.40397323587643,429916160
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],193.4290261666756,15.98735254970723,430964736
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],193.8797567916336,15.98735254970723,432013312
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],194.32557370828,15.98735254970723,433061888
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],194.6789850416826,16.67834738911727,434110464
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],195.2102500416804,16.67834738911727,435159040
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],195.6620702083455,16.67834738911727,436207616
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],196.0599047499709,16.9359493066267,437256192
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],196.407769041718,16.9359493066267,438304768
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],196.9507615417242,16.9359493066267,439353344
+[GRAPH-Wesnoth-Revival-1.18.8-build18.ipa],197.3768881249707,16.85261091259073,439961921
+[GRAPH-PART-COMPLETE-7],198.5509459972382,13.166315678486
+=======================================
+GET UPLOAD STATE (ASSET) REQUEST:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles/8d809c0f-d086-4ba0-9efc-357d35e2b08f
+     timeout: 900 seconds
+      method: GET
+ httpHeaders: {
+    Accept = "application/json";
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "Content-Type" = "application/json";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+}
+    httpBody: 
+========================================
+=======================================
+GET UPLOAD STATE (ASSET) RESPONSE:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles/8d809c0f-d086-4ba0-9efc-357d35e2b08f
+ status code: 200 (no error)
+ httpHeaders: {
+    "Content-Encoding" = gzip;
+    "Content-Type" = "application/json";
+    Date = "Sat, 26 Dec 2026 09:18:30 GMT";
+    Server = "daiquiri/5";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    Vary = "accept-encoding";
+    "apple-timing-app" = "274 ms";
+    b3 = "600b4fa89a950799f48c1828c2a6a03c-32f3c7533a952b17";
+    "x-apple-jingle-correlation-key" = MAFU7KE2SUDZT5EMDAUMFJVAHQ;
+    "x-b3-parentspanid" = aa6c126ac8f53d8e;
+    "x-b3-spanid" = 32f3c7533a952b17;
+    "x-b3-traceid" = de4f190b474082f6;
+    "x-daiquiri-debug-worker-pid" = "19869, 37679";
+    "x-daiquiri-instance" = "daiquiri:38493001:pv50p00it-hyhk12043901:7987:26HOTFIX54:daiquiri-amp-all-shared-ext-001-pv";
+    "x-rate-limit" = "user-hour-lim:3600;user-hour-rem:3552;";
+    "x-request-id" = MAFU7KE2SUDZT5EMDAUMFJVAHQ;
+    "x-responding-instance" = "ac-gateway-api:ac-gateway-api-main-6f488546ff-vpf4g:ac-gateway-api-main-6f488546ff-vpf4g:-1::::prod";
+    "x-unicorn-originated" = true;
+}
+    httpBody: {
+  "data" : {
+    "type" : "buildUploadFiles",
+    "id" : "8d809c0f-d086-4ba0-9efc-357d35e2b08f",
+    "attributes" : {
+      "assetDeliveryState" : {
+        "errors" : [ ],
+        "warnings" : [ ],
+        "state" : "AWAITING_UPLOAD"
+      },
+      "assetToken" : "PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/caf4df8d-44ff-47f2-9fa8-d367fa4ab012.ipa",
+      "assetType" : "ASSET",
+      "fileName" : "Wesnoth-Revival-1.18.8-build18.ipa",
+      "fileSize" : 439961921,
+      "sourceFileChecksums" : {
+        "file" : {
+          "hash" : "983729694a553b2f9f0e2db74de620fb",
+          "algorithm" : "MD5"
+        },
+        "composite" : {
+          "hash" : "5437c05f543fa82cab5fa57454e0b3b4-7-67108864",
+          "algorithm" : "MD5"
+        }
+      },
+      "uploadOperations" : [ {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=3&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=82877321d8e2bba210caa112543e99dd75ad28feb31fe2d91e728e16a905d966",
+        "length" : 67108864,
+        "offset" : 134217728,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 3,
+        "entityTag" : "38DBBDD95549701633EFB3F54E868172"
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=2&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=f95b693a528fb602e9cd00203a73814ce7a7aebb285664f0a8b652dd2ece2613",
+        "length" : 67108864,
+        "offset" : 67108864,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 2,
+        "entityTag" : "9FC0565DE20C6C9C05F8DF74587C06F8"
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=5&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=e8a5871020a4e1a334766eeac952d94e87b846c148f17140e09a03f0004a31c1",
+        "length" : 67108864,
+        "offset" : 268435456,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 5,
+        "entityTag" : "A399ECC5047107571BE0A66069615DCB"
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=4&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=db359ed7b01e2449ad3eea8655702fcc1bed128be94d7055deee955d8f83279f",
+        "length" : 67108864,
+        "offset" : 201326592,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 4,
+        "entityTag" : "7D2253FDFE7273A3D44DEDE17314E2AD"
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=1&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=59f8ad08e20dbef24f22432247d4106711296e9931d914a3d41b744f9045bac6",
+        "length" : 67108864,
+        "offset" : 0,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 1,
+        "entityTag" : "5F8421047375D660D50780568046D7D0"
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=7&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=69b8f1368ef14b2a169237447bb82ad81c300df19e89544ad35981ef74b91f51",
+        "length" : 37308737,
+        "offset" : 402653184,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 7,
+        "entityTag" : "4CC9E404E44663BD1280ACE05D21EF8A"
+      }, {
+        "method" : "PUT",
+        "url" : "https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/h801Le_vc4xIs1SdyoLCxNTRUyUsNe2HoX1uD7oGL0w_U003d-1798276508638?partNumber=6&uploadId=d88fba40-010c-11f2-84fd-70b2b911ad81&apple-asset-repo-correlation-key=MP4EJY3VGYNYYEKHRHQLHKFR7M&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261226T091508Z&X-Amz-SignedHeaders=host&X-Amz-Credential=PKIAI0ZGNAD8WKMSOOX0%2F20261226%2Fnorthamerica-1%2Fs3%2Faws4_request&X-Amz-Expires=604800&X-Amz-Signature=7f8d83f4358438676b3fa0af9b4db7e1415caea53cf03773ea68b47ba224db75",
+        "length" : 67108864,
+        "offset" : 335544320,
+        "requestHeaders" : [ {
+          "name" : "Content-Type",
+          "value" : "application/octet-stream"
+        } ],
+        "expiration" : "2027-01-02T01:15:08.801-08:00",
+        "partNumber" : 6,
+        "entityTag" : "166695AC90638AD13DF9348F7B8317FE"
+      } ],
+      "uti" : "com.apple.ipa"
+    },
+    "links" : {
+      "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/8d809c0f-d086-4ba0-9efc-357d35e2b08f"
+    }
+  },
+  "links" : {
+    "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/8d809c0f-d086-4ba0-9efc-357d35e2b08f"
+  }
+}
+=======================================
+=======================================
+CHANGE UPLOAD STATE TO COMPLETE ()
+=======================================
+=======================================
+CHANGE UPLOAD STATE TO COMPLETE () REQUEST:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles/8d809c0f-d086-4ba0-9efc-357d35e2b08f
+     timeout: 900 seconds
+      method: PATCH
+ httpHeaders: {
+    Accept = "application/json";
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "Content-Length" = 111;
+    "Content-Type" = "application/json";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+}
+    httpBody: {"data":{"attributes":{"uploaded":true},"id":"8d809c0f-d086-4ba0-9efc-357d35e2b08f","type":"buildUploadFiles"}}
+========================================
+=======================================
+CHANGE UPLOAD STATE TO COMPLETE () RESPONSE:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploadFiles/8d809c0f-d086-4ba0-9efc-357d35e2b08f
+ status code: 200 (no error)
+ httpHeaders: {
+    "Content-Encoding" = gzip;
+    "Content-Type" = "application/json";
+    Date = "Sat, 26 Dec 2026 09:18:31 GMT";
+    Server = "daiquiri/5";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    Vary = "accept-encoding";
+    "apple-timing-app" = "981 ms";
+    b3 = "e9a70408a25aa23b61aaf1c8e170e71c-ccca8911f7b66856";
+    "x-apple-jingle-correlation-key" = 5GTQICFCLKRDWYNK6HEOC4HHDQ;
+    "x-b3-parentspanid" = 03c1e7227be58f4f;
+    "x-b3-spanid" = ccca8911f7b66856;
+    "x-b3-traceid" = 2ea9bed4a9e50424;
+    "x-daiquiri-debug-worker-pid" = "11014, 37679";
+    "x-daiquiri-instance" = "daiquiri:38493001:pv50p00it-hyhk12043901:7987:26HOTFIX54:daiquiri-amp-all-shared-ext-001-pv";
+    "x-rate-limit" = "user-hour-lim:3600;user-hour-rem:3551;";
+    "x-request-id" = 5GTQICFCLKRDWYNK6HEOC4HHDQ;
+    "x-responding-instance" = "ac-gateway-api:ac-gateway-api-main-6f488546ff-6mvn7:ac-gateway-api-main-6f488546ff-6mvn7:-1::::prod";
+    "x-unicorn-originated" = true;
+}
+    httpBody: {
+  "data" : {
+    "type" : "buildUploadFiles",
+    "id" : "8d809c0f-d086-4ba0-9efc-357d35e2b08f",
+    "attributes" : {
+      "assetDeliveryState" : {
+        "errors" : [ ],
+        "warnings" : [ ],
+        "state" : "COMPLETE"
+      },
+      "assetToken" : "PurpleSource221/v4/bd/a4/42/bda442ad-d53c-5a37-027f-41ec7c10c008/caf4df8d-44ff-47f2-9fa8-d367fa4ab012.ipa",
+      "assetType" : "ASSET",
+      "fileName" : "Wesnoth-Revival-1.18.8-build18.ipa",
+      "fileSize" : 439961921,
+      "sourceFileChecksums" : {
+        "file" : {
+          "hash" : "983729694a553b2f9f0e2db74de620fb",
+          "algorithm" : "MD5"
+        },
+        "composite" : {
+          "hash" : "5437c05f543fa82cab5fa57454e0b3b4-7-67108864",
+          "algorithm" : "MD5"
+        }
+      },
+      "uploadOperations" : null,
+      "uti" : "com.apple.ipa"
+    },
+    "links" : {
+      "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/8d809c0f-d086-4ba0-9efc-357d35e2b08f"
+    }
+  },
+  "links" : {
+    "self" : "https://api.appstoreconnect.apple.com/v1/buildUploadFiles/8d809c0f-d086-4ba0-9efc-357d35e2b08f"
+  }
+}
+=======================================
+========================================
+Set ASSET status to COMPLETE
+========================================
+======================
+GET BUILD UPLOAD STATE
+======================
+=======================================
+GET BUILD UPLOAD STATE REQUEST:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66
+     timeout: 900 seconds
+      method: GET
+ httpHeaders: {
+    Accept = "application/json";
+    "Accept-Language" = "en-AU";
+    Authorization = "**hidden value**";
+    "Content-Type" = "application/json";
+    "User-Agent" = "altool/27.30.2-2.1 (Macintosh; macOS 27.3 26C62 (arm64)) ContentDelivery/27.30.2-2.1";
+}
+    httpBody: 
+========================================
+=======================================
+GET BUILD UPLOAD STATE RESPONSE:
+
+         URL: https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66
+ status code: 200 (no error)
+ httpHeaders: {
+    "Content-Encoding" = gzip;
+    "Content-Type" = "application/json";
+    Date = "Sat, 26 Dec 2026 09:18:31 GMT";
+    Server = "daiquiri/5";
+    "Strict-Transport-Security" = "max-age=31536000; includeSubDomains";
+    Vary = "accept-encoding";
+    "apple-timing-app" = "22 ms";
+    b3 = "6d03ee16fb6b4fdc1f0a279bc0361eef-05e9e8effcf5aa6b";
+    "x-apple-jingle-correlation-key" = NUB64FX3NNH5YHYKE6N4ANQ654;
+    "x-b3-parentspanid" = 336c73bcd13aa627;
+    "x-b3-spanid" = 05e9e8effcf5aa6b;
+    "x-b3-traceid" = 4653ee54e0d8a4ef;
+    "x-daiquiri-debug-worker-pid" = "11009, 37679";
+    "x-daiquiri-instance" = "daiquiri:38493001:pv50p00it-hyhk12043901:7987:26HOTFIX54:daiquiri-amp-all-shared-ext-001-pv";
+    "x-rate-limit" = "user-hour-lim:3600;user-hour-rem:3550;";
+    "x-request-id" = NUB64FX3NNH5YHYKE6N4ANQ654;
+    "x-responding-instance" = "ac-gateway-api:ac-gateway-api-main-6f488546ff-4x7r2:ac-gateway-api-main-6f488546ff-4x7r2:-1::::prod";
+    "x-unicorn-originated" = true;
+}
+    httpBody: {
+  "data" : {
+    "type" : "buildUploads",
+    "id" : "69dcb011-67ed-4cd9-895b-878c29a9ed66",
+    "attributes" : {
+      "cfBundleShortVersionString" : "1.18.8",
+      "cfBundleVersion" : "18",
+      "createdDate" : "2026-12-26T01:13:50-08:00",
+      "state" : {
+        "errors" : [ ],
+        "warnings" : [ ],
+        "infos" : [ ],
+        "state" : "PROCESSING"
+      },
+      "platform" : "IOS",
+      "uploadedDate" : "2026-12-26T01:18:31-08:00"
+    },
+    "relationships" : {
+      "buildUploadFiles" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66/relationships/buildUploadFiles",
+          "related" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66/buildUploadFiles"
+        }
+      },
+      "buildUploadBundles" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66/relationships/buildUploadBundles",
+          "related" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66/buildUploadBundles"
+        }
+      },
+      "deliveryNotifications" : {
+        "links" : {
+          "self" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66/relationships/deliveryNotifications"
+        }
+      }
+    },
+    "links" : {
+      "self" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66"
+    }
+  },
+  "links" : {
+    "self" : "https://api.appstoreconnect.apple.com/v1/buildUploads/69dcb011-67ed-4cd9-895b-878c29a9ed66"
+  }
+}
+=======================================
+==================================
+Upload State: PROCESSING
+==================================
+2026-12-26 20:18:32.082 ERROR: [ContentDelivery.Uploader.785B034FC0] Failed to create URL for 'CDUploaderStateInfoResumeFilePath'. The file doesn’t exist. (4) The file doesn’t exist.
+2026-12-26 20:18:32.083  INFO: [ContentDelivery.Uploader.785B034FC0] 
+==========================================
+UPLOAD SUCCEEDED with no errors
+Delivery UUID: 69dcb011-67ed-4cd9-895b-878c29a9ed66
+Transferred 439961921 bytes in 3.36 minutes (2.2MB/s, 17.457Mbps)
+==========================================
+No errors uploading archive at '/Volumes/Mac-Development/MacMini/wesnoth-revival/src/logs/ios-review-20261226/build18/testflight-build18/Wesnoth-Revival-1.18.8-build18.ipa'.
+BUILD18_GUI_PIPELINE_DONE

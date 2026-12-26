@@ -1,0 +1,21 @@
+{
+  "build_id": "69dcb011-67ed-4cd9-895b-878c29a9ed66",
+  "version": "18",
+  "processingState": "VALID",
+  "uploadedDate": "2026-12-26T01:21:34-08:00",
+  "usesNonExemptEncryption": false,
+  "internalBuildState": "IN_BETA_TESTING",
+  "externalBuildState": "READY_FOR_BETA_SUBMISSION",
+  "groups": {
+    "Internal Testers": {
+      "isInternalGroup": true,
+      "hasBuild18": true,
+      "buildCount": 15
+    },
+    "Public Beta": {
+      "isInternalGroup": false,
+      "hasBuild18": false,
+      "buildCount": 2
+    }
+  }
+}

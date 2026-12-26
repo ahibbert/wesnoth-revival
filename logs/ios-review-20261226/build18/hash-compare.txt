@@ -1,0 +1,4 @@
+2eedf11fc01b3111e38c393b4742d0e76a7a30690039ed4c8d194879a44f0013  /Volumes/Mac-Development/MacMini/wesnoth-revival/dist/Wesnoth-build18.app/wesnoth
+a9b5a224f27015ffc00ba3418833747fa891a3848f844ae2cb2265b32ab0172b  /Volumes/Mac-Development/MacMini/wesnoth-revival/dist/Wesnoth-build17.app/wesnoth
+ae02978c51d841c03133b5b55df92a3b40a2dfd83a90eb5fbacc8bec4466f298  /Volumes/Mac-Development/MacMini/wesnoth-revival/dist/Wesnoth-build18.app/data/themes/default_phone.cfg
+ae02978c51d841c03133b5b55df92a3b40a2dfd83a90eb5fbacc8bec4466f298  /Volumes/Mac-Development/MacMini/wesnoth-revival/dist/Wesnoth-build17.app/data/themes/default_phone.cfg
