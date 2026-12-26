@@ -297,6 +297,9 @@ compact_change("sidebar-panel", "=+794,0,+230,540", ref="screen",
                image='"themes/classic/sidebar.png~SCALE(230,700)"')
 compact_change("map-area", "0,0,+794,540",
                xanchor="left", yanchor="top")
+# Keep the replay strip 10px clear of the floating minimap frame.
+compact_change("replay-panel", "0,34,+1060,+41", ref="screen",
+               xanchor="fixed", yanchor="fixed")
 compact_change("minimap-panel", "-134,=+44,+124,+124",
                ref="map-area", xanchor="right", yanchor="fixed",
                image='"themes/classic/minimap.png~SCALE(124,124)"')
@@ -349,10 +352,10 @@ for field, x, y, width, height, size in (
         attrs["font_size"] = str(size)
     compact_change(field, f"=+{x},{y},+{width},+{height}", **attrs)
 # Build 20: six counter values share one baseline in a bar whose rect tightly
-# wraps them. Menu is a separate 88x88 settings button below the cutout and
+# wraps them. Menu is a separate 88x88 settings button docked below the bar and
 # uses a transparent base and the shipped settings icon; native rendering
 # centres and scales the glyph while preserving the full touch target.
-compact_change("menu-main", "8,118,+88,+88", ref="screen",
+compact_change("menu-main", "130,42,+88,+88", ref="screen",
                xanchor="fixed", yanchor="fixed",
                title="", image="misc/blank",
                overlay="icons/action/settings")

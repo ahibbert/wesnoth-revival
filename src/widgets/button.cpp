@@ -402,7 +402,7 @@ void button::draw_contents()
 		}
 
 		if(phone_minimal_icon_only_) {
-			constexpr int icon_size = 60;
+			constexpr int icon_size = 72;
 			dest.w = icon_size;
 			dest.h = icon_size;
 			dest.x = loc.x + (loc.w - icon_size) / 2;

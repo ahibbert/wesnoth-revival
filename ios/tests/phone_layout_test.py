@@ -264,7 +264,7 @@ def check_device_layout(result, screen):
     assert "status-position" not in active, "phone hex coordinates are removed"
     assert active["top-panel"] == (130, 0, 546, 34), active["top-panel"]
     assert active["map-area"] == active["main-map"] == (0, 0, 1204, 660)
-    assert active["replay-panel"] == (0, 34, 1086, 41), active["replay-panel"]
+    assert active["replay-panel"] == (0, 34, 1060, 41), active["replay-panel"]
     assert active["sidebar-panel"] == (1204, 0, 230, 660), active["sidebar-panel"]
     assert active["sidebar-panel"][0] > 1192, "sidebar must be narrower than build 17/18"
 
@@ -285,14 +285,14 @@ def check_device_layout(result, screen):
               max(r[0] + r[2] for r in row), max(r[1] + r[3] for r in row))
     assert bounds == (130, 0, 676, 34), bounds
     assert active["top-panel"] == (bounds[0], bounds[1], bounds[2]-bounds[0], bounds[3]-bounds[1]), "bar must exactly wrap the counter row"
-    assert active["menu-main"] == (8, 118, 88, 88), active["menu-main"]
+    assert active["menu-main"] == (130, 42, 88, 88), active["menu-main"]
     theme = (Path(__file__).resolve().parents[2] / "data/themes/default_phone.cfg").read_text(encoding="utf-8")
     menu_cfg = re.search(r"(?ms)\[change\]\s+id=menu-main\s+.*?\[/change\]", theme)
     assert menu_cfg and "overlay=icons/action/settings" in menu_cfg.group(0), "Menu uses the shipped settings icon"
     assert "image=misc/blank" in menu_cfg.group(0) and re.search(r"(?m)^\s*title=\s*$", menu_cfg.group(0)), "Menu has no plate or text label"
     button_cpp = (Path(__file__).resolve().parents[2] / "src/widgets/button.cpp").read_text(encoding="utf-8")
     assert "set_phone_minimal_icon_only(theme_.is_phone_minimal_hud()" in (Path(__file__).resolve().parents[2] / "src/display.cpp").read_text(encoding="utf-8")
-    assert "if(!phone_minimal_icon_only_)" in button_cpp and "constexpr int icon_size = 60;" in button_cpp
+    assert "if(!phone_minimal_icon_only_)" in button_cpp and "constexpr int icon_size = 72;" in button_cpp
     assert "type_ != TYPE_IMAGE && !phone_minimal_icon_only_" in button_cpp, "icon-only Menu skips text drawing"
     cutout = (0, 0, 118, 118)
     assert not overlap(active["menu-main"], cutout), "gear target clears the camera cutout"
@@ -310,6 +310,7 @@ def check_device_layout(result, screen):
                active["minimap-panel"][1] + active["minimap-panel"][3] - (active["mini-map"][1] + active["mini-map"][3])) >= 5
     assert not overlap(active["minimap-panel"], active["top-panel"])
     assert not overlap(active["minimap-panel"], active["menu-main"])
+    assert active["replay-panel"][0] + active["replay-panel"][2] <= active["minimap-panel"][0] - 10
     sidebar_items = ("terrain-description", "image-tod", "tod-stats", "status-terrain", "unit-image",
                      "label-hp", "unit-hp", "label-xp", "unit-xp", "unit-status", "unit-vision",
                      "label-mp", "unit-moves", "label-def", "unit-defense", "unit-description", "unit-side",
@@ -351,7 +352,17 @@ def main():
                  "minimap_widget": device["objects"][next(i for i, o in enumerate(device["objects"]) if o["id"] == "mini-map")]["device"],
                  "sidebar": device["objects"][next(i for i, o in enumerate(device["objects"]) if o["id"] == "sidebar-panel")]["device"],
                  "actions_dropdown": "absent", "clock": "absent", "battery": "absent", "coordinates": "absent",
-                 "check": "PASS phone loop round 1 HUD geometry"})
+                 "sidebar_contents": {name: device["objects"][next(i for i, o in enumerate(device["objects"]) if o["id"] == name)]["device"]
+                                      for name in ("terrain-description", "image-tod", "tod-stats", "status-terrain",
+                                                   "unit-image", "label-hp", "unit-hp", "label-xp", "unit-xp",
+                                                   "unit-status", "unit-vision", "label-mp", "unit-moves", "label-def",
+                                                   "unit-defense", "unit-description", "unit-side", "unit-type", "unit-level",
+                                                   "unit-alignment", "unit-race", "unit-traits", "unit-abilities", "unit-weapons",
+                                                   "button-nextunit", "button-endturn")},
+                 "check": "PASS phone loop round 2 HUD geometry"})
+    print("sidebar content rects at 1434x660:")
+    for name, rect in rows[0]["sidebar_contents"].items():
+        print(f"  {name}: {rect}")
     for screen in ((390, 844), (402, 874), (800, 540), (800, 600), (874, 402), (844, 390), (956, 440)):
         result = resolve(engine, args.candidate, screen)
         check_shell_layout(result, screen)
