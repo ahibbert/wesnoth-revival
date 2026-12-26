@@ -693,7 +693,14 @@ bool theme::set_resolution(const SDL_Rect& screen)
 	{
 		const int inset = video::safe_area_left();
 		const point out_size = video::has_window() ? video::output_size() : point();
-		if(!revival_ios::is_tablet_device() && inset > 0 && out_size.x > 0 && std::min(out_size.x, out_size.y) <= 1400) {
+		// Build 20's 1024x540 DefaultPhone partial positions the menu below
+		// the cutout and starts its tightly wrapped counter bar at the measured
+		// cutout edge. Do not add the old, over-scaled safe-area offset again.
+		// Other phone resolutions retain their established inset handling.
+		const bool phone_minimal_hud = cur_theme == "DefaultPhone"
+			&& cur_spec_width_ == 1024 && cur_spec_height_ == 540;
+		if(!revival_ios::is_tablet_device() && !phone_minimal_hud
+			&& inset > 0 && out_size.x > 0 && std::min(out_size.x, out_size.y) <= 1400) {
 			int top_band = 0;
 			int right_limit = screen_dimensions_.w;
 			for(const auto& p : panels_) {

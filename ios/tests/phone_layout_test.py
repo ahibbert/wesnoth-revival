@@ -206,13 +206,14 @@ def check_details_route(root):
 
 
 def check_menu_safe_area_shift(root):
-    """Menu must follow the same phone safe-area shift as the top row."""
+    """Keep the legacy shift for the shell; build 20's fitted HUD is manual."""
     source = (root / "src/theme.cpp").read_text(encoding="utf-8")
     match = re.search(r"for\(auto& o : menus_\) \{(?P<body>.*?)\n\s*\}", source, re.S)
     assert match, "theme::set_resolution must keep the menus_ safe-area loop"
     body = match.group("body")
     assert 'o.get_id() == "menu-main"' not in body, "Menu must not be exempted from the safe-area shift"
     assert re.search(r"\bshift_object\(o\);", body), "every menu must receive the safe-area shift"
+    assert "phone_minimal_hud" in source and "!phone_minimal_hud" in source, "only the manually positioned 1024x540 phone HUD skips the legacy offset"
 
 
 def check_shell_layout(result, screen):
@@ -251,42 +252,66 @@ def check_shell_layout(result, screen):
 
 
 def check_device_layout(result, screen):
-    """Phone spec layout: Aydin's iPhone 16 Pro Max canvas is
-    1434x660 (2868x1320 output at pixel scale 2). The engine picks the
-    FIRST resolution that fits (theme::set_resolution), which is
-    1024x540-phone -- the sidebar layout, NOT the 800x540 shell that
-    the point-size screens below fall back to. At that resolution:
-    Menu's theme spec is first at x=0; runtime shifts it with the row.
-    Every status value shares one baseline.
-    The sidebar stays (by design at this resolution); the Actions
-    dropdown stays removed (Aydin accepted the Menu route, 26 Dec)."""
+    """Build-20 layout on the actual 1434x660 iPhone 16 Pro Max canvas."""
     assert result["resolution"] == "1024x540-phone", result["resolution"]
+    assert result["fits"], "the device must select a fitting phone resolution"
     active = {}
     for obj in result["objects"]:
         if obj["id"] and obj["tag"] not in ("change", "remove"):
             active.setdefault(obj["id"], obj["device"])
-    assert "actions-menu" not in active, "Actions stays removed at this resolution"
-    assert "sidebar-panel" in active, "sidebar layout is the design at 1024x540"
-    assert active["menu-main"][0] == 0, ("Menu theme spec starts at the left edge", active["menu-main"])
-    values = ("turn", "gold", "villages", "num-units", "status-upkeep",
-              "status-income", "report_countdown", "status-battery")
+    assert "actions-menu" not in active, "Actions stays absent"
+    assert "report_countdown" not in active and "status-battery" not in active, "clock and battery are removed by the 20:44 amendment"
+    assert "status-position" not in active, "phone hex coordinates are removed"
+    assert active["top-panel"] == (130, 0, 546, 34), active["top-panel"]
+    assert active["map-area"] == active["main-map"] == (0, 34, 1204, 626)
+    assert active["sidebar-panel"] == (1204, 0, 230, 660), active["sidebar-panel"]
+    assert active["sidebar-panel"][0] > 1192, "sidebar must be narrower than build 17/18"
+
+    values = ("turn", "gold", "villages", "num-units", "status-upkeep", "status-income")
     icons = ("icon-sideplaying", "gold-icon", "villages-icon", "units-icon",
              "upkeep-icon", "income-icon")
     ys = {active[n][1] for n in values}
     hs = {active[n][3] for n in values}
     assert len(ys) == 1 and len(hs) == 1, ("values must share one baseline", ys, hs)
-    assert {active[n][1] for n in icons} == {30}, "icons share one line"
-    row = [active["menu-main"]] + [active[n] for n in
-           ("icon-sideplaying", "turn", "gold-icon", "gold",
-            "villages-icon", "villages", "units-icon", "num-units",
-            "upkeep-icon", "status-upkeep", "income-icon", "status-income",
-            "report_countdown", "status-battery")]
+    assert {active[n][1] for n in icons} == {8}, "counter icons share one line"
+    row_ids = ("icon-sideplaying", "turn", "gold-icon", "gold", "villages-icon", "villages",
+               "units-icon", "num-units", "upkeep-icon", "status-upkeep", "income-icon", "status-income")
+    row = [active[n] for n in row_ids]
     row.sort()
     for a, b in zip(row, row[1:]):
         assert a[0] + a[2] <= b[0], ("top row overlap", a, b)
-    assert row[-1][0] + row[-1][2] <= 782, ("row must fit the strip", row[-1])
-    for n in values:
-        assert active[n][1] + active[n][3] <= 78, (n, active[n])
+    bounds = (min(r[0] for r in row), min(r[1] for r in row),
+              max(r[0] + r[2] for r in row), max(r[1] + r[3] for r in row))
+    assert bounds == (130, 0, 676, 34), bounds
+    assert active["top-panel"] == (bounds[0], bounds[1], bounds[2]-bounds[0], bounds[3]-bounds[1]), "bar must exactly wrap the counter row"
+    assert active["menu-main"] == (8, 130, 88, 88), active["menu-main"]
+    theme = (Path(__file__).resolve().parents[2] / "data/themes/default_phone.cfg").read_text(encoding="utf-8")
+    menu_cfg = re.search(r"(?ms)\[change\]\s+id=menu-main\s+.*?\[/change\]", theme)
+    assert menu_cfg and "overlay=icons/action/settings" in menu_cfg.group(0), "Menu uses the shipped settings icon over the stock button plate"
+    cutout = (0, 0, 118, 118)
+    assert not overlap(active["menu-main"], cutout), "gear target clears the camera cutout"
+    assert not overlap(active["menu-main"], active["top-panel"]), "gear target clears the top bar"
+    assert active["minimap-panel"] == (1074, 44, 120, 120), active["minimap-panel"]
+    assert active["mini-map"] == (1079, 49, 110, 110), active["mini-map"]
+    object_order = [o["id"] for o in result["objects"] if o["id"]]
+    assert object_order.index("main-map") < object_order.index("minimap-panel") < object_order.index("mini-map"), "the unchanged interactive minimap is layered after the map"
+    assert active["map-area"][0] <= active["minimap-panel"][0] and active["minimap-panel"][0] + active["minimap-panel"][2] <= active["map-area"][0] + active["map-area"][2]
+    assert active["map-area"][1] <= active["minimap-panel"][1] and active["minimap-panel"][1] + active["minimap-panel"][3] <= active["map-area"][1] + active["map-area"][3]
+    assert active["map-area"][0] + active["map-area"][2] - (active["minimap-panel"][0] + active["minimap-panel"][2]) == 10
+    assert not overlap(active["minimap-panel"], active["top-panel"])
+    assert not overlap(active["minimap-panel"], active["menu-main"])
+    sidebar_items = ("terrain-description", "image-tod", "tod-stats", "status-terrain", "unit-image",
+                     "label-hp", "unit-hp", "label-xp", "unit-xp", "unit-status", "unit-vision",
+                     "label-mp", "unit-moves", "label-def", "unit-defense", "unit-description", "unit-side",
+                     "unit-type", "unit-level", "unit-alignment", "unit-race", "unit-traits", "unit-abilities",
+                     "unit-weapons", "button-nextunit", "button-endturn")
+    for name in sidebar_items:
+        x, y, w, h = active[name]
+        assert x >= 1204 and x + w <= screen[0] and y >= 0 and y + h <= screen[1], (name, active[name])
+    for index, name in enumerate(sidebar_items):
+        for other in sidebar_items[index+1:]:
+            assert not overlap(active[name], active[other]), (name, active[name], other, active[other])
+    assert not overlap(active["button-nextunit"], active["button-endturn"])
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -302,10 +327,14 @@ def main():
     rows = []
     device = resolve(engine, args.candidate, (1434, 660))
     check_device_layout(device, (1434, 660))
-    print((1434, 660), device["resolution"], "PASS device layout: Menu spec at row start, one aligned row, sidebar by design, Actions removed")
+    print((1434, 660), device["resolution"], "PASS minimal six-counter bar, separate gear, minimap overlay, compact sidebar; clock/battery/coordinates absent")
     rows.append({"screen": (1434, 660), "resolution": device["resolution"],
-                 "actions_dropdown": "absent",
-                 "check": "PASS device layout (build 18 phone spec)"})
+                 "top_panel": device["objects"][next(i for i, o in enumerate(device["objects"]) if o["id"] == "top-panel")]["device"],
+                 "menu_gear": device["objects"][next(i for i, o in enumerate(device["objects"]) if o["id"] == "menu-main")]["device"],
+                 "minimap": device["objects"][next(i for i, o in enumerate(device["objects"]) if o["id"] == "minimap-panel")]["device"],
+                 "sidebar": device["objects"][next(i for i, o in enumerate(device["objects"]) if o["id"] == "sidebar-panel")]["device"],
+                 "actions_dropdown": "absent", "clock": "absent", "battery": "absent", "coordinates": "absent",
+                 "check": "PASS build 20 phone HUD geometry"})
     for screen in ((390, 844), (402, 874), (800, 540), (800, 600), (874, 402), (844, 390), (956, 440)):
         result = resolve(engine, args.candidate, screen)
         check_shell_layout(result, screen)

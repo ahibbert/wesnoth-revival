@@ -266,10 +266,11 @@ minimap_body = re.sub(r"[ \t]*\[action\]\n.*?\[/action\]\n", "", minimap_body, f
 assert "minimap-button" not in minimap_body
 sub(r"\{MINIMAP_THEME\}", lambda m: minimap_body.rstrip("\n"), count=1)
 
-# Compact phone only. This is the Phase 0/1 shell spike: the map uses the
-# full-width play canvas, the status strip is shallower, and the two turn
-# controls move to the lower right. The selected-unit card, contextual action
-# tray, minimap overlay and touch-first dialogs still need GUI2/C++.
+# Compact phone only. The landscape 1024x540 resolution is the first fit on
+# Aydin's iPhone 16 Pro Max canvas. Keep a small status bar to the right of
+# the camera cutout, move Menu to a separate settings button, float the live
+# minimap over the map, and give the remaining unit panel only the width its
+# contents need. The 800-wide shell below keeps its existing behavior.
 compact = """
     [partialresolution]
         id=1024x540-phone
@@ -286,18 +287,19 @@ def compact_change(nid, rect, **attrs):
     compact += "        [/change]\n"
 
 compact_change("screen", "0,0,1024,540")
-# Avoid vertical tiling of the shallow desktop menubar texture in the
-# taller two-row phone status bar; preserve its framed ends once only.
-compact_change("top-panel", "=,=,+782,+78",
-               image='"themes/classic/menubar.png~SCALE(782,78)"')
-# draw_panel tiles its texture. Span the full width once so the original
-# 181px edge does not repeat through the stat values.
-compact_change("sidebar-panel", "+0,0,1024,540",
-               image='"themes/classic/sidebar.png~SCALE(242,700)"')
-compact_change("map-area", "=,+0,+782,540")
-compact_change("minimap-panel", "=+8,-130,+110,+110",
-               ref="sidebar-panel", yanchor="bottom", image="themes/classic/minimap-800.png")
-compact_change("mini-map", "=+2,=+2,+106,+106", yanchor="bottom")
+# The top bar tightly wraps the six counters and clears the approximately
+# 118px Dynamic Island cutout plus a small gap on the 1434px canvas.
+compact_change("top-panel", "130,0,+546,+34", ref="screen", xanchor="fixed", yanchor="fixed",
+               image='"themes/classic/menubar.png~SCALE(546,34)"')
+# The sidebar art and its widgets now use a 230px panel.
+compact_change("sidebar-panel", "=+794,0,+230,540", ref="screen",
+               xanchor="right", yanchor="top",
+               image='"themes/classic/sidebar.png~SCALE(230,700)"')
+compact_change("map-area", "0,34,+794,540",
+               xanchor="left", yanchor="top")
+compact_change("minimap-panel", "-130,=+10,+120,+120",
+               ref="map-area", xanchor="right", yanchor="fixed", image="themes/classic/minimap-800.png")
+compact_change("mini-map", "=+5,=+5,+110,+110", xanchor="right", yanchor="fixed")
 # The original header consists of two 15px text wells and the time-of-day
 # frame. Replace only the compact version with three unbroken rows.
 for group in ("terrain-info", "terrain-description", "tod"):
@@ -307,13 +309,13 @@ for group in ("terrain-info", "terrain-description", "tod"):
 # [status][terrain]. Remove the former so [change] updates the report.
 compact += "        [remove]\n            id=terrain-description\n        [/remove]\n"
 compact_change("unit-box-topleft", "=+7,96,+3,+3", ref="sidebar-panel")
-compact_change("status-position", "=+8,0,+208,+34", ref="sidebar-panel")
+compact += "        [remove]\n            id=status-position\n        [/remove]\n"
 # Place the optional observer icon inside the remaining right margin.
-compact_change("observers", "=+220,4,+16,+16", ref="sidebar-panel")
-compact_change("terrain-description", "=+8,34,+228,+30", ref="sidebar-panel")
+compact_change("observers", "=+210,4,+16,+16", ref="sidebar-panel")
+compact_change("terrain-description", "=+8,34,+214,+30", ref="sidebar-panel")
 compact_change("image-tod", "=+8,64,+96,+30", ref="sidebar-panel")
 compact_change("tod-stats", "=+107,64,+54,+30", ref="sidebar-panel", font_size="16")
-compact_change("status-terrain", "=+163,64,+73,+30", ref="sidebar-panel", font_size="16")
+compact_change("status-terrain", "=+163,64,+67,+30", ref="sidebar-panel", font_size="16")
 compact_change("button-nextunit", "-118,-136,+112,+62")
 compact_change("button-endturn", "-118,-68,+112,+62", image="large-button")
 # Keep HP and XP beside the portrait. Put movement and defence on a
@@ -321,60 +323,62 @@ compact_change("button-endturn", "-118,-68,+112,+62", image="large-button")
 # Every row uses a direct reference so translated text and optional
 # statuses cannot shift the next field. Coordinates are sidebar-relative.
 for field, x, y, width, height, size in (
-    ("label-hp", 88, 94, 38, 30, None),
-    ("unit-hp", 126, 94, 110, 30, None),
-    ("label-xp", 88, 124, 38, 30, None),
-    ("unit-xp", 126, 124, 110, 30, None),
+    ("label-hp", 88, 94, 37, 30, None),
+    ("unit-hp", 125, 94, 105, 30, None),
+    ("label-xp", 88, 124, 37, 30, None),
+    ("unit-xp", 125, 124, 105, 30, None),
     ("unit-status", 88, 155, 64, 18, None),
-    ("unit-vision", 152, 154, 84, 20, None),
+    ("unit-vision", 152, 154, 78, 20, None),
     ("label-mp", 8, 174, 42, 30, None),
     ("unit-moves", 50, 174, 72, 30, None),
-    ("label-def", 126, 174, 42, 30, None),
-    ("unit-defense", 168, 174, 68, 30, None),
+    ("label-def", 126, 174, 40, 30, None),
+    ("unit-defense", 166, 174, 64, 30, None),
     ("unit-description", 8, 204, 167, 34, 19),
-    ("unit-side", 175, 204, 61, 34, None),
+    ("unit-side", 175, 204, 55, 34, None),
     ("unit-type", 8, 238, 152, 34, None),
-    ("unit-level", 160, 238, 76, 34, None),
+    ("unit-level", 160, 238, 70, 34, None),
     ("unit-alignment", 8, 272, 140, 26, 14),
-    ("unit-race", 148, 272, 88, 26, 14),
+    ("unit-race", 148, 272, 82, 26, 14),
     ("unit-traits", 8, 298, 112, 26, 14),
-    ("unit-abilities", 120, 298, 116, 26, 14),
-    ("unit-weapons", 8, 324, 228, 72, None),
+    ("unit-abilities", 120, 298, 110, 26, 14),
+    ("unit-weapons", 8, 324, 222, 72, None),
 ):
     attrs = {"ref": "sidebar-panel"}
     if size is not None:
         attrs["font_size"] = str(size)
     compact_change(field, f"=+{x},{y},+{width},+{height}", **attrs)
-# Build 17 (26 Dec 2026): Aydin's phone (canvas 1434x660) resolves THIS
-# partial, not the 800x540 shell: theme::set_resolution picks the first
-# resolution that fits, and 1024x540 is the first fit at that canvas.
-# His build-16 verdict: counters in two cramped rows, Menu inset from
-# the left. Fix here: ONE aligned row across the 782-wide strip --
-# Menu first at x=0, then turn/gold/villages/units/upkeep/income/
-# countdown/battery on a single baseline (values y=22 h=34, icons
-# y=30), values at font 16 so the whole row fits the strip. Menu gets
-# the same safe-area shift as the rest of the row in theme.cpp.
-compact_change("menu-main", "0,11,+100,+54", ref="top-panel")
+# Build 20: six counter values share one baseline in a bar whose rect tightly
+# wraps them. Menu is a separate 88x88 settings button below the cutout and
+# uses the stock small menu plate with the shipped settings icon overlaid.
+compact_change("menu-main", "8,130,+88,+88", ref="screen",
+               xanchor="fixed", yanchor="fixed",
+               image="button_menu/menu_button_small_copper_H20",
+               overlay="icons/action/settings")
 for nid, rect, size in (
-    ("icon-sideplaying", "108,30,+25,+17", None),
-    ("turn", "135,22,+86,+34", "16"),
-    ("gold-icon", "229,30,+17,+17", None),
-    ("gold", "248,22,+62,+34", "16"),
-    ("villages-icon", "318,30,+17,+17", None),
-    ("villages", "337,22,+52,+34", "16"),
-    ("units-icon", "397,30,+17,+17", None),
-    ("num-units", "416,22,+44,+34", "16"),
-    ("upkeep-icon", "468,30,+25,+17", None),
-    ("status-upkeep", "495,22,+72,+34", "16"),
-    ("income-icon", "575,30,+25,+17", None),
-    ("status-income", "602,22,+52,+34", "16"),
-    ("report_countdown", "662,22,+62,+34", "16"),
-    ("status-battery", "730,22,+50,+34", "16"),
+    ("icon-sideplaying", "130,8,+25,+17", None),
+    ("turn", "157,0,+86,+34", "16"),
+    ("gold-icon", "251,8,+17,+17", None),
+    ("gold", "270,0,+62,+34", "16"),
+    ("villages-icon", "340,8,+17,+17", None),
+    ("villages", "359,0,+52,+34", "16"),
+    ("units-icon", "419,8,+17,+17", None),
+    ("num-units", "438,0,+44,+34", "16"),
+    ("upkeep-icon", "490,8,+25,+17", None),
+    ("status-upkeep", "517,0,+72,+34", "16"),
+    ("income-icon", "597,8,+25,+17", None),
+    ("status-income", "624,0,+52,+34", "16"),
 ):
     attrs = {}
     if size is not None:
         attrs["font_size"] = size
     compact_change(nid, rect, **attrs)
+compact += """        [remove]
+            id=report_countdown
+        [/remove]
+        [remove]
+            id=status-battery
+        [/remove]
+"""
 compact += """        [remove]
             id=actions-menu
         [/remove]
@@ -411,6 +415,7 @@ for name, icon, value, _, iw, _, vw, _ in rows:
 # desktop theme route unchanged. The map remains the input surface; no
 # non-interactive report overlay covers it or passes taps through.
 compact_change("top-panel", "0,0,+800,+78",
+               xanchor="top", yanchor="fixed",
                image='"themes/classic/menubar.png~SCALE(800,78)"')
 compact_change("map-area", "=,+0,+800,540")
 compact_change("main-map", "=,=,=,=")
