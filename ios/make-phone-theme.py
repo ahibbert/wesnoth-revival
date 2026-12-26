@@ -345,6 +345,38 @@ for field, x, y, width, height, size in (
     if size is not None:
         attrs["font_size"] = str(size)
     compact_change(field, f"=+{x},{y},+{width},+{height}", **attrs)
+# Build 17 (26 Dec 2026): Aydin's phone (canvas 1434x660) resolves THIS
+# partial, not the 800x540 shell: theme::set_resolution picks the first
+# resolution that fits, and 1024x540 is the first fit at that canvas.
+# His build-16 verdict: counters in two cramped rows, Menu inset from
+# the left. Fix here: ONE aligned row across the 782-wide strip --
+# Menu first at x=0, then turn/gold/villages/units/upkeep/income/
+# countdown/battery on a single baseline (values y=22 h=34, icons
+# y=30), values at font 16 so the whole row fits the strip. Menu's
+# far-left placement is completed in theme.cpp, which exempts
+# menu-main from the round-4 safe-area shift on phones (Aydin,
+# 26 Dec 2026: "The menu should be on the far left though").
+compact_change("menu-main", "0,11,+100,+54", ref="top-panel")
+for nid, rect, size in (
+    ("icon-sideplaying", "108,30,+25,+17", None),
+    ("turn", "135,22,+86,+34", "16"),
+    ("gold-icon", "229,30,+17,+17", None),
+    ("gold", "248,22,+62,+34", "16"),
+    ("villages-icon", "318,30,+17,+17", None),
+    ("villages", "337,22,+52,+34", "16"),
+    ("units-icon", "397,30,+17,+17", None),
+    ("num-units", "416,22,+44,+34", "16"),
+    ("upkeep-icon", "468,30,+25,+17", None),
+    ("status-upkeep", "495,22,+72,+34", "16"),
+    ("income-icon", "575,30,+25,+17", None),
+    ("status-income", "602,22,+52,+34", "16"),
+    ("report_countdown", "662,22,+62,+34", "16"),
+    ("status-battery", "730,22,+50,+34", "16"),
+):
+    attrs = {}
+    if size is not None:
+        attrs["font_size"] = size
+    compact_change(nid, rect, **attrs)
 compact += """        [remove]
             id=actions-menu
         [/remove]
@@ -394,6 +426,7 @@ for name, icon, value, x, iw, vx, vw, y in rows:
     if icon:
         compact_change(icon, f"{x},{y + 8},+{iw},+17")
 compact_change("image-tod", "640,2,+96,+34", ref="top-panel", xanchor="fixed", yanchor="fixed")
+compact_change("report_countdown", "466,40,+152,+34")
 compact_change("tod-stats", "738,2,+58,+34", ref="top-panel", xanchor="fixed", yanchor="fixed", font_size="16")
 
 # The first shell stage deliberately has no overlaid report sheet. Keep the

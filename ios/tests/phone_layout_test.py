@@ -240,6 +240,43 @@ def check_shell_layout(result, screen):
         assert y >= 0 and y + h <= top[3], (name, active[name]["device"], top)
 
 
+def check_device_layout(result, screen):
+    """Build 17 ground truth: Aydin's iPhone 16 Pro Max canvas is
+    1434x660 (2868x1320 output at pixel scale 2). The engine picks the
+    FIRST resolution that fits (theme::set_resolution), which is
+    1024x540-phone -- the sidebar layout, NOT the 800x540 shell that
+    the point-size screens below fall back to. At that resolution:
+    Menu is first at x=0, and every status value shares one baseline.
+    The sidebar stays (by design at this resolution); the Actions
+    dropdown stays removed (Aydin accepted the Menu route, 26 Dec)."""
+    assert result["resolution"] == "1024x540-phone", result["resolution"]
+    active = {}
+    for obj in result["objects"]:
+        if obj["id"] and obj["tag"] not in ("change", "remove"):
+            active.setdefault(obj["id"], obj["device"])
+    assert "actions-menu" not in active, "Actions stays removed at this resolution"
+    assert "sidebar-panel" in active, "sidebar layout is the design at 1024x540"
+    assert active["menu-main"][0] == 0, ("Menu must be at the far left edge", active["menu-main"])
+    values = ("turn", "gold", "villages", "num-units", "status-upkeep",
+              "status-income", "report_countdown", "status-battery")
+    icons = ("icon-sideplaying", "gold-icon", "villages-icon", "units-icon",
+             "upkeep-icon", "income-icon")
+    ys = {active[n][1] for n in values}
+    hs = {active[n][3] for n in values}
+    assert len(ys) == 1 and len(hs) == 1, ("values must share one baseline", ys, hs)
+    assert {active[n][1] for n in icons} == {30}, "icons share one line"
+    row = [active["menu-main"]] + [active[n] for n in
+           ("icon-sideplaying", "turn", "gold-icon", "gold",
+            "villages-icon", "villages", "units-icon", "num-units",
+            "upkeep-icon", "status-upkeep", "income-icon", "status-income",
+            "report_countdown", "status-battery")]
+    row.sort()
+    for a, b in zip(row, row[1:]):
+        assert a[0] + a[2] <= b[0], ("top row overlap", a, b)
+    assert row[-1][0] + row[-1][2] <= 782, ("row must fit the strip", row[-1])
+    for n in values:
+        assert active[n][1] + active[n][3] <= 78, (n, active[n])
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--emulator", type=Path, required=True)
@@ -250,6 +287,12 @@ def main():
     check_details_route(args.candidate)
     print("PASS unit and terrain details menu/report route")
     rows = []
+    device = resolve(engine, args.candidate, (1434, 660))
+    check_device_layout(device, (1434, 660))
+    print((1434, 660), device["resolution"], "PASS device layout: Menu at far left, one aligned row, sidebar by design, Actions removed")
+    rows.append({"screen": (1434, 660), "resolution": device["resolution"],
+                 "actions_dropdown": "absent",
+                 "check": "PASS device layout (build 17 ground truth)"})
     for screen in ((390, 844), (402, 874), (800, 540), (800, 600), (874, 402), (844, 390), (956, 440)):
         result = resolve(engine, args.candidate, screen)
         check_shell_layout(result, screen)
