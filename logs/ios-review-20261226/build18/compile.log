@@ -1,0 +1,4 @@
+NOT RUN: the admitted incremental build command did not start.
+Mac Code job: 20261226T085745-ac5e3ca3 (still in queue).
+The GUI LaunchAgent io.aydin.hosted-mac.jobs is exited with last exit code 127, so the queue worker has not dispatched any queued job.
+No direct CMake build was run outside the supported queue.

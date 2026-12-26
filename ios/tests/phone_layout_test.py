@@ -205,6 +205,16 @@ def check_details_route(root):
     assert "terrain_report_at(rc, terrain_hex)" in reports
 
 
+def check_menu_safe_area_shift(root):
+    """Menu must follow the same phone safe-area shift as the top row."""
+    source = (root / "src/theme.cpp").read_text(encoding="utf-8")
+    match = re.search(r"for\(auto& o : menus_\) \{(?P<body>.*?)\n\s*\}", source, re.S)
+    assert match, "theme::set_resolution must keep the menus_ safe-area loop"
+    body = match.group("body")
+    assert 'o.get_id() == "menu-main"' not in body, "Menu must not be exempted from the safe-area shift"
+    assert re.search(r"\bshift_object\(o\);", body), "every menu must receive the safe-area shift"
+
+
 def check_shell_layout(result, screen):
     active = {}
     for obj in result["objects"]:
@@ -241,12 +251,13 @@ def check_shell_layout(result, screen):
 
 
 def check_device_layout(result, screen):
-    """Build 17 ground truth: Aydin's iPhone 16 Pro Max canvas is
+    """Phone spec layout: Aydin's iPhone 16 Pro Max canvas is
     1434x660 (2868x1320 output at pixel scale 2). The engine picks the
     FIRST resolution that fits (theme::set_resolution), which is
     1024x540-phone -- the sidebar layout, NOT the 800x540 shell that
     the point-size screens below fall back to. At that resolution:
-    Menu is first at x=0, and every status value shares one baseline.
+    Menu's theme spec is first at x=0; runtime shifts it with the row.
+    Every status value shares one baseline.
     The sidebar stays (by design at this resolution); the Actions
     dropdown stays removed (Aydin accepted the Menu route, 26 Dec)."""
     assert result["resolution"] == "1024x540-phone", result["resolution"]
@@ -256,7 +267,7 @@ def check_device_layout(result, screen):
             active.setdefault(obj["id"], obj["device"])
     assert "actions-menu" not in active, "Actions stays removed at this resolution"
     assert "sidebar-panel" in active, "sidebar layout is the design at 1024x540"
-    assert active["menu-main"][0] == 0, ("Menu must be at the far left edge", active["menu-main"])
+    assert active["menu-main"][0] == 0, ("Menu theme spec starts at the left edge", active["menu-main"])
     values = ("turn", "gold", "villages", "num-units", "status-upkeep",
               "status-income", "report_countdown", "status-battery")
     icons = ("icon-sideplaying", "gold-icon", "villages-icon", "units-icon",
@@ -285,14 +296,16 @@ def main():
     args = parser.parse_args()
     engine = load_engine(args.emulator)
     check_details_route(args.candidate)
+    check_menu_safe_area_shift(args.candidate)
+    print("PASS Menu receives phone safe-area shift")
     print("PASS unit and terrain details menu/report route")
     rows = []
     device = resolve(engine, args.candidate, (1434, 660))
     check_device_layout(device, (1434, 660))
-    print((1434, 660), device["resolution"], "PASS device layout: Menu at far left, one aligned row, sidebar by design, Actions removed")
+    print((1434, 660), device["resolution"], "PASS device layout: Menu spec at row start, one aligned row, sidebar by design, Actions removed")
     rows.append({"screen": (1434, 660), "resolution": device["resolution"],
                  "actions_dropdown": "absent",
-                 "check": "PASS device layout (build 17 ground truth)"})
+                 "check": "PASS device layout (build 18 phone spec)"})
     for screen in ((390, 844), (402, 874), (800, 540), (800, 600), (874, 402), (844, 390), (956, 440)):
         result = resolve(engine, args.candidate, screen)
         check_shell_layout(result, screen)

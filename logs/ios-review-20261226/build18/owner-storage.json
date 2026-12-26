@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "volumeUUID": "177486B3-BD58-46E8-8732-74394525B9EE",
+  "ownerTask": "6jG525P7HW9Hm8Hr",
+  "growth": {
+    "internalBytes": 8388608,
+    "externalBytes": 3221225472
+  },
+  "routes": {
+    "source": [
+      "/Volumes/Mac-Development/MacMini/wesnoth-revival/src"
+    ],
+    "dependencies": [
+      "/Volumes/Mac-Development/MacMini/wesnoth-revival/vcpkg",
+      "/Volumes/Mac-Development/MacMini/wesnoth-revival/vcpkg-installed-ios",
+      "/Users/aydinsareff-hibbert/.local/bin/python3",
+      "/Users/aydinsareff-hibbert/Developer/tools/mac-code/development_storage.py"
+    ],
+    "caches": [
+      "/Volumes/Mac-Development/MacMini/wesnoth-revival/build-ios"
+    ],
+    "temporary": [
+      "/Volumes/Mac-Development/MacMini/wesnoth-revival/src/logs/ios-review-20261226/build18/tmp"
+    ],
+    "outputs": [
+      "/Volumes/Mac-Development/MacMini/wesnoth-revival/build-ios",
+      "/Volumes/Mac-Development/MacMini/wesnoth-revival/dist",
+      "/Volumes/Mac-Development/MacMini/wesnoth-revival/src/logs/ios-review-20261226/build18"
+    ],
+    "artifacts": [
+      "/Volumes/Mac-Development/MacMini/wesnoth-revival/src/logs/ios-review-20261226/build18",
+      "/Users/aydinsareff-hibbert/Library/Application Support/HostedMac",
+      "/Users/aydinsareff-hibbert/.cache/hosted-mac-native.lock"
+    ]
+  },
+  "internalExceptions": [
+    {
+      "path": "/Users/aydinsareff-hibbert/.local/bin/python3",
+      "growthBytes": 0,
+      "reason": "The installed Python interpreter is a read-only shared tool used by the supported Mac Code bridge.",
+      "authority": "Aydin's direct Wesnoth build-18 brief, 26 Dec 2026.",
+      "exitPlan": "Use the existing interpreter without modifying it; no internal writes are expected."
+    },
+    {
+      "path": "/Users/aydinsareff-hibbert/Library/Application Support/HostedMac",
+      "growthBytes": 6291456,
+      "reason": "The existing supported Mac Code worker writes bounded queue, running, result and command-log records under this fixed host state root.",
+      "authority": "Aydin's direct Wesnoth build-18 brief, 26 Dec 2026.",
+      "exitPlan": "Preserve the exact job receipt and log after terminal closure."
+    },
+    {
+      "path": "/Users/aydinsareff-hibbert/.cache/hosted-mac-native.lock",
+      "growthBytes": 1048576,
+      "reason": "The supported queue uses this existing shared owner lock during native execution.",
+      "authority": "Aydin's direct Wesnoth build-18 brief, 26 Dec 2026.",
+      "exitPlan": "Require supported job closure and lock-owner readback; never remove the lock directly."
+    }
+  ]
+}

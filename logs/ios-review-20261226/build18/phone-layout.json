@@ -1,0 +1,158 @@
+[
+  {
+    "screen": [
+      1434,
+      660
+    ],
+    "resolution": "1024x540-phone",
+    "actions_dropdown": "absent",
+    "check": "PASS device layout (build 18 phone spec)"
+  },
+  {
+    "screen": [
+      390,
+      844
+    ],
+    "resolution": "800x540-phone",
+    "actions_dropdown": "absent",
+    "time_of_day": [
+      294,
+      2,
+      96,
+      34
+    ],
+    "time_of_day_percent": [
+      332,
+      2,
+      58,
+      34
+    ],
+    "check": "PASS full-width map, menu-only top strip, TOD in strip, turn controls"
+  },
+  {
+    "screen": [
+      402,
+      874
+    ],
+    "resolution": "800x540-phone",
+    "actions_dropdown": "absent",
+    "time_of_day": [
+      306,
+      2,
+      96,
+      34
+    ],
+    "time_of_day_percent": [
+      344,
+      2,
+      58,
+      34
+    ],
+    "check": "PASS full-width map, menu-only top strip, TOD in strip, turn controls"
+  },
+  {
+    "screen": [
+      800,
+      540
+    ],
+    "resolution": "800x540-phone",
+    "actions_dropdown": "absent",
+    "time_of_day": [
+      640,
+      2,
+      96,
+      34
+    ],
+    "time_of_day_percent": [
+      738,
+      2,
+      58,
+      34
+    ],
+    "check": "PASS full-width map, menu-only top strip, TOD in strip, turn controls"
+  },
+  {
+    "screen": [
+      800,
+      600
+    ],
+    "resolution": "800x540-phone",
+    "actions_dropdown": "absent",
+    "time_of_day": [
+      640,
+      2,
+      96,
+      34
+    ],
+    "time_of_day_percent": [
+      738,
+      2,
+      58,
+      34
+    ],
+    "check": "PASS full-width map, menu-only top strip, TOD in strip, turn controls"
+  },
+  {
+    "screen": [
+      874,
+      402
+    ],
+    "resolution": "800x540-phone",
+    "actions_dropdown": "absent",
+    "time_of_day": [
+      640,
+      2,
+      96,
+      34
+    ],
+    "time_of_day_percent": [
+      738,
+      2,
+      58,
+      34
+    ],
+    "check": "PASS full-width map, menu-only top strip, TOD in strip, turn controls"
+  },
+  {
+    "screen": [
+      844,
+      390
+    ],
+    "resolution": "800x540-phone",
+    "actions_dropdown": "absent",
+    "time_of_day": [
+      640,
+      2,
+      96,
+      34
+    ],
+    "time_of_day_percent": [
+      738,
+      2,
+      58,
+      34
+    ],
+    "check": "PASS full-width map, menu-only top strip, TOD in strip, turn controls"
+  },
+  {
+    "screen": [
+      956,
+      440
+    ],
+    "resolution": "800x540-phone",
+    "actions_dropdown": "absent",
+    "time_of_day": [
+      640,
+      2,
+      96,
+      34
+    ],
+    "time_of_day_percent": [
+      738,
+      2,
+      58,
+      34
+    ],
+    "check": "PASS full-width map, menu-only top strip, TOD in strip, turn controls"
+  }
+]

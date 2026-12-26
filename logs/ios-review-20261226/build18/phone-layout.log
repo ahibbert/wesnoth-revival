@@ -1,0 +1,12 @@
+PASS Menu receives phone safe-area shift
+PASS unit and terrain details menu/report route
+(1434, 660) 1024x540-phone PASS device layout: Menu spec at row start, one aligned row, sidebar by design, Actions removed
+(390, 844) 800x540-phone PASS full-width map, menu-only top strip, TOD in strip, turn controls
+(402, 874) 800x540-phone PASS full-width map, menu-only top strip, TOD in strip, turn controls
+(800, 540) 800x540-phone PASS full-width map, menu-only top strip, TOD in strip, turn controls
+(800, 600) 800x540-phone PASS full-width map, menu-only top strip, TOD in strip, turn controls
+(874, 402) 800x540-phone PASS full-width map, menu-only top strip, TOD in strip, turn controls
+(844, 390) 800x540-phone PASS full-width map, menu-only top strip, TOD in strip, turn controls
+(956, 440) 800x540-phone PASS full-width map, menu-only top strip, TOD in strip, turn controls
+PASS generator idempotence and tablet output unchanged
+PASS phone theme generator idempotence; tablet output unchanged

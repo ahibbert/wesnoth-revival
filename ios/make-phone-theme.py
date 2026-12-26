@@ -352,10 +352,8 @@ for field, x, y, width, height, size in (
 # the left. Fix here: ONE aligned row across the 782-wide strip --
 # Menu first at x=0, then turn/gold/villages/units/upkeep/income/
 # countdown/battery on a single baseline (values y=22 h=34, icons
-# y=30), values at font 16 so the whole row fits the strip. Menu's
-# far-left placement is completed in theme.cpp, which exempts
-# menu-main from the round-4 safe-area shift on phones (Aydin,
-# 26 Dec 2026: "The menu should be on the far left though").
+# y=30), values at font 16 so the whole row fits the strip. Menu gets
+# the same safe-area shift as the rest of the row in theme.cpp.
 compact_change("menu-main", "0,11,+100,+54", ref="top-panel")
 for nid, rect, size in (
     ("icon-sideplaying", "108,30,+25,+17", None),

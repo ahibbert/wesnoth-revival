@@ -729,15 +729,10 @@ bool theme::set_resolution(const SDL_Rect& screen)
 					shift_object(o);
 				}
 				for(auto& o : menus_) {
-					// Revival (iOS, build 17): Aydin's ruling (26 Dec 2026) --
-					// the Menu button sits at the far left edge of the phone
-					// top strip, ahead of the counters, so menu-main is
-					// exempt from the safe-area shift. Every other top-bar
-					// object still shifts. This block only runs on
-					// non-tablet iOS, so iPads and desktop are unaffected.
-					if(o.get_id() == "menu-main") {
-						continue;
-					}
+					// Revival (iOS, build 18): Aydin's 26 Dec 19:50 ruling --
+					// Menu moves right by the same safe-area inset as the rest
+					// of the row; build 17's far-left placement overlapped the
+					// camera cutout.
 					shift_object(o);
 				}
 				for(auto& o : actions_) {

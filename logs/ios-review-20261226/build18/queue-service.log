@@ -1,0 +1,5 @@
+Mac Code job 20261226T085745-ac5e3ca3 remains in the queue; it has no start log and no running process.
+Live queue status: four older entries precede this job; no queue owner reservation is active.
+Live LaunchAgent status for gui/501/io.aydin.hosted-mac.jobs: state=not running, job state=exited, last exit code=127.
+The service stderr reports repeated failures opening /Users/aydinsareff-hibbert/Developer/tools/hosted-mac-v3/run-next.sh.
+The existing queued jobs and host LaunchAgent were left untouched. No signing, upload, or direct build was attempted.
