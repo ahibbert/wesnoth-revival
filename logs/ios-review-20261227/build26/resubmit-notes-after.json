@@ -1,0 +1,33 @@
+{
+  "http": 200,
+  "data": {
+    "data": {
+      "type": "appStoreReviewDetails",
+      "id": "feee1d7c-571b-47b6-9e48-593dca74e645",
+      "attributes": {
+        "contactFirstName": "Aydin",
+        "contactLastName": "Sareff-Hibbert",
+        "contactPhone": "+61 430 818 028",
+        "contactEmail": "a.d.hibbert@gmail.com",
+        "demoAccountName": null,
+        "demoAccountPassword": null,
+        "demoAccountRequired": false,
+        "notes": "Wesnoth Revival 1.18.8 \u2014 information for App Review, provided in advance.\n\nLICENCE AND THIRD-PARTY MATERIAL\nWesnoth Revival is an unofficial, free port of The Battle for Wesnoth, the open-source strategy game developed by a volunteer community since 2003. The game \u2014 code, artwork and music \u2014 is released by the Wesnoth project under the GNU GPL v2 or later, which permits redistribution, including in this port. The complete corresponding source for this port, including every iOS modification, is public at https://github.com/ahibbert/wesnoth-revival. The GPL text (data/COPYING.txt) and the game's credits ship inside the app, together with a Third-Party Notices file for the open-source libraries used (SDL 2, Boost, OpenSSL, Pango/Cairo, ICU, curl and others, each under its own licence). The name \"Wesnoth Revival\" distinguishes this port; the store listing, the app's copyright notice and the repository all state it is unofficial and not affiliated with or endorsed by the Wesnoth project. Nothing is sold: the app is free, with no ads and no in-app purchases, and the listing invites players to donate to the original project at wesnoth.org.\n\n1. SCREEN RECORDING\nNo recording is attached to this submission. The app launches straight to its title screen, which shows the Add-ons and Multiplayer buttons described below; from there, Campaigns > Heir to the Throne starts the main campaign and its turn-based gameplay, exactly as described in point 3. A gameplay recording can be provided on request if it would help the review. The app has no account registration, login, account-deletion or paid-content flows to demonstrate.\n\n2. PURPOSE AND AUDIENCE\nA turn-based fantasy strategy game for players who enjoy tactical campaign games. Players command units on hex maps across long story campaigns \u2014 17 mainline campaigns are included; Heir to the Throne is the main one \u2014 recruiting units and keeping veterans alive between scenarios. Single-player is fully offline.\n\n3. ACCESSING THE MAIN FEATURES\nNo account, login, credentials, sample files or downloads are required. From the title screen choose Campaigns > Heir to the Throne > any difficulty; the opening scenario begins with story dialogue, then the tactical map. \"Load\" continues a saved game. Saves are stored on the device and synced via the app's iCloud container. Preferences, Help (the in-game manual) and About (credits, licence, Share diagnostics) are also on the title screen.\n\n4. EXTERNAL SERVICES\nThe app has no backend of its own: no analytics, advertising, tracking, Game Center or AI services, and it collects no data (App Privacy: Data Not Collected). Two optional features connect to servers run by the Wesnoth project itself: (a) the Add-ons browser downloads community-made add-ons from add-ons.wesnoth.org; (b) Multiplayer joins the official Wesnoth server, whose lobby and in-game chat are moderated by the Wesnoth project; multiplayer also provides an ignore list for other players. The app sends those servers nothing beyond what the features inherently require (for multiplayer, a display name the player chooses). Single-player never uses the network.\n\n5. REGIONAL DIFFERENCES\nNone \u2014 the same content and features are available in every region offered.\n\n6. REGULATED INDUSTRIES / PROTECTED MATERIAL\nThe app operates in no regulated industry. The protected material it contains is The Battle for Wesnoth, used and redistributed under the GNU GPL v2+ as described above; licence text, credits and third-party notices are included in the app and the public repository.\n\n7. IN-APP PURCHASE\nThere are no in-app purchases, subscriptions or paid features. The complete game is included free; there is no purchase or restore flow.\n\nThank you for your time."
+      },
+      "relationships": {
+        "appStoreReviewAttachments": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appStoreReviewDetails/feee1d7c-571b-47b6-9e48-593dca74e645/relationships/appStoreReviewAttachments",
+            "related": "https://api.appstoreconnect.apple.com/v1/appStoreReviewDetails/feee1d7c-571b-47b6-9e48-593dca74e645/appStoreReviewAttachments"
+          }
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appStoreReviewDetails/feee1d7c-571b-47b6-9e48-593dca74e645"
+      }
+    },
+    "links": {
+      "self": "https://api.appstoreconnect.apple.com/v1/appStoreReviewDetails/feee1d7c-571b-47b6-9e48-593dca74e645"
+    }
+  }
+}

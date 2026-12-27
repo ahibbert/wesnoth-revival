@@ -1,0 +1,102 @@
+{
+  "http": 200,
+  "data": {
+    "data": {
+      "type": "appStoreVersions",
+      "id": "3175d067-1c05-4d26-82b1-2f5336c7dbd7",
+      "attributes": {
+        "platform": "IOS",
+        "versionString": "1.18.8",
+        "appStoreState": "PREPARE_FOR_SUBMISSION",
+        "appVersionState": "PREPARE_FOR_SUBMISSION",
+        "copyright": "The Battle for Wesnoth is free software under the GNU GPL v2+; see data/COPYING.txt in the app bundle. Unofficial port; not affiliated with the Wesnoth project.",
+        "reviewType": "APP_STORE",
+        "releaseType": "AFTER_APPROVAL",
+        "earliestReleaseDate": null,
+        "usesIdfa": null,
+        "downloadable": true,
+        "createdDate": "2026-12-22T00:34:08-08:00"
+      },
+      "relationships": {
+        "appStoreVersionLocalizations": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/appStoreVersionLocalizations",
+            "related": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/appStoreVersionLocalizations"
+          }
+        },
+        "build": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/build",
+            "related": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/build"
+          }
+        },
+        "appStoreVersionPhasedRelease": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/appStoreVersionPhasedRelease",
+            "related": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/appStoreVersionPhasedRelease"
+          }
+        },
+        "gameCenterAppVersion": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/gameCenterAppVersion",
+            "related": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/gameCenterAppVersion"
+          }
+        },
+        "routingAppCoverage": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/routingAppCoverage",
+            "related": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/routingAppCoverage"
+          }
+        },
+        "appStoreReviewDetail": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/appStoreReviewDetail",
+            "related": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/appStoreReviewDetail"
+          }
+        },
+        "appStoreVersionSubmission": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/appStoreVersionSubmission",
+            "related": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/appStoreVersionSubmission"
+          }
+        },
+        "appClipDefaultExperience": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/appClipDefaultExperience",
+            "related": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/appClipDefaultExperience"
+          }
+        },
+        "appStoreVersionExperiments": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/appStoreVersionExperiments",
+            "related": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/appStoreVersionExperiments"
+          }
+        },
+        "appStoreVersionExperimentsV2": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/appStoreVersionExperimentsV2",
+            "related": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/appStoreVersionExperimentsV2"
+          }
+        },
+        "customerReviews": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/customerReviews",
+            "related": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/customerReviews"
+          }
+        },
+        "alternativeDistributionPackage": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/relationships/alternativeDistributionPackage",
+            "related": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7/alternativeDistributionPackage"
+          }
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7"
+      }
+    },
+    "links": {
+      "self": "https://api.appstoreconnect.apple.com/v1/appStoreVersions/3175d067-1c05-4d26-82b1-2f5336c7dbd7"
+    }
+  }
+}

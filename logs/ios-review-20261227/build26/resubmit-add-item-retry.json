@@ -1,0 +1,18 @@
+{
+  "http": 201,
+  "data": {
+    "data": {
+      "type": "reviewSubmissionItems",
+      "id": "ZTI0MzE3NzAtMWNkZC00Yjg3LTkyNDEtYjYwYThlYWJiYTU2fDZ8ODk4NDk5MjI4",
+      "attributes": {
+        "state": "READY_FOR_REVIEW"
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/reviewSubmissionItems/ZTI0MzE3NzAtMWNkZC00Yjg3LTkyNDEtYjYwYThlYWJiYTU2fDZ8ODk4NDk5MjI4"
+      }
+    },
+    "links": {
+      "self": "https://api.appstoreconnect.apple.com/v1/reviewSubmissionItems"
+    }
+  }
+}

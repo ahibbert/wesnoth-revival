@@ -1,0 +1,28 @@
+{
+  "http": 200,
+  "data": {
+    "data": {
+      "type": "reviewSubmissions",
+      "id": "47c56bd1-4700-4606-898e-c1b11e83543f",
+      "attributes": {
+        "platform": "IOS",
+        "submittedDate": "2026-12-27T06:10:00.257Z",
+        "state": "CANCELING"
+      },
+      "relationships": {
+        "items": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/reviewSubmissions/47c56bd1-4700-4606-898e-c1b11e83543f/relationships/items",
+            "related": "https://api.appstoreconnect.apple.com/v1/reviewSubmissions/47c56bd1-4700-4606-898e-c1b11e83543f/items"
+          }
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/reviewSubmissions/47c56bd1-4700-4606-898e-c1b11e83543f"
+      }
+    },
+    "links": {
+      "self": "https://api.appstoreconnect.apple.com/v1/reviewSubmissions/47c56bd1-4700-4606-898e-c1b11e83543f"
+    }
+  }
+}

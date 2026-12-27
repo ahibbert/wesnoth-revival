@@ -1,0 +1,27 @@
+{
+  "http": 409,
+  "data": {
+    "errors": [
+      {
+        "id": "e70190de-9818-411d-b5e4-7ded015cc269",
+        "status": "409",
+        "code": "STATE_ERROR.ENTITY_STATE_INVALID",
+        "title": "appStoreVersions with id '898499228' is not in valid state.",
+        "detail": "This resource cannot be reviewed, please check associated errors to see why.",
+        "meta": {
+          "associatedErrors": {
+            "/appStoreVersions/898499228": [
+              {
+                "id": "90198fa3-c7a7-401f-b14c-437f329475f2",
+                "status": "409",
+                "code": "STATE_ERROR.ITEM_PART_OF_ANOTHER_SUBMISSION",
+                "title": "Item is already present in another reviewSubmission",
+                "detail": "appStoreVersions with id 898499228 was already added to another reviewSubmission with id 47c56bd1-4700-4606-898e-c1b11e83543f"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

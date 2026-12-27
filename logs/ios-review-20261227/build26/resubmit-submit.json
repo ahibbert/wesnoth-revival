@@ -1,0 +1,17 @@
+{
+  "http": 409,
+  "data": {
+    "errors": [
+      {
+        "id": "ea6572c7-2f8c-4966-9643-28c20c8bc1aa",
+        "status": "409",
+        "code": "ENTITY_ERROR.RELATIONSHIP.REQUIRED",
+        "title": "Relationship is required",
+        "detail": "App 6850580520 must have an approved appStoreVersions for at least one of platforms [IOS], or an appStoreVersions must be included in this review submission.",
+        "source": {
+          "pointer": "/data/relationships/appStoreVersionForReview"
+        }
+      }
+    ]
+  }
+}
