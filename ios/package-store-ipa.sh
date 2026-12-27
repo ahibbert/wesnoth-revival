@@ -73,8 +73,7 @@ fi
 # source plist now, this guards against a stale dist/ bundle) ---
 $PB -c "Delete :UIDeviceFamily" "$PLIST" 2>/dev/null
 $PB -c "Add :UIDeviceFamily array" "$PLIST"
-$PB -c "Add :UIDeviceFamily:0 integer 1" "$PLIST"
-$PB -c "Add :UIDeviceFamily:1 integer 2" "$PLIST"
+$PB -c "Add :UIDeviceFamily:0 integer 2" "$PLIST"
 $PB -c "Delete :DTPlatformName" "$PLIST" 2>/dev/null
 $PB -c "Add :DTPlatformName string iphoneos" "$PLIST"
 $PB -c "Delete :UIRequiredDeviceCapabilities" "$PLIST" 2>/dev/null
@@ -209,7 +208,7 @@ app = [n for n in names if n.count("/") == 2 and n.endswith(".app/Info.plist")][
 p = plistlib.loads(z.read(app))
 checks = []
 def chk(label, ok): checks.append((label, ok)); print(("PASS " if ok else "FAIL ") + label)
-chk("UIDeviceFamily == [1, 2]", p.get("UIDeviceFamily") == [1, 2])
+chk("UIDeviceFamily == [2]", p.get("UIDeviceFamily") == [2])
 chk("CFBundleSupportedPlatforms == [iPhoneOS]", p.get("CFBundleSupportedPlatforms") == ["iPhoneOS"])
 chk("UIRequiredDeviceCapabilities == [arm64]", p.get("UIRequiredDeviceCapabilities") == ["arm64"])
 chk("NSBluetoothAlwaysUsageDescription present", bool(p.get("NSBluetoothAlwaysUsageDescription")))
