@@ -94,9 +94,11 @@ XCODE_VER=$(xcodebuild -version | sed -n '1s/^Xcode //p')            # e.g. 27.3
 XCODE_BUILD=$(xcodebuild -version | sed -n '2s/^Build version //p')  # e.g. 27C47
 SDK_VER=$(xcrun --sdk iphoneos --show-sdk-version)                    # e.g. 27.3
 SDK_BUILD=$(xcrun --sdk iphoneos --show-sdk-build-version)            # e.g. 24C60
+HOST_BUILD=$(sw_vers -buildVersion)                                    # e.g. 26C62
 DTXCODE=$(echo "$XCODE_VER" | awk -F. '{printf "%d%d0", $1, $2}')     # 27.3 -> 2730
-echo "toolchain: Xcode $XCODE_VER ($XCODE_BUILD), SDK $SDK_VER ($SDK_BUILD), DTXcode $DTXCODE"
+echo "toolchain: Xcode $XCODE_VER ($XCODE_BUILD), SDK $SDK_VER ($SDK_BUILD), macOS build $HOST_BUILD, DTXcode $DTXCODE"
 for kv in "DTSDKName string iphoneos$SDK_VER" "DTSDKBuild string $SDK_BUILD" \
+          "DTPlatformBuild string $SDK_BUILD" "BuildMachineOSBuild string $HOST_BUILD" \
           "DTPlatformVersion string $SDK_VER" "DTXcode string $DTXCODE" \
           "DTXcodeBuild string $XCODE_BUILD" \
           "DTCompiler string com.apple.compilers.llvm.clang.1_0"; do
@@ -212,7 +214,7 @@ chk("UIDeviceFamily == [2]", p.get("UIDeviceFamily") == [2])
 chk("CFBundleSupportedPlatforms == [iPhoneOS]", p.get("CFBundleSupportedPlatforms") == ["iPhoneOS"])
 chk("UIRequiredDeviceCapabilities == [arm64]", p.get("UIRequiredDeviceCapabilities") == ["arm64"])
 chk("NSBluetoothAlwaysUsageDescription present", bool(p.get("NSBluetoothAlwaysUsageDescription")))
-for k in ["DTSDKName", "DTSDKBuild", "DTPlatformName", "DTPlatformVersion", "DTXcode", "DTXcodeBuild", "DTCompiler"]:
+for k in ["DTSDKName", "DTSDKBuild", "DTPlatformBuild", "BuildMachineOSBuild", "DTPlatformName", "DTPlatformVersion", "DTXcode", "DTXcodeBuild", "DTCompiler"]:
     chk(f"{k} present ({p.get(k)})", bool(p.get(k)))
 icons = p.get("CFBundleIcons", {}).get("CFBundlePrimaryIcon", {})
 chk("CFBundleIcons stems extension-less", icons.get("CFBundleIconFiles") == ["AppIcon60x60"] and icons.get("CFBundleIconName") == "AppIcon")
